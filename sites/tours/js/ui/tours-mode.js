@@ -3,8 +3,9 @@ import { tourCard } from "./tour-card.js";
 
 /** The "Tours" view of the browse area. Same shape as PlacesMode. */
 export class ToursMode {
-  constructor({ service, filters, detail }) {
+  constructor({ service, filters, detail, photos }) {
     this.service = service;
+    this.photos = photos;
     this.filters = filters;
     this.detail = detail;
   }
@@ -16,7 +17,7 @@ export class ToursMode {
   }
 
   renderItem(item) {
-    return tourCard(item, { people: this.filters.value().people, onOpen: (id) => this.open(id) });
+    return tourCard(item, { people: this.filters.value().people, photo: this.photos.get(item.tour.placeIds[0]), onOpen: (id) => this.open(id) });
   }
 
   toPin(item) {

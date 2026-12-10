@@ -27,6 +27,10 @@ import { DetailRouter } from "./ui/detail-router.js";
 import { PlaceDetail } from "./ui/place-detail.js";
 import { TourDetail } from "./ui/tour-detail.js";
 import { describeTourRequest } from "./ui/tour-request-text.js";
+import { PhotoSet, photoCredit } from "./shared/ui/photos.js";
+import { renderPostcards } from "./shared/ui/postcards.js";
+import { HeroSlideshow } from "./shared/ui/hero-slideshow.js";
+import { el } from "./shared/ui/dom.js";
 
 /** The running site's services, for site-actions.js (agent step) and for debugging in the console. */
 export const App = { places: null, tours: null, ledger: null };
@@ -44,6 +48,8 @@ async function start(doc) {
     byId("results").replaceChildren(Object.assign(doc.createElement("li"), { className: "empty", textContent: error.message }));
     return;
   }
+  // Photos are a bonus: without them the page shows patterns instead.
+  const photos = new PhotoSet(await loadDataset("data/photos.json").then((d) => d.items, () => []));
 
   // Data and rules
   const places = new Repository(placeData.items);
@@ -63,12 +69,12 @@ async function start(doc) {
   const drawer = new Drawer(doc);
   const router = new DetailRouter();
   router.attach({
-    place: new PlaceDetail({ drawer, service: placeService, router }),
-    tour: new TourDetail({ drawer, service: tourService, router, announcer, defaultRange: () => tourFilters.value() }),
+    place: new PlaceDetail({ drawer, service: placeService, router, photos }),
+    tour: new TourDetail({ drawer, service: tourService, router, announcer, defaultRange: () => tourFilters.value(), photos }),
   });
   const modes = {
-    places: new PlacesMode({ service: placeService, filters: placeFilters, detail: router }),
-    tours: new ToursMode({ service: tourService, filters: tourFilters, detail: router }),
+    places: new PlacesMode({ service: placeService, filters: placeFilters, detail: router, photos }),
+    tours: new ToursMode({ service: tourService, filters: tourFilters, detail: router, photos }),
   };
 
   // Browse area: one list and one map, showing the current mode.
@@ -86,7 +92,9 @@ async function start(doc) {
   const refresh = () => browse.update();
   tabs.onChange(refresh);
   placeFilters.onChange(refresh);
-  tourFilters.onChange(refresh);
+  // The tour search sits in the hero: using it shows tours.
+  tourFilters.onChange(() => (tabs.mode === "tours" ? refresh() : tabs.select("tours")));
+  byId("tour-form").addEventListener("submit", () => byId("browse").scrollIntoView({ behavior: "smooth" }));
   ledger.onChange(() => { if (tabs.mode === "tours") refresh(); });
 
   new RequestList(byId("my-requests"), ledger, {
@@ -95,6 +103,13 @@ async function start(doc) {
     emptyText: "No tour requests yet. Pick a tour and request seats: it shows up here.",
     onChange: (records) => { byId("request-count").textContent = records.length ? String(records.length) : ""; },
   }).start();
+
+  // Photos: hero, postcards and their credits.
+  const heroPhotos = ["hoan-kiem-lake", "temple-of-literature", "train-street", "tran-quoc-pagoda", "long-bien-bridge", "imperial-citadel"].map((id) => photos.get(id)).filter(Boolean);
+  new HeroSlideshow(byId("hero-stage"), heroPhotos, { credit: byId("hero-credit") });
+  renderPostcards(byId("postcard-list"), places.all().map((place) => ({ id: place.id, photo: photos.get(place.id), title: place.nameVi, subtitle: place.name })),
+    { onOpen: (id) => router.openPlace(id), label: (card) => `About ${card.subtitle}` });
+  byId("photo-credits").replaceChildren(...photos.all().map((photo) => el("li", {}, `${places.byId(photo.id)?.name ?? photo.id}: `, photoCredit(photo))));
 
   byId("source-note").replaceChildren(sourceNote(placeData.source, "Places"), " ", sourceNote(tourData.source, "Tours"));
   refresh();

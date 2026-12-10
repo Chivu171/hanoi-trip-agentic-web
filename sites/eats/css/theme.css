@@ -1,51 +1,53 @@
-/* Hanoi Eats: lacquer red, mustard, rounded and warm. */
+/* Hanoi Eats: clean white, lacquer red. Search bar on top, list on the left, a big map on the right. */
 :root {
-  --font-head: "Trebuchet MS", "Avenir Next Rounded", "Arial Rounded MT Bold", "Segoe UI", sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --bg: #fff8ec;
+  --font-head: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --surface-2: #fdf0dc;
-  --ink: #2a1210;
-  --muted: #7a4f47;
-  --line: #f1d9bd;
+  --surface-2: #f7f6f5;
+  --ink: #1d1d1f;
+  --muted: #5f5f66;
+  --line: #ebebeb;
   --accent: #b3221f;
   --accent-strong: #8e1a1c;
-  --accent-soft: #fde1c8;
+  --accent-soft: #fbeeec;
   --on-accent: #fff;
   --focus: #f4b63f;
   --danger: #b42318;
-  --success: #2c7a4b;
+  --success: #1e6b3f;
   --success-soft: #e3f3e8;
   --warn: #f4b63f;
   --warn-soft: #fff1d3;
-  --radius-sm: 14px;
-  --radius: 18px;
-  --radius-lg: 24px;
-  --shadow: 0 1px 2px rgba(120, 20, 10, .06), 0 12px 28px -16px rgba(120, 20, 10, .35);
-  --shadow-lg: 0 2px 4px rgba(120, 20, 10, .06), 0 30px 56px -24px rgba(120, 20, 10, .5);
-  --hero-bg:
-    radial-gradient(circle at 13px 13px, rgba(244, 182, 63, .28) 2px, transparent 3px) 0 0 / 26px 26px,
-    radial-gradient(600px 300px at 90% 110%, #f4b63f 0%, transparent 60%),
-    radial-gradient(circle at 80% 40%, #d9412c 0%, #7d1517 70%);
-  --hero-ink: #fff6e6;
-  --hero-accent: #ffd36b;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 8px 24px -14px rgba(0, 0, 0, .25);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, .06), 0 24px 48px -24px rgba(0, 0, 0, .35);
+  --header-h: 4.1rem;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --hero-gold: #f4b63f;
+  --hero-em: #ffd9a0;
   --assistant-bg: linear-gradient(140deg, #4a0b0d 0%, #8e1a1c 55%, #c2412a 100%);
   --assistant-ink: #fff4e2;
   --assistant-accent: #f4b63f;
 }
-h1, h2 { font-weight: 800; }
-.hero h1 em { text-decoration: underline wavy #f4b63f 3px; text-underline-offset: 8px; }
-.near-banner { margin: .4rem 0; padding: .55rem .9rem; border-radius: var(--radius-sm); background: #fff1d3; border: 1px solid #f0d08a; font-weight: 650; font-size: .9rem; }
+h1, h2 { font-weight: 800; letter-spacing: -.025em; }
+.site-header { background: rgba(255, 255, 255, .92); }
+.site-header nav a:hover { background: var(--surface-2); }
 
-/* cuisine pictures */
-.art-pho, .art-bun-cha, .art-home-cooking { background: radial-gradient(circle at 50% 115%, #fdf8ee 0 46px, transparent 47px), repeating-linear-gradient(-30deg, rgba(255, 255, 255, .12) 0 3px, transparent 3px 14px), linear-gradient(160deg, #e0452f, #8e1a1c); }
-.art-banh-mi, .art-sticky-rice { background: repeating-linear-gradient(45deg, rgba(120, 60, 10, .18) 0 8px, transparent 8px 20px), linear-gradient(160deg, #f6c15b, #c27a1d); }
-.art-coffee, .art-desserts { background: radial-gradient(circle at 30% 40%, rgba(255, 240, 210, .4) 0 6px, transparent 7px) 0 0 / 28px 28px, linear-gradient(160deg, #9a6038, #3d2214); }
-.art-seafood { background: repeating-radial-gradient(circle at 50% 130%, rgba(255, 255, 255, .16) 0 4px, transparent 4px 16px), linear-gradient(170deg, #4fb7c6, #1d5f7a); }
-.art-hotpot { background: radial-gradient(circle at 50% 50%, #ffb35c 0 30px, transparent 31px), linear-gradient(160deg, #c2412a, #4a0b0d); }
-.art-vegetarian { background: radial-gradient(ellipse 10px 6px at 40% 50%, rgba(255, 255, 255, .3) 99%, transparent) 0 0 / 32px 26px, linear-gradient(160deg, #8ccf7e, #2c6b3a); }
-.art-beer-snacks { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .18) 0 6px, transparent 6px 22px), linear-gradient(170deg, #f4c542, #b6791a); }
-.art-french-vietnamese { background: linear-gradient(90deg, rgba(255, 255, 255, .1) 1px, transparent 1px) 0 0 / 20px 20px, linear-gradient(160deg, #2b2340, #6b2a3a); }
+/* cuisine colours, until real photos arrive */
+.art-pho, .art-home-cooking { background: #b3221f; }
+.art-bun-cha { background: #8e1a1c; }
+.art-sticky-rice { background: #c8932a; }
+.art-banh-mi { background: #d0802f; }
+.art-coffee { background: #6b4426; }
+.art-desserts { background: #a8457a; }
+.art-seafood { background: #1d6a80; }
+.art-hotpot { background: #c2412a; }
+.art-vegetarian { background: #1f7a5a; }
+.art-beer-snacks { background: #b8861b; }
+.art-french-vietnamese { background: #3b2a4a; }
+.cat-art.large { flex-direction: column; gap: .6rem; color: #fff; }
 
 .mini-tags li.open { background: var(--success-soft); color: var(--success); }
 
@@ -68,3 +70,8 @@ h1, h2 { font-weight: 800; }
 .time-chip.picked { background: var(--accent); color: #fff; border-color: var(--accent); }
 .time-chip:disabled { opacity: .35; text-decoration: line-through; cursor: not-allowed; transform: none; box-shadow: none; }
 .picked-time { margin: 0; font-weight: 800; }
+
+/* photos: warm paper behind the dish postcards, a mustard frame on the hero */
+.postcards { background: linear-gradient(180deg, #fff 0%, #fff7ec 100%); }
+.photo-hero { --hero-position: center 55%; }
+.cat-art.large, .detail-photo { margin-bottom: 1rem; }

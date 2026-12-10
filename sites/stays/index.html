@@ -24,44 +24,48 @@
       </nav>
     </header>
 
-    <main>
-      <section class="hero" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow">Homestays · Old Quarter · French Quarter · West Lake</p>
-          <h1 id="hero-title">Stay with a Hà Nội family, <em>not a hotel chain.</em></h1>
-          <p class="lead">Small homestays run by the people who live there. Compare every room on one map,
-            see the real price for your dates, and send the host a request. Nothing to pay until you arrive.</p>
-        </div>
-        <form id="search-form" class="search-bar" novalidate aria-label="Dates and guests">
-          <div class="field"><label for="checkIn">Check-in</label><input id="checkIn" name="checkIn" type="date" required></div>
-          <div class="field"><label for="checkOut">Check-out</label><input id="checkOut" name="checkOut" type="date" required></div>
-          <div class="field"><label for="guests">Guests</label>
-            <select id="guests" name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
-          <button type="submit" class="button">Search</button>
+    <section id="browse" class="explore" aria-labelledby="explore-title">
+      <div class="search-strip">
+        <h1 id="explore-title">Stay with a Hà Nội family</h1>
+        <p class="search-sub">Small homestays on one map, with the real price for your dates. Nothing to pay until you arrive.</p>
+        <form id="search-form" class="pill-search" novalidate aria-label="Dates and guests">
+          <div class="pill-field"><label for="checkIn">Check-in</label><input id="checkIn" name="checkIn" type="date" required></div>
+          <div class="pill-field"><label for="checkOut">Check-out</label><input id="checkOut" name="checkOut" type="date" required></div>
+          <div class="pill-field narrow"><label for="guests">Guests</label>
+            <select id="guests" name="guests"><option value="1">1 guest</option><option value="2" selected>2 guests</option><option value="3">3 guests</option><option value="4">4 guests</option></select></div>
+          <button type="submit" class="search-go">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+            <span>Search</span>
+          </button>
         </form>
-      </section>
+      </div>
 
-      <section id="browse" class="browse" aria-labelledby="browse-title">
-        <div class="browse-head">
-          <div>
-            <h2 id="browse-title">Homestays for your dates</h2>
-            <p id="result-count" class="muted" aria-live="polite"></p>
-          </div>
-          <div class="browse-controls">
-            <label class="inline-select">Budget
-              <select id="budget"><option value="0">Any price</option><option value="500000">Under 500k / night</option><option value="800000">Under 800k / night</option><option value="1200000">Under 1.2M / night</option></select></label>
+      <div class="filter-strip" aria-label="Filters">
+        <label class="chip-select">Budget
+          <select id="budget"><option value="0">Any price</option><option value="500000">Under 500k / night</option><option value="800000">Under 800k / night</option><option value="1200000">Under 1.2M / night</option></select></label>
+        <span class="strip-divider" aria-hidden="true"></span>
+        <div id="area-filter" class="chip-row"></div>
+        <span class="strip-divider" aria-hidden="true"></span>
+        <div id="amenity-filter" class="chip-row"></div>
+      </div>
+
+      <div class="explore-split">
+        <div class="explore-list">
+          <div class="results-head">
+            <div>
+              <h2 id="browse-title">Homestays for your dates</h2>
+              <p id="result-count" class="muted" aria-live="polite"></p>
+            </div>
             <label class="inline-select">Sort
               <select id="sort"><option value="recommended">Recommended</option><option value="price">Lowest price</option><option value="lake">Closest to the lake</option></select></label>
           </div>
-        </div>
-        <div id="area-filter" class="chip-row"></div>
-        <div id="amenity-filter" class="chip-row subtle"></div>
-        <div class="split">
           <ul id="results" class="result-list" aria-label="Homestays"></ul>
-          <div class="map-wrap"><div id="map" class="map" aria-label="Map of homestays"></div></div>
         </div>
-      </section>
+        <div class="explore-map"><div id="map" class="map" aria-label="Map of homestays"></div></div>
+      </div>
+    </section>
 
+    <main>
       <section id="requests" class="requests" aria-labelledby="requests-title">
         <p class="eyebrow">My requests</p>
         <h2 id="requests-title">Your booking requests</h2>

@@ -6,11 +6,13 @@ import { OpeningHours } from "../shared/core/opening-hours.js";
 import { SITES, tripUrl } from "../shared/core/sites.js";
 import { directionsLink } from "../shared/ui/directions.js";
 import { categoryArt } from "./art.js";
+import { photoFigure } from "../shared/ui/photos.js";
 
 /** Fills the drawer with one place: hours, ticket, tips, tours that go there, and what's nearby. */
 export class PlaceDetail {
-  constructor({ drawer, service, router }) {
+  constructor({ drawer, service, router, photos }) {
     this.drawer = drawer;
+    this.photos = photos;
     this.service = service;
     this.router = router;
   }
@@ -21,7 +23,7 @@ export class PlaceDetail {
     const { place, tours } = found;
     const today = Calendar.weekday(Calendar.today());
     this.drawer.open(place.name,
-      categoryArt(place.category, place.nameVi, { large: true }),
+      this.picture(place),
       el("p", { class: "kicker" }, `${place.category} · ${place.address} · ${Geo.fromLake(place.location)}`),
       el("p", { class: "lead" }, place.summary),
       el("ul", { class: "facts" },
@@ -43,5 +45,12 @@ export class PlaceDetail {
       el("div", { class: "next-steps" },
         el("a", { class: "button ghost", href: tripUrl("eats", { near: `${place.location.lat},${place.location.lng}` }, "browse") }, `Places to eat nearby · ${SITES.eats.name}`),
         el("a", { class: "button ghost", href: tripUrl("stays", {}, "browse") }, `Places to stay · ${SITES.stays.name}`)));
+  }
+
+  picture(place) {
+    const photo = this.photos.get(place.id);
+    return photo
+      ? photoFigure(photo, { alt: place.name, className: "detail-photo", credit: true, eager: true })
+      : categoryArt(place.category, place.nameVi, { large: true });
   }
 }

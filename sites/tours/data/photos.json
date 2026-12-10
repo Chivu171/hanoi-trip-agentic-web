@@ -1,0 +1,177 @@
+{
+  "source": {
+    "name": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/",
+    "license": "Per photo (see items)",
+    "fetchedAt": "2026-12-10",
+    "sample": false,
+    "note": "Lead image of each sight's English Wikipedia article, kept only under a free licence."
+  },
+  "items": [
+    {
+      "id": "hoan-kiem-lake",
+      "src": "img/places/hoan-kiem-lake.jpg",
+      "width": 1280,
+      "height": 1100,
+      "title": "Thap Rua",
+      "artist": "Cyril Doussin from London, United Kingdom",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Thap_Rua.jpg"
+    },
+    {
+      "id": "ngoc-son-temple",
+      "src": "img/places/ngoc-son-temple.jpg",
+      "width": 1280,
+      "height": 853,
+      "title": "Ngoc Son Temple, Hanoi (15) (37780892234)",
+      "artist": "Richard Mortel from Riyadh, Saudi Arabia",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Ngoc_Son_Temple,_Hanoi_(15)_(37780892234).jpg"
+    },
+    {
+      "id": "temple-of-literature",
+      "src": "img/places/temple-of-literature.jpg",
+      "width": 1280,
+      "height": 597,
+      "title": "Hanoi Temple of Literature (cropped)",
+      "artist": "The original uploader was Chuoibk at English Wikipedia.",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:Hanoi_Temple_of_Literature_(cropped).jpg"
+    },
+    {
+      "id": "hoa-lo-prison",
+      "src": "img/places/hoa-lo-prison.jpg",
+      "width": 1280,
+      "height": 720,
+      "title": "Hoa Lo Prison (Maison Centrale), Hanoi (6923115824)",
+      "artist": "David McKelvey from Brisbane, Australia",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Hoa_Lo_Prison_(Maison_Centrale),_Hanoi_(6923115824).jpg"
+    },
+    {
+      "id": "ho-chi-minh-mausoleum",
+      "src": "img/places/ho-chi-minh-mausoleum.jpg",
+      "width": 1280,
+      "height": 853,
+      "title": "Lăng Bác - NKS",
+      "artist": "NKSTTSSHNVN",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:L%C4%83ng_B%C3%A1c_-_NKS.jpg"
+    },
+    {
+      "id": "one-pillar-pagoda",
+      "src": "img/places/one-pillar-pagoda.jpg",
+      "width": 1280,
+      "height": 720,
+      "title": "Hanoi, Vietnam (12041825854)",
+      "artist": "Clay Gilliland",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Hanoi,_Vietnam_(12041825854).jpg"
+    },
+    {
+      "id": "imperial-citadel",
+      "src": "img/places/imperial-citadel.jpg",
+      "width": 1280,
+      "height": 848,
+      "title": "Doan Gate of Thang Long Citadel, Hanoi, southwest aspect (27141701170)",
+      "artist": "Ahia",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Doan_Gate_of_Thang_Long_Citadel,_Hanoi,_southwest_aspect_(27141701170).jpg"
+    },
+    {
+      "id": "long-bien-bridge",
+      "src": "img/places/long-bien-bridge.jpg",
+      "width": 1280,
+      "height": 812,
+      "title": "Long Biên Bridge - panoramio",
+      "artist": "Phunghung",
+      "license": "CC BY 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Long_Bi%C3%AAn_Bridge_-_panoramio.jpg"
+    },
+    {
+      "id": "dong-xuan-market",
+      "src": "img/places/dong-xuan-market.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Dong Xuan market",
+      "artist": "Juliana Ng from Singapore",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Dong_Xuan_market.jpg"
+    },
+    {
+      "id": "st-josephs-cathedral",
+      "src": "img/places/st-josephs-cathedral.jpg",
+      "width": 1280,
+      "height": 1928,
+      "title": "St. Joseph's Cathedral - Hanoi, Vietnam",
+      "artist": "Arno Kohlem",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:St._Joseph%27s_Cathedral_-_Hanoi,_Vietnam.jpg"
+    },
+    {
+      "id": "tran-quoc-pagoda",
+      "src": "img/places/tran-quoc-pagoda.jpg",
+      "width": 1280,
+      "height": 846,
+      "title": "Tran Quoc Pagoda, Hanoi, Vietnam",
+      "artist": "RB Photo",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Tran_Quoc_Pagoda,_Hanoi,_Vietnam.jpg"
+    },
+    {
+      "id": "museum-of-ethnology",
+      "src": "img/places/museum-of-ethnology.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Dan toc hoc 1",
+      "artist": "vi:User:Rungbachduong",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+      "page": "https://commons.wikimedia.org/wiki/File:Dan_toc_hoc_1.jpg"
+    },
+    {
+      "id": "water-puppet-theatre",
+      "src": "img/places/water-puppet-theatre.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Thang Long Water Puppet Theatre2",
+      "artist": "Gryffindor",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Thang_Long_Water_Puppet_Theatre2.JPG"
+    },
+    {
+      "id": "weekend-night-market",
+      "src": "img/places/weekend-night-market.jpg",
+      "width": 1280,
+      "height": 1707,
+      "title": "Old Quarter Street Scene - Hanoi - Vietnam (48256301206)",
+      "artist": "Adam Jones from Kelowna, BC, Canada",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Old_Quarter_Street_Scene_-_Hanoi_-_Vietnam_(48256301206).jpg"
+    },
+    {
+      "id": "train-street",
+      "src": "img/places/train-street.jpg",
+      "width": 1280,
+      "height": 853,
+      "title": "Hanoi Train Street (20231225b) (53489076293)",
+      "artist": "Takeshi Aida from Hong Kong, Hong Kong",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Hanoi_Train_Street_(20231225b)_(53489076293).jpg"
+    }
+  ]
+}

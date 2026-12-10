@@ -5,13 +5,15 @@ import { SITES, tripUrl } from "../shared/core/sites.js";
 import { directionsLink } from "../shared/ui/directions.js";
 import { TourSchedule } from "../domain/tour-schedule.js";
 import { categoryArt } from "./art.js";
+import { photoFigure } from "../shared/ui/photos.js";
 import { TourRequestForm } from "./tour-request-form.js";
 
 /** Fills the drawer with one tour: what it is, where it goes, departures and the request form. */
 export class TourDetail {
   /** :param defaultRange: a function giving {from, until, people} when the caller gives none. */
-  constructor({ drawer, service, router, announcer, defaultRange }) {
+  constructor({ drawer, service, router, announcer, defaultRange, photos }) {
     this.drawer = drawer;
+    this.photos = photos;
     this.service = service;
     this.router = router;
     this.announcer = announcer;
@@ -29,7 +31,7 @@ export class TourDetail {
       ? new TourRequestForm({ service: this.service, tour, departures, people: range.people, onSent: (request) => this.showSent(tour, request) })
       : null;
     this.drawer.open(tour.name,
-      categoryArt(tour.category, tour.start, { large: true }),
+      this.picture(tour, places),
       el("p", { class: "kicker" }, `${tour.category} · by ${tour.operator.name} · guides speak ${tour.operator.languages.join(", ")}`),
       el("p", { class: "lead" }, tour.summary),
       el("ul", { class: "facts" },
@@ -68,5 +70,13 @@ export class TourDetail {
         el("a", { class: "button ghost", href: tripUrl("stays", { checkIn: item.date, checkOut: Calendar.addDays(item.date, 1), guests: item.people }, "browse") }, `Stay nearby · ${SITES.stays.name}`)),
       el("button", { type: "button", class: "button ghost wide", onclick: () => this.drawer.close() }, "Back to tours")));
     this.announcer.say(`Request sent. Your code is ${request.code}.`);
+  }
+
+  /** The first stop's photo, or the tour's pattern. */
+  picture(tour, places) {
+    const photo = places[0] ? this.photos.get(places[0].id) : null;
+    return photo
+      ? photoFigure(photo, { alt: places[0].name, className: "detail-photo", credit: true, eager: true })
+      : categoryArt(tour.category, tour.start, { large: true });
   }
 }

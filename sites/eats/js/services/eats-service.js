@@ -18,12 +18,16 @@ export class EatsService {
     this.ledger = ledger;
   }
 
-  /** Filters: see EateryFilter. Items carry whether the place is open now and how far it is. */
+  /**
+   * Filters: see EateryFilter. Items carry whether the place is open now, whether it is open
+   * at the time asked for (`openThen`, same as openNow when no `at`), and the walk in minutes.
+   */
   search(filters = {}) {
     const near = filters.near || Geo.LAKE;
     const items = this.eateries.where((e) => EateryFilter.matches(e, filters)).map((eatery) => ({
       id: eatery.id, eatery, location: eatery.location,
       openNow: OpeningHours.isOpenNow(eatery.hours),
+      openThen: EateryFilter.isOpen(eatery, filters.at),
       walk: Geo.walkMinutes(eatery.location, near),
     }));
     return ok({ items: EateryFilter.sort(items, filters.sort, near) });

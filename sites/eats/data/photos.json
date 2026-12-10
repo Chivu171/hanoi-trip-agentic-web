@@ -1,0 +1,144 @@
+{
+  "source": {
+    "name": "Wikimedia Commons",
+    "url": "https://commons.wikimedia.org/",
+    "license": "Per photo (see items)",
+    "fetchedAt": "2026-12-10",
+    "sample": false,
+    "note": "One photo per kind of food, to show the dish: not taken at the listed places."
+  },
+  "items": [
+    {
+      "id": "pho",
+      "src": "img/dishes/pho.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Bowl of Meatball pho",
+      "artist": "SerraKnightz",
+      "license": "CC BY 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Bowl_of_Meatball_pho.jpg"
+    },
+    {
+      "id": "bun-cha",
+      "src": "img/dishes/bun-cha.jpg",
+      "width": 1280,
+      "height": 851,
+      "title": "Bún chả Vietnamese food",
+      "artist": "stuart_spivack",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_ch%E1%BA%A3_Vietnamese_food.jpg"
+    },
+    {
+      "id": "banh-mi",
+      "src": "img/dishes/banh-mi.jpg",
+      "width": 1280,
+      "height": 1209,
+      "title": "Bánh mì thịt nướng",
+      "artist": "nsaum75¡שיחת!‎",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:B%C3%A1nh_m%C3%AC_th%E1%BB%8Bt_n%C6%B0%E1%BB%9Bng.png"
+    },
+    {
+      "id": "coffee",
+      "src": "img/dishes/coffee.jpg",
+      "width": 1280,
+      "height": 720,
+      "title": "Egg Coffee (6923068614)",
+      "artist": "David McKelvey from Brisbane, Australia",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Egg_Coffee_(6923068614).jpg"
+    },
+    {
+      "id": "home-cooking",
+      "src": "img/dishes/home-cooking.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Vietnamese family daily meal",
+      "artist": "Hoangkid",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Vietnamese_family_daily_meal.jpg"
+    },
+    {
+      "id": "seafood",
+      "src": "img/dishes/seafood.jpg",
+      "width": 1280,
+      "height": 1075,
+      "title": "Chả cá Lã Vọng Hà Nội tháng 2 năm 2018 (1)",
+      "artist": "Phương Huy",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Ch%E1%BA%A3_c%C3%A1_L%C3%A3_V%E1%BB%8Dng_H%C3%A0_N%E1%BB%99i_th%C3%A1ng_2_n%C4%83m_2018_(1).jpg"
+    },
+    {
+      "id": "hotpot",
+      "src": "img/dishes/hotpot.jpg",
+      "width": 1280,
+      "height": 1322,
+      "title": "Lẩu hải sản tại Aellmall năm 2016 (6)",
+      "artist": "Phương Huy (thảo luận)",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "page": "https://commons.wikimedia.org/wiki/File:L%E1%BA%A9u_h%E1%BA%A3i_s%E1%BA%A3n_t%E1%BA%A1i_Aellmall_n%C4%83m_2016_(6).jpg"
+    },
+    {
+      "id": "vegetarian",
+      "src": "img/dishes/vegetarian.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Rau muống xào tỏi",
+      "artist": "Andy Wright",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Rau_mu%E1%BB%91ng_x%C3%A0o_t%E1%BB%8Fi.jpg"
+    },
+    {
+      "id": "sticky-rice",
+      "src": "img/dishes/sticky-rice.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Xôi xéo",
+      "artist": "Viethavvh",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:X%C3%B4i_x%C3%A9o.jpg"
+    },
+    {
+      "id": "beer-snacks",
+      "src": "img/dishes/beer-snacks.jpg",
+      "width": 1280,
+      "height": 1704,
+      "title": "FRESH BEER HANOI VIETNAM FEB 2012 (6833111598)",
+      "artist": "calflier001",
+      "license": "Public domain",
+      "licenseUrl": "",
+      "page": "https://commons.wikimedia.org/wiki/File:FRESH_BEER_HANOI_VIETNAM_FEB_2012_(6833111598).jpg"
+    },
+    {
+      "id": "desserts",
+      "src": "img/dishes/desserts.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Chè xoài",
+      "artist": "Mạnh An",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Ch%C3%A8_xo%C3%A0i.jpg"
+    },
+    {
+      "id": "french-vietnamese",
+      "src": "img/dishes/french-vietnamese.jpg",
+      "width": 1280,
+      "height": 853,
+      "title": "Product Shots of Food-Bo Luc Lac",
+      "artist": "Nick Nguyen",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Product_Shots_of_Food-Bo_Luc_Lac.jpg"
+    }
+  ]
+}

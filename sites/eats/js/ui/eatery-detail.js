@@ -14,8 +14,9 @@ const TAGS = { signature: "★ Signature", vegetarian: "Vegetarian", spicy: "Spi
 /** Fills the drawer with one place to eat: what to order, hours, how to pay, and a table request. */
 export class EateryDetail {
   /** :param defaults: a function giving {date, people} to start the reservation form with. */
-  constructor({ drawer, service, announcer, defaults }) {
+  constructor({ drawer, service, announcer, defaults, photos }) {
     this.drawer = drawer;
+    this.photos = photos;
     this.service = service;
     this.announcer = announcer;
     this.defaults = defaults;
@@ -31,7 +32,7 @@ export class EateryDetail {
       ? new ReservationForm({ service: this.service, eatery, date, people: Math.min(people, eatery.reservations.maxParty), onSent: (request) => this.showSent(eatery, request) })
       : null;
     this.drawer.open(eatery.name,
-      eateryArt(eatery, { large: true }),
+      eateryArt(eatery, { large: true, photos: this.photos }),
       el("p", { class: "kicker" }, `${eatery.kind} · ${eatery.address} · ${Geo.fromLake(eatery.location)}`),
       el("p", { class: "lead" }, eatery.summary),
       el("ul", { class: "facts" },

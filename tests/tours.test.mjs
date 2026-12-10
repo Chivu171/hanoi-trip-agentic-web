@@ -82,3 +82,16 @@ test("diet must be one the tour offers", () => {
   const { tours } = makeServices();
   assert.ok(tours.quote({ tourId: "dawn-lake-walk", date: "2026-12-12", people: 1, diet: "Vegetarian" }).errors.diet);
 });
+
+test("every sight photo is free to reuse, credited, and on disk", async () => {
+  const fs = await import("node:fs");
+  const photos = dataset("sites/tours/data/photos.json");
+  const placeIds = new Set(dataset("sites/tours/data/places.json").items.map((p) => p.id));
+  assert.equal(photos.source.name, "Wikimedia Commons");
+  for (const photo of photos.items) {
+    assert.ok(placeIds.has(photo.id), `${photo.id} is a place`);
+    assert.match(photo.license, /^(CC0|CC BY(-SA)?( \d\.\d)?|Public domain)$/i, photo.id);
+    assert.ok(photo.artist && photo.page.startsWith("https://commons.wikimedia.org/"), `${photo.id} has a credit`);
+    assert.ok(fs.existsSync(new URL(`../sites/tours/${photo.src}`, import.meta.url)), `${photo.src} exists`);
+  }
+});

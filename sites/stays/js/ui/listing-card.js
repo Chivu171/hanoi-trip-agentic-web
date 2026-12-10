@@ -4,18 +4,27 @@ import { Geo } from "../shared/core/geo.js";
 import { amenityLabel } from "../domain/amenities.js";
 import { listingArt } from "./listing-art.js";
 
-/** One search result: {listing, price (per night), total, freeRooms}. */
+const STYLE_NAMES = { "tube-house": "Tube house", budget: "Budget", modern: "Modern", garden: "Garden house", lake: "By the lake", colonial: "Colonial villa" };
+
+/** One homestay as a row. item: {listing, price (per night), total, freeRooms}. */
 export function listingCard(item, { nights, onOpen }) {
   const { listing } = item;
-  return el("article", { class: "listing-card" },
+  const minutes = Geo.walkMinutes(listing.location, Geo.LAKE);
+  return el("article", { class: "row-card listing-row" },
     el("button", { type: "button", class: "card-hit", "aria-label": `See ${listing.name}`, onclick: () => onOpen(listing.id) }),
     listingArt(listing),
-    el("div", { class: "listing-body" },
-      el("p", { class: "listing-area" }, `${listing.area} · ${Geo.fromLake(listing.location)}`),
-      el("h3", {}, listing.name),
-      el("p", { class: "listing-summary" }, listing.summary),
-      el("ul", { class: "mini-tags" }, listing.amenities.slice(0, 3).map((id) => el("li", {}, amenityLabel(id)))),
-      el("div", { class: "listing-price" },
-        el("strong", {}, Money.vnd(item.price)), el("span", {}, " / night"),
-        el("span", { class: "muted" }, ` · ${Money.vnd(item.total)} for ${plural(nights, "night")} · ${plural(item.freeRooms, "room")} free`))));
+    el("div", { class: "row-body" },
+      el("div", { class: "row-top" },
+        el("h3", {}, listing.name),
+        el("span", { class: "walk", title: Geo.fromLake(listing.location) }, minutes <= 25 ? `${minutes} min to the lake` : `${Geo.distanceKm(listing.location, Geo.LAKE).toFixed(1)} km to the lake`)),
+      el("p", { class: "row-meta" }, `${listing.area} · ${STYLE_NAMES[listing.style] ?? listing.style} · hosts speak ${listing.hostLanguages.join(", ")}`),
+      el("p", { class: "summary" }, listing.summary),
+      el("div", { class: "row-foot" },
+        el("ul", { class: "row-tags" },
+          el("li", { class: "open" }, `${plural(item.freeRooms, "room")} free`),
+          listing.freeCancelDays ? el("li", {}, "Free cancellation") : null,
+          listing.amenities.slice(0, 2).map((id) => el("li", {}, amenityLabel(id)))),
+        el("p", { class: "row-price" },
+          el("strong", {}, Money.vnd(item.price)), " / night",
+          el("span", { class: "row-total" }, `${Money.vnd(item.total)} for ${plural(nights, "night")}`)))));
 }

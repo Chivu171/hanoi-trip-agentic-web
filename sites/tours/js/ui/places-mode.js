@@ -6,8 +6,9 @@ import { placeCard } from "./place-card.js";
  * {filters, search(), renderItem(item), toPin(item), open(id), countText(n)}
  */
 export class PlacesMode {
-  constructor({ service, filters, detail }) {
+  constructor({ service, filters, detail, photos }) {
     this.service = service;
+    this.photos = photos;
     this.filters = filters;
     this.detail = detail;
     this.numbers = new Map();
@@ -21,7 +22,7 @@ export class PlacesMode {
   }
 
   renderItem(item) {
-    return placeCard(item, this.numbers.get(item.id), { onOpen: (id) => this.open(id) });
+    return placeCard(item, this.numbers.get(item.id), { photo: this.photos.get(item.id), onOpen: (id) => this.open(id) });
   }
 
   toPin(item) {

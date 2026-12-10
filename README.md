@@ -36,7 +36,11 @@ guest for consent, then loads `hanoi_tours` and `hanoi_eats` from the other site
 ```shell
 ./scripts/serve.sh   # hub :8000, stays :8001, tours :8002, eats :8003
 npm test             # domain and service tests (node:test, Node >= 22)
+node scripts/fetch-photos.mjs tours   # sight photos (Footsteps), from Wikimedia Commons
+node scripts/fetch-photos.mjs eats    # dish photos (Eats); add --force or --only=pho,coffee
 ```
+
+To open it from a phone or tablet on your tailnet: `BIND="127.0.0.1 $(tailscale ip -4)" ./scripts/serve.sh`.
 
 Each site gets its own port, so each is its own origin, like separate domains. Use the server
 rather than opening files: browsers don't run JavaScript modules from `file://`.
@@ -64,6 +68,7 @@ shared/                   the one place to edit shared code; copied into each si
 sites/<site>/             stays | tours | eats, each deployable on its own
   index.html, css/theme.css, favicon.svg
   data/*.json             {source: {name, url, license, fetchedAt, sample}, items: [...]}
+  img/places/, img/dishes/   sight photos (tours), dish photos (eats); credits in data/photos.json
   js/domain/              rules: filters, pricing, availability, booking limits
   js/services/            one service per site: search, quote, request, look up, cancel
   js/ui/                  cards, detail drawer, request form, page filters
@@ -72,10 +77,20 @@ sites/<site>/             stays | tours | eats, each deployable on its own
   agents/                 hocon sources → built network files (next phase)
 scripts/
   serve.sh                serve hub + 3 sites
+  fetch-photos.mjs        fetch free-licence photos; which ones: photo-sources.mjs
   sync-shared.sh          copy shared/ into every site
 tests/                    node:test; a test fails if a site's copy of shared/ is stale
 docs/                     notes, schedule, spec checklist
 ```
+
+All three pages share one layout (in `shared/css/base.css`): a search bar, a strip of filter
+chips, a list of rows and a big map. Each site's `css/theme.css` gives it its own look:
+lacquer red for Eats, ocean blue for Stays, jade and gold for Footsteps. Eats and Footsteps
+open with a photo hero that slowly changes picture, then a row of postcards.
+
+Photos come only from Wikimedia Commons under a free licence (CC0, CC BY, CC BY-SA,
+public domain), each credited on the page. A test fails if one isn't. Dish photos show the
+dish, not the listed (sample) place, and the page says so.
 
 Edit shared code in `shared/`, then run `./scripts/sync-shared.sh`.
 

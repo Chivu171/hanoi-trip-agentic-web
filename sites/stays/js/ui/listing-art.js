@@ -6,6 +6,6 @@ import { el } from "../shared/ui/dom.js";
  */
 export function listingArt(listing, { large = false } = {}) {
   const initials = listing.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join("");
-  return el("div", { class: `listing-art art-${listing.style}${large ? " large" : ""}`, "aria-hidden": "true" },
+  return el("div", { class: `listing-art art-${listing.style} ${large ? "large" : "row-art"}`, "aria-hidden": "true" },
     el("span", { class: "art-initials" }, initials));
 }
