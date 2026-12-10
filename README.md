@@ -5,19 +5,24 @@ Deadline: **11 Jan 2027, 16:00 UTC (23:00 Hanoi time)**.
 
 ## Idea
 
-A small network of Hanoi travel websites, each with its own browser-run AI agent,
-whose agents can borrow each other to plan a trip in one chat:
+Three Hanoi travel sites for visitors from abroad. Each one lists many places, not a single
+business, and each has its own browser-run AI agent. The agents can borrow each other to plan
+a trip in one chat:
 
-| Site | Agent network | Role |
+| Site | Agent network | What a visitor does there |
 |---|---|---|
-| `sites/homestay` | `hanoi_homestay` (front desk + rooms) | Old Quarter homestay: check rooms, book a stay |
-| `sites/tours` | `hanoi_tours` | Tours: Hoan Kiem, Temple of Literature, night food tour |
-| `sites/food` | `hanoi_food` | Restaurants / cafes: menu, opening hours, reservations |
+| `sites/stays` · **Hanoi Stays** | `hanoi_stays` | Browse 12 homestays on a map, compare rooms, send a booking request |
+| `sites/tours` · **Hanoi Footsteps** | `hanoi_tours` | See 15 real sights (hours, tickets, tips) and request seats on 8 tours |
+| `sites/eats` · **Hanoi Eats** | `hanoi_eats` | Find 15 places to eat (open now, veggie, price, near you), request a table |
 
-Demo question: *"A room for 2 nights in the Old Quarter. Is there a food tour on Saturday night? Book it."*
-The homestay agent answers with its own data, asks the guest for consent, then loads the
-`hanoi_tours` network from the tours site and runs it **in the guest's browser**, with the
-homestay's model. The tours site never sees the key.
+Homestays, tours and eateries are fictional samples for now (the data pipeline replaces them
+later). The sights are real places. Bookings are **requests**: they start `pending`, and a
+simulated host confirms them a few seconds later. Nothing is paid.
+
+Demo question: *"A room near the lake for 2 nights. Is there a food tour on Saturday night?
+And a vegetarian dinner on Sunday."* The Hanoi Stays agent answers with its own data, asks the
+guest for consent, then loads `hanoi_tours` and `hanoi_eats` from the other sites and runs them
+**in the guest's browser**, with Hanoi Stays' model. The other sites never see the key.
 
 ## How it works (per the challenge MVP spec)
 
@@ -26,21 +31,63 @@ homestay's model. The tours site never sees the key.
 - Site actions (`website_*`) are JS functions with JSON Schema. Write actions need the guest's confirmation.
 - No server and no API keys in the repo. Hosted on GitHub Pages over HTTPS.
 
+## Run locally
+
+```shell
+./scripts/serve.sh   # hub :8000, stays :8001, tours :8002, eats :8003
+npm test             # domain and service tests (node:test, Node >= 22)
+```
+
+Each site gets its own port, so each is its own origin, like separate domains. Use the server
+rather than opening files: browsers don't run JavaScript modules from `file://`.
+
+Sites link to each other with the trip's details, e.g. a sent tour request offers
+`http://localhost:8003/?date=2026-12-12&people=2&near=21.03,105.85#browse` (places to eat near
+the meeting point). Stays reads `checkIn, checkOut, guests`; Footsteps reads `date, until, people`;
+Eats reads `date, people, near`.
+
 ## Layout
 
+Small modules, one job each (SOLID). Business rules never touch the DOM; the UI never decides
+a rule. Every operation returns `{ok: true, ...}` or `{ok: false, errors: {field: message}}` and
+changes nothing when it refuses, which is what the agents' site actions will wrap.
+
 ```
-sites/
-  homestay/   site + agents/ (hocon sources → built network files)
-  tours/
-  food/
-docs/         notes, spec checklist, demo script
+index.html, hub.*         hub page: network map and demo storyboard
+shared/                   the one place to edit shared code; copied into each site
+  js/core/                no DOM: calendar, money, geo, opening hours, request ledger,
+                          host simulator, storage, repository, dataset loader, site list
+  js/ui/                  DOM pieces: map view (Leaflet), drawer, results list, filters,
+                          contact fields, request list, …
+  css/base.css            shared styles (each site adds css/theme.css)
+  vendor/leaflet/         Leaflet 1.9.4 (BSD-2)
+sites/<site>/             stays | tours | eats, each deployable on its own
+  index.html, css/theme.css, favicon.svg
+  data/*.json             {source: {name, url, license, fetchedAt, sample}, items: [...]}
+  js/domain/              rules: filters, pricing, availability, booking limits
+  js/services/            one service per site: search, quote, request, look up, cancel
+  js/ui/                  cards, detail drawer, request form, page filters
+  js/app.js               composition root: builds and connects the pieces, no rules
+  js/shared/, vendor/, css/base.css   copies from shared/ (don't edit)
+  agents/                 hocon sources → built network files (next phase)
+scripts/
+  serve.sh                serve hub + 3 sites
+  sync-shared.sh          copy shared/ into every site
+tests/                    node:test; a test fails if a site's copy of shared/ is stale
+docs/                     notes, schedule, spec checklist
 ```
+
+Edit shared code in `shared/`, then run `./scripts/sync-shared.sh`.
 
 ## Status
 
+Schedule: [docs/schedule.md](docs/schedule.md).
+
+- [x] UI for the three sites + hub: aggregators with map, filters, details, booking requests (no agents yet)
 - [ ] Run the upstream example `marrow_point_pizza_agentified` locally
-- [ ] Homestay site + `hanoi_homestay` network (≥ 2 agents, real-data tool)
-- [ ] Tours site + `hanoi_tours` network on a second origin
+- [ ] Data pipeline: real context data (sights, weather, holidays) with provenance
+- [ ] Hanoi Stays + `hanoi_stays` network (≥ 2 agents, real-data tool)
+- [ ] Hanoi Footsteps + `hanoi_tours` network on a second origin (then `hanoi_eats`)
 - [ ] Cross-site borrow with consent; prove the key isn't leaked (DevTools Network)
 - [ ] Error cases: wrong network, loops, limits, blocked domain
 - [ ] Extension: CRUSE UI or cross-site booking via `bridge/`

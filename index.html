@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Hanoi Trip: where to stay, what to see and where to eat in Hà Nội. Three independent sites whose AI agents run in your browser and, with your OK, borrow each other.">
+    <title>Hanoi Trip · An agentic web of three sites</title>
+    <link rel="icon" href="sites/tours/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="hub.css">
+    <script type="module" src="hub.js"></script>
+  </head>
+  <body>
+    <header class="hub-header">
+      <span class="logo">Hanoi <b>Trip</b></span>
+      <span class="pill">Open Agentic Web Challenge · Track 1</span>
+    </header>
+
+    <main>
+      <section class="intro">
+        <p class="kicker">Three sites · dozens of places · one conversation</p>
+        <h1>Find a room, a tour and dinner in Hà Nội <span class="grad">from one chat.</span></h1>
+        <p class="lead">Homestays on a map, sights and tours, and places to eat, each on its own site for visitors to
+          Hà Nội. Each site has its own AI assistant that runs <strong>in the guest's browser</strong>. When a question is outside its job, it asks
+          the guest, then borrows the neighbour's assistant. No central server, and the neighbour never sees the key.</p>
+      </section>
+
+      <section class="map" aria-labelledby="map-heading">
+        <h2 id="map-heading" class="visually-hidden">How the sites connect</h2>
+        <svg viewBox="0 0 960 470" role="img" aria-label="Diagram: the Hanoi Stays agent borrows the Footsteps and Eats agents with the guest's consent; every model call goes only to Hanoi Stays' LLM router.">
+          <defs>
+            <linearGradient id="g-stays" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e07a45"/><stop offset="1" stop-color="#8f3d1c"/></linearGradient>
+            <linearGradient id="g-tours" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fbf9c"/><stop offset="1" stop-color="#0d5446"/></linearGradient>
+            <linearGradient id="g-eats" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ef5a3c"/><stop offset="1" stop-color="#8e1a1c"/></linearGradient>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 10 5 0 10z" fill="#ffd27a"/></marker>
+          </defs>
+
+          <!-- the guest's browser: everything inside runs locally -->
+          <rect x="24" y="20" width="912" height="330" rx="26" class="browser"/>
+          <circle cx="52" cy="44" r="6" fill="#ff5f57"/><circle cx="72" cy="44" r="6" fill="#febc2e"/><circle cx="92" cy="44" r="6" fill="#28c840"/>
+          <text x="116" y="49" class="browser-label">Guest's browser · every agent runs here</text>
+
+          <!-- edges -->
+          <path id="e-tours" d="M300 190 C 450 120, 560 110, 650 120" class="edge"/>
+          <path id="e-eats" d="M300 230 C 450 300, 560 300, 650 280" class="edge"/>
+          <path id="e-tf" d="M760 165 C 790 200, 790 220, 760 245" class="edge thin"/>
+          <path id="e-llm" d="M200 270 L 200 395" class="edge key"/>
+
+          <g class="edge-label"><rect x="398" y="98" width="164" height="28" rx="14"/><text x="480" y="117">borrow hanoi_tours ✓ consent</text></g>
+          <g class="edge-label"><rect x="398" y="288" width="164" height="28" rx="14"/><text x="480" y="307">borrow hanoi_eats ✓ consent</text></g>
+          <g class="edge-label key"><rect x="214" y="358" width="208" height="28" rx="14"/><text x="318" y="377">model calls + key go only here</text></g>
+
+          <!-- moving messages -->
+          <circle r="7" class="pulse"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#e-tours"/></animateMotion></circle>
+          <circle r="7" class="pulse"><animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite"><mpath href="#e-eats"/></animateMotion></circle>
+          <circle r="5" class="pulse key"><animateMotion dur="1.8s" repeatCount="indefinite"><mpath href="#e-llm"/></animateMotion></circle>
+
+          <!-- nodes -->
+          <a class="node" data-site="stays" href="#">
+            <circle cx="200" cy="210" r="88" fill="url(#g-stays)" filter="url(#glow)" opacity=".55"/>
+            <circle cx="200" cy="210" r="78" fill="url(#g-stays)"/>
+            <text x="200" y="198" class="node-title">Hanoi Stays</text>
+            <text x="200" y="220" class="node-sub">Homestays · host</text>
+            <text x="200" y="242" class="node-net">hanoi_stays</text>
+          </a>
+          <a class="node" data-site="tours" href="#">
+            <circle cx="740" cy="110" r="68" fill="url(#g-tours)" filter="url(#glow)" opacity=".55"/>
+            <circle cx="740" cy="110" r="60" fill="url(#g-tours)"/>
+            <text x="740" y="102" class="node-title small">Hanoi Footsteps</text>
+            <text x="740" y="122" class="node-sub">Sights &amp; tours</text>
+            <text x="740" y="140" class="node-net">hanoi_tours</text>
+          </a>
+          <a class="node" data-site="eats" href="#">
+            <circle cx="740" cy="290" r="68" fill="url(#g-eats)" filter="url(#glow)" opacity=".55"/>
+            <circle cx="740" cy="290" r="60" fill="url(#g-eats)"/>
+            <text x="740" y="282" class="node-title small">Hanoi Eats</text>
+            <text x="740" y="302" class="node-sub">Places to eat</text>
+            <text x="740" y="320" class="node-net">hanoi_eats</text>
+          </a>
+
+          <!-- outside the browser -->
+          <rect x="110" y="398" width="180" height="56" rx="14" class="llm"/>
+          <text x="200" y="422" class="llm-title">LLM router</text>
+          <text x="200" y="441" class="llm-sub">the host site's model &amp; key</text>
+          <g class="blocked">
+            <rect x="640" y="398" width="200" height="56" rx="14"/>
+            <text x="740" y="422" class="llm-title">Footsteps &amp; Eats servers</text>
+            <text x="740" y="441" class="llm-sub">get no key, can't change the model</text>
+          </g>
+        </svg>
+        <p class="map-note">Click a circle to open that site. Each site is served from its own origin, like separate domains.</p>
+      </section>
+
+      <section class="sites" aria-labelledby="sites-heading">
+        <h2 id="sites-heading">The three sites</h2>
+        <div class="site-grid">
+          <a class="site-card stays" data-site="stays" href="#">
+            <span class="badge">Host in the demo</span>
+            <h3>Hanoi Stays</h3>
+            <p>12 homestays on a map, from Old Quarter tube houses to West Lake gardens. Filter, compare rooms and send a booking request.</p>
+            <dl><dt>Agent network</dt><dd><code>hanoi_stays</code></dd><dt>Draft actions</dt><dd>search · rooms · quote · request · look up · cancel</dd></dl>
+            <span class="open">Open site →</span>
+          </a>
+          <a class="site-card tours" data-site="tours" href="#">
+            <span class="badge">Borrowed</span>
+            <h3>Hanoi Footsteps</h3>
+            <p>15 real sights with hours, tickets and tips, plus 8 tours with schedules and seats left.</p>
+            <dl><dt>Agent network</dt><dd><code>hanoi_tours</code></dd><dt>Draft actions</dt><dd>places · departures · quote · request · look up · cancel</dd></dl>
+            <span class="open">Open site →</span>
+          </a>
+          <a class="site-card eats" data-site="eats" href="#">
+            <span class="badge">Borrowed</span>
+            <h3>Hanoi Eats</h3>
+            <p>15 places to eat, from phở stalls to sit-down dinners: menus in English, open-now, veggie options and table requests.</p>
+            <dl><dt>Agent network</dt><dd><code>hanoi_eats</code></dd><dt>Draft actions</dt><dd>search · menu · free times · request · look up · cancel</dd></dl>
+            <span class="open">Open site →</span>
+          </a>
+        </div>
+        <p class="map-note">Agents and actions are a first draft; the network design comes next.</p>
+      </section>
+
+      <section class="story" aria-labelledby="story-heading">
+        <h2 id="story-heading">The demo, in five beats</h2>
+        <blockquote>“A room near the lake for 2 nights. Is there a food tour on Saturday night? And a vegetarian dinner on Sunday.”</blockquote>
+        <ol class="steps">
+          <li><span class="n">1</span><h3>Own data</h3><p>The Hanoi Stays agent searches homestays with its own site actions and shortlists rooms near Hoàn Kiếm.</p></li>
+          <li><span class="n">2</span><h3>Consent</h3><p>Tours are outside its job. It asks: <em>“Ask Hanoi Footsteps and Hanoi Eats?”</em> The guest taps Allow.</p></li>
+          <li><span class="n">3</span><h3>Borrow</h3><p>The browser loads <code>hanoi_tours</code> from the tours origin and runs it locally, with Hanoi Stays' model. Same for <code>hanoi_eats</code>.</p></li>
+          <li><span class="n">4</span><h3>Confirm writes</h3><p>Each request (room, tour, table) needs the guest's click. The model can't confirm for them.</p></li>
+          <li><span class="n">5</span><h3>Prove it</h3><p>DevTools → Network: no key and no guest details go to the other sites. Then the error cases.</p></li>
+        </ol>
+      </section>
+
+      <section class="run">
+        <h2>Run it locally</h2>
+        <pre><code>./scripts/serve.sh
+# hub      http://localhost:8000
+# stays    http://localhost:8001
+# tours    http://localhost:8002
+# eats     http://localhost:8003</code></pre>
+      </section>
+    </main>
+
+    <footer>Homestays, tours and eateries are fictional samples; the sights are real places. Nothing is booked or charged.</footer>
+  </body>
+</html>

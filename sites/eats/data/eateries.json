@@ -1,0 +1,203 @@
+{
+  "source": {
+    "name": "Hand-written sample data",
+    "url": "",
+    "license": "CC0",
+    "fetchedAt": "2026-12-10",
+    "sample": true,
+    "note": "Made-up places to eat at real Hà Nội locations, with typical dishes and prices. The data pipeline replaces this file."
+  },
+  "items": [
+    {
+      "id": "pho-ong-bay", "name": "Phở Ông Bảy", "kind": "Street stall", "cuisine": "Phở",
+      "area": "Old Quarter", "address": "Hàng Vải, Hoàn Kiếm", "location": { "lat": 21.0368, "lng": 105.8482 },
+      "summary": "Beef phở from a 60-year-old family recipe, served on tiny plastic stools. Breakfast and dinner only.",
+      "priceLevel": 1, "avgSpend": 60000, "englishMenu": true, "payment": "Cash only", "vegetarianFriendly": false,
+      "hours": { "default": [["06:00", "10:30"], ["17:30", "21:00"]] },
+      "dishes": [
+        { "name": "Phở bò tái", "description": "Rare beef in a clear 12-hour broth.", "price": 55000, "tags": ["signature"] },
+        { "name": "Phở bò chín", "description": "Well-done brisket phở.", "price": 55000, "tags": [] },
+        { "name": "Quẩy", "description": "Fried dough sticks to dunk.", "price": 5000, "tags": ["vegetarian"] }
+      ],
+      "reservations": null
+    },
+    {
+      "id": "bun-cha-ngo-nho", "name": "Bún Chả Ngõ Nhỏ", "kind": "Street stall", "cuisine": "Bún chả",
+      "area": "Old Quarter", "address": "Hàng Mành, Hoàn Kiếm", "location": { "lat": 21.0329, "lng": 105.8478 },
+      "summary": "Charcoal smoke fills the alley at lunchtime: grilled pork, rice noodles and a mountain of herbs.",
+      "priceLevel": 1, "avgSpend": 75000, "englishMenu": true, "payment": "Cash only", "vegetarianFriendly": false,
+      "hours": { "default": [["10:30", "14:30"]] },
+      "dishes": [
+        { "name": "Bún chả", "description": "Grilled pork patties and belly, sweet-sour dipping broth.", "price": 60000, "tags": ["signature"] },
+        { "name": "Nem cua bể", "description": "Crab spring rolls.", "price": 25000, "tags": ["seafood"] }
+      ],
+      "reservations": null
+    },
+    {
+      "id": "banh-mi-hai-chi-em", "name": "Bánh Mì Hai Chị Em", "kind": "Street stall", "cuisine": "Bánh mì",
+      "area": "Old Quarter", "address": "Đinh Liệt, Hoàn Kiếm", "location": { "lat": 21.0338, "lng": 105.8527 },
+      "summary": "Two sisters, one cart, the crispiest baguette in the quarter. Open almost all day.",
+      "priceLevel": 1, "avgSpend": 35000, "englishMenu": true, "payment": "Cash only", "vegetarianFriendly": true,
+      "hours": { "default": [["07:00", "22:00"]] },
+      "dishes": [
+        { "name": "Bánh mì pate thịt", "description": "Pâté, cold cuts, pickles, chilli.", "price": 30000, "tags": ["signature", "spicy"] },
+        { "name": "Bánh mì trứng", "description": "Fried egg and cheese.", "price": 25000, "tags": ["vegetarian"] },
+        { "name": "Bánh mì chay", "description": "Tofu and mushroom.", "price": 25000, "tags": ["vegetarian"] }
+      ],
+      "reservations": null
+    },
+    {
+      "id": "ca-phe-gac-mai", "name": "Cà Phê Gác Mái", "kind": "Café", "cuisine": "Coffee",
+      "area": "Hoàn Kiếm Lake", "address": "Đinh Tiên Hoàng, Hoàn Kiếm", "location": { "lat": 21.0313, "lng": 105.8519 },
+      "summary": "An attic café four flights up with a balcony over the lake. Famous for egg coffee.",
+      "priceLevel": 2, "avgSpend": 60000, "englishMenu": true, "payment": "Cash and card", "vegetarianFriendly": true,
+      "hours": { "default": [["07:00", "23:00"]] },
+      "dishes": [
+        { "name": "Cà phê trứng", "description": "Egg coffee: whipped yolk and condensed milk over robusta.", "price": 55000, "tags": ["signature"] },
+        { "name": "Cà phê muối", "description": "Salted cream coffee.", "price": 50000, "tags": [] },
+        { "name": "Trà sen", "description": "Lotus tea.", "price": 45000, "tags": ["vegetarian"] }
+      ],
+      "reservations": null
+    },
+    {
+      "id": "bep-nha-lan", "name": "Bếp Nhà Lan", "kind": "Restaurant", "cuisine": "Home cooking",
+      "area": "Old Quarter", "address": "Mã Mây, Hoàn Kiếm", "location": { "lat": 21.0351, "lng": 105.8533 },
+      "summary": "Northern home cooking in a family dining room: bún chả, chả cá, tofu in tomato sauce.",
+      "priceLevel": 2, "avgSpend": 180000, "englishMenu": true, "payment": "Cash and card", "vegetarianFriendly": true,
+      "hours": { "default": [["10:30", "14:30"], ["17:00", "22:00"]], "byWeekday": { "1": [] } },
+      "dishes": [
+        { "name": "Bún chả Hà Nội", "description": "Charcoal-grilled pork, noodles and herbs.", "price": 75000, "tags": ["signature"] },
+        { "name": "Chả cá thì là", "description": "Turmeric fish with dill, sizzled at the table.", "price": 145000, "tags": ["seafood", "signature"] },
+        { "name": "Đậu sốt cà chua", "description": "Fried tofu in tomato sauce, with rice.", "price": 65000, "tags": ["vegetarian"] },
+        { "name": "Gỏi cuốn chay", "description": "Fresh rolls with tofu and herbs.", "price": 55000, "tags": ["vegetarian", "peanuts"] }
+      ],
+      "reservations": { "tables": [2, 2, 2, 4, 4, 6], "maxParty": 6, "busy": [{ "weekday": 6, "from": "19:00", "to": "20:00" }] }
+    },
+    {
+      "id": "cha-ca-song-hong", "name": "Chả Cá Sông Hồng", "kind": "Restaurant", "cuisine": "Seafood",
+      "area": "Old Quarter", "address": "Hàng Cân, Hoàn Kiếm", "location": { "lat": 21.0352, "lng": 105.8490 },
+      "summary": "One dish only, done perfectly: chả cá, turmeric fish fried at your table with dill and peanuts.",
+      "priceLevel": 2, "avgSpend": 220000, "englishMenu": true, "payment": "Cash and card", "vegetarianFriendly": false,
+      "hours": { "default": [["11:00", "14:00"], ["17:00", "21:30"]] },
+      "dishes": [
+        { "name": "Chả cá set", "description": "Fish, noodles, herbs, peanuts and shrimp paste.", "price": 190000, "tags": ["signature", "seafood", "peanuts"] },
+        { "name": "Bia Hà Nội", "description": "Local lager.", "price": 25000, "tags": [] }
+      ],
+      "reservations": { "tables": [2, 2, 4, 4, 4, 6, 8], "maxParty": 8, "busy": [] }
+    },
+    {
+      "id": "lau-pho-co", "name": "Lẩu Phố Cổ", "kind": "Restaurant", "cuisine": "Hotpot",
+      "area": "Old Quarter", "address": "Lương Ngọc Quyến, Hoàn Kiếm", "location": { "lat": 21.0360, "lng": 105.8525 },
+      "summary": "Bubbling hotpots for sharing on the pavement, open late. Great for groups.",
+      "priceLevel": 2, "avgSpend": 250000, "englishMenu": true, "payment": "Cash and card", "vegetarianFriendly": true,
+      "hours": { "default": [["17:00", "24:00"]] },
+      "dishes": [
+        { "name": "Lẩu riêu cua", "description": "Crab and tomato broth with beef and tofu.", "price": 420000, "tags": ["signature", "seafood"] },
+        { "name": "Lẩu nấm chay", "description": "Mushroom hotpot.", "price": 350000, "tags": ["vegetarian"] },
+        { "name": "Lẩu Thái", "description": "Spicy and sour broth.", "price": 400000, "tags": ["spicy", "seafood"] }
+      ],
+      "reservations": { "tables": [4, 4, 4, 6, 6, 8], "maxParty": 8, "busy": [{ "weekday": 5, "from": "19:00", "to": "20:30" }] }
+    },
+    {
+      "id": "chay-tam-an", "name": "Chay Tâm An", "kind": "Restaurant", "cuisine": "Vegetarian",
+      "area": "French Quarter", "address": "Hai Bà Trưng, Hoàn Kiếm", "location": { "lat": 21.0262, "lng": 105.8510 },
+      "summary": "Calm, fully vegetarian (mostly vegan) Buddhist cooking in a quiet villa.",
+      "priceLevel": 2, "avgSpend": 150000, "englishMenu": true, "payment": "Cash and card", "vegetarianFriendly": true,
+      "hours": { "default": [["10:00", "21:30"]] },
+      "dishes": [
+        { "name": "Phở chay", "description": "Mushroom and tofu phở.", "price": 65000, "tags": ["vegetarian", "signature"] },
+        { "name": "Nộm hoa chuối", "description": "Banana blossom salad.", "price": 70000, "tags": ["vegetarian", "peanuts"] },
+        { "name": "Đậu hũ non sốt nấm", "description": "Silken tofu in mushroom sauce.", "price": 85000, "tags": ["vegetarian"] }
+      ],
+      "reservations": { "tables": [2, 2, 2, 4, 4, 6], "maxParty": 6, "busy": [] }
+    },
+    {
+      "id": "xoi-sang-som", "name": "Xôi Sáng Sớm", "kind": "Street stall", "cuisine": "Sticky rice",
+      "area": "Old Quarter", "address": "Nguyễn Hữu Huân, Hoàn Kiếm", "location": { "lat": 21.0342, "lng": 105.8540 },
+      "summary": "Breakfast like a local: sticky rice with toppings, gone by late morning.",
+      "priceLevel": 1, "avgSpend": 35000, "englishMenu": false, "payment": "Cash only", "vegetarianFriendly": true,
+      "hours": { "default": [["06:00", "11:00"]] },
+      "dishes": [
+        { "name": "Xôi xéo", "description": "Sticky rice with mung bean and fried shallots.", "price": 25000, "tags": ["vegetarian", "signature"] },
+        { "name": "Xôi gà", "description": "With shredded chicken.", "price": 40000, "tags": [] }
+      ],
+      "reservations": null
+    },
+    {
+      "id": "bia-hoi-goc-pho", "name": "Bia Hơi Góc Phố", "kind": "Street stall", "cuisine": "Beer & snacks",
+      "area": "Old Quarter", "address": "Tạ Hiện, Hoàn Kiếm", "location": { "lat": 21.0357, "lng": 105.8519 },
+      "summary": "Fresh draught beer for pennies on the famous beer corner, with grilled snacks till late.",
+      "priceLevel": 1, "avgSpend": 90000, "englishMenu": true, "payment": "Cash only", "vegetarianFriendly": false,
+      "hours": { "default": [["16:00", "25:00"]] },
+      "dishes": [
+        { "name": "Bia hơi", "description": "Fresh draught beer, brewed daily.", "price": 15000, "tags": ["signature"] },
+        { "name": "Nem chua rán", "description": "Fried fermented pork rolls.", "price": 50000, "tags": [] },
+        { "name": "Ngô nướng", "description": "Grilled corn with spring onion oil.", "price": 25000, "tags": ["vegetarian"] }
+      ],
+      "reservations": null
+    },
+    {
+      "id": "banh-tom-ho-tay", "name": "Bánh Tôm Hồ Tây Quán", "kind": "Restaurant", "cuisine": "Seafood",
+      "area": "West Lake", "address": "Thanh Niên, Tây Hồ", "location": { "lat": 21.0505, "lng": 105.8355 },
+      "summary": "Crispy shrimp fritters on a terrace over West Lake. Come for sunset.",
+      "priceLevel": 2, "avgSpend": 160000, "englishMenu": true, "payment": "Cash and card", "vegetarianFriendly": false,
+      "hours": { "default": [["10:00", "22:00"]] },
+      "dishes": [
+        { "name": "Bánh tôm", "description": "Sweet potato and shrimp fritters.", "price": 90000, "tags": ["signature", "seafood"] },
+        { "name": "Ốc luộc", "description": "Boiled snails with lemongrass.", "price": 80000, "tags": ["seafood"] }
+      ],
+      "reservations": { "tables": [2, 2, 4, 4, 6], "maxParty": 6, "busy": [] }
+    },
+    {
+      "id": "maison-trang-tien", "name": "Maison Tràng Tiền", "kind": "Restaurant", "cuisine": "French-Vietnamese",
+      "area": "French Quarter", "address": "Tràng Tiền, Hoàn Kiếm", "location": { "lat": 21.0250, "lng": 105.8545 },
+      "summary": "Fine dining in a colonial townhouse: Vietnamese produce, French technique, a tasting menu.",
+      "priceLevel": 3, "avgSpend": 650000, "englishMenu": true, "payment": "Cash and card", "vegetarianFriendly": true,
+      "hours": { "default": [["11:30", "14:00"], ["18:00", "22:30"]], "byWeekday": { "1": [["18:00", "22:30"]] } },
+      "dishes": [
+        { "name": "Tasting menu", "description": "Seven courses from Northern Vietnam.", "price": 1200000, "tags": ["signature"] },
+        { "name": "Vegetarian tasting menu", "description": "Seven courses, no meat or fish.", "price": 1000000, "tags": ["vegetarian"] },
+        { "name": "Duck with tamarind", "description": "À la carte.", "price": 420000, "tags": [] }
+      ],
+      "reservations": { "tables": [2, 2, 2, 2, 4, 4, 6], "maxParty": 6, "busy": [{ "weekday": 6, "from": "19:00", "to": "20:30" }] }
+    },
+    {
+      "id": "pho-cuon-lakeside", "name": "Phở Cuốn Lakeside", "kind": "Restaurant", "cuisine": "Phở",
+      "area": "West Lake", "address": "Trúc Bạch, Ba Đình", "location": { "lat": 21.0455, "lng": 105.8410 },
+      "summary": "Phở rolls and fried phở squares by Trúc Bạch Lake: phở, but not as you know it.",
+      "priceLevel": 2, "avgSpend": 120000, "englishMenu": true, "payment": "Cash and card", "vegetarianFriendly": true,
+      "hours": { "default": [["09:00", "22:00"]] },
+      "dishes": [
+        { "name": "Phở cuốn", "description": "Fresh phở sheets rolled with beef and herbs.", "price": 80000, "tags": ["signature"] },
+        { "name": "Phở chiên phồng", "description": "Puffed fried phở with beef and greens.", "price": 95000, "tags": [] },
+        { "name": "Phở cuốn chay", "description": "Vegetarian rolls.", "price": 70000, "tags": ["vegetarian"] }
+      ],
+      "reservations": { "tables": [2, 2, 4, 4, 4, 6], "maxParty": 6, "busy": [] }
+    },
+    {
+      "id": "che-ba-tu", "name": "Chè Bà Tư", "kind": "Street stall", "cuisine": "Desserts",
+      "area": "Old Quarter", "address": "Hàng Than, Ba Đình", "location": { "lat": 21.0402, "lng": 105.8470 },
+      "summary": "Sweet soups and jellies in glasses, a Hà Nội afternoon ritual.",
+      "priceLevel": 1, "avgSpend": 30000, "englishMenu": false, "payment": "Cash only", "vegetarianFriendly": true,
+      "hours": { "default": [["12:00", "23:00"]] },
+      "dishes": [
+        { "name": "Chè thập cẩm", "description": "Mixed beans, jelly and coconut milk.", "price": 25000, "tags": ["vegetarian", "signature"] },
+        { "name": "Chè bưởi", "description": "Pomelo pith in mung bean soup.", "price": 25000, "tags": ["vegetarian"] }
+      ],
+      "reservations": null
+    },
+    {
+      "id": "com-nha-van-mieu", "name": "Cơm Nhà Văn Miếu", "kind": "Restaurant", "cuisine": "Home cooking",
+      "area": "Ba Đình", "address": "Văn Miếu, Đống Đa", "location": { "lat": 21.0270, "lng": 105.8375 },
+      "summary": "Rice and a dozen home-style dishes to share, two minutes from the Temple of Literature.",
+      "priceLevel": 1, "avgSpend": 120000, "englishMenu": true, "payment": "Cash and card", "vegetarianFriendly": true,
+      "hours": { "default": [["10:30", "14:00"], ["17:00", "21:00"]] },
+      "dishes": [
+        { "name": "Thịt kho trứng", "description": "Caramelised pork and eggs.", "price": 70000, "tags": ["signature"] },
+        { "name": "Rau muống xào tỏi", "description": "Morning glory with garlic.", "price": 45000, "tags": ["vegetarian"] },
+        { "name": "Canh cua", "description": "Crab and jute leaf soup.", "price": 50000, "tags": ["seafood"] }
+      ],
+      "reservations": { "tables": [2, 2, 4, 4, 6, 6], "maxParty": 6, "busy": [] }
+    }
+  ]
+}

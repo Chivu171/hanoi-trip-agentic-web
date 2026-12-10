@@ -1,0 +1,256 @@
+{
+  "source": {
+    "name": "Hand-written sample data",
+    "url": "",
+    "license": "CC0",
+    "fetchedAt": "2026-12-10",
+    "sample": true,
+    "note": "Made-up homestays at real Hà Nội locations, to build the site with. The data pipeline replaces this file."
+  },
+  "items": [
+    {
+      "id": "lantern-lane",
+      "name": "Lantern Lane House",
+      "style": "tube-house",
+      "area": "Old Quarter",
+      "address": "Hàng Bạc, Hoàn Kiếm",
+      "location": { "lat": 21.0341, "lng": 105.8529 },
+      "summary": "A restored tube house with a frangipani courtyard and a roof terrace over the tiled roofs.",
+      "description": "Three generations of the same family run this narrow 1920s house on the silversmiths' street. Breakfast is phở or bánh mì in the courtyard, and the roof terrace looks over the Old Quarter's tiled roofs.",
+      "hostLanguages": ["English", "Vietnamese"],
+      "checkInFrom": "14:00",
+      "checkOutBy": "12:00",
+      "freeCancelDays": 2,
+      "amenities": ["wifi", "ac", "breakfast", "rooftop", "laundry"],
+      "rooms": [
+        { "id": "balcony", "name": "Balcony Double", "beds": "1 queen bed", "maxGuests": 2, "nightlyRate": 650000, "weekendRate": 750000 },
+        { "id": "courtyard", "name": "Courtyard Double", "beds": "1 double bed", "maxGuests": 2, "nightlyRate": 550000, "weekendRate": 620000 },
+        { "id": "attic", "name": "Family Attic", "beds": "1 double + 2 single beds", "maxGuests": 4, "nightlyRate": 950000, "weekendRate": 1100000 }
+      ],
+      "taken": [{ "roomId": "balcony", "fromDay": 1, "nights": 2 }, { "roomId": "attic", "fromDay": 0, "nights": 4 }]
+    },
+    {
+      "id": "tile-roof-hostel-home",
+      "name": "Tile Roof Homestay",
+      "style": "budget",
+      "area": "Old Quarter",
+      "address": "Tạ Hiện, Hoàn Kiếm",
+      "location": { "lat": 21.0355, "lng": 105.8518 },
+      "summary": "Simple, spotless rooms one street from the beer corner. Great value for backpackers.",
+      "description": "Small twin and double rooms above the family's tea shop. It's lively outside until late at weekends, so earplugs are on every pillow. Free tea and bananas all day.",
+      "hostLanguages": ["English", "Vietnamese", "French"],
+      "checkInFrom": "13:00",
+      "checkOutBy": "11:00",
+      "freeCancelDays": 1,
+      "amenities": ["wifi", "ac", "laundry", "bike-rental"],
+      "rooms": [
+        { "id": "twin", "name": "Twin Room", "beds": "2 single beds", "maxGuests": 2, "nightlyRate": 420000, "weekendRate": 480000 },
+        { "id": "double", "name": "Double Room", "beds": "1 double bed", "maxGuests": 2, "nightlyRate": 450000, "weekendRate": 520000 }
+      ],
+      "taken": [{ "roomId": "double", "fromDay": 2, "nights": 3 }]
+    },
+    {
+      "id": "silk-street-loft",
+      "name": "Silk Street Loft",
+      "style": "modern",
+      "area": "Old Quarter",
+      "address": "Hàng Gai, Hoàn Kiếm",
+      "location": { "lat": 21.0316, "lng": 105.8497 },
+      "summary": "Bright lofts with kitchenettes above a silk shop, four minutes from the lake.",
+      "description": "Two airy lofts with high ceilings, kitchenettes and a lift, on the street of silk and tailors. Good for longer stays and remote workers: fast fibre and proper desks.",
+      "hostLanguages": ["English", "Vietnamese", "Korean"],
+      "checkInFrom": "15:00",
+      "checkOutBy": "11:00",
+      "freeCancelDays": 3,
+      "amenities": ["wifi", "ac", "kitchen", "lift", "laundry", "workspace"],
+      "rooms": [
+        { "id": "studio", "name": "Studio Loft", "beds": "1 queen bed", "maxGuests": 2, "nightlyRate": 850000, "weekendRate": 950000 },
+        { "id": "suite", "name": "Two-level Loft Suite", "beds": "1 king bed + sofa bed", "maxGuests": 3, "nightlyRate": 1250000, "weekendRate": 1400000 }
+      ],
+      "taken": []
+    },
+    {
+      "id": "old-well-courtyard",
+      "name": "Old Well Courtyard",
+      "style": "garden",
+      "area": "Old Quarter",
+      "address": "Hàng Buồm, Hoàn Kiếm",
+      "location": { "lat": 21.0369, "lng": 105.8505 },
+      "summary": "Quiet ground-floor rooms around a courtyard with an old stone well. Step-free.",
+      "description": "Through a narrow passage off Hàng Buồm, three rooms open onto a leafy courtyard built around the house's original well. All rooms are on the ground floor with step-free access and walk-in showers.",
+      "hostLanguages": ["English", "Vietnamese"],
+      "checkInFrom": "14:00",
+      "checkOutBy": "12:00",
+      "freeCancelDays": 2,
+      "amenities": ["wifi", "ac", "breakfast", "garden", "step-free", "quiet"],
+      "rooms": [
+        { "id": "well", "name": "Well Room", "beds": "1 queen bed", "maxGuests": 2, "nightlyRate": 680000, "weekendRate": 760000 },
+        { "id": "fig", "name": "Fig Tree Room", "beds": "2 single beds", "maxGuests": 2, "nightlyRate": 620000, "weekendRate": 700000 },
+        { "id": "family", "name": "Courtyard Family Room", "beds": "1 queen + 1 single bed", "maxGuests": 3, "nightlyRate": 880000, "weekendRate": 980000 }
+      ],
+      "taken": [{ "roomId": "well", "fromDay": 0, "nights": 3 }, { "roomId": "fig", "fromDay": 5, "nights": 2 }]
+    },
+    {
+      "id": "bamboo-shutters",
+      "name": "Bamboo Shutters Stay",
+      "style": "tube-house",
+      "area": "Old Quarter",
+      "address": "Hàng Bè, Hoàn Kiếm",
+      "location": { "lat": 21.0332, "lng": 105.8546 },
+      "summary": "Wooden shutters, a breakfast café downstairs and the morning market on the doorstep.",
+      "description": "A five-floor tube house with one room per floor and green bamboo shutters. Downstairs, the family's café serves egg coffee from 7 am. Hàng Bè morning market starts at dawn right outside.",
+      "hostLanguages": ["English", "Vietnamese"],
+      "checkInFrom": "14:00",
+      "checkOutBy": "12:00",
+      "freeCancelDays": 2,
+      "amenities": ["wifi", "ac", "breakfast", "rooftop"],
+      "rooms": [
+        { "id": "second", "name": "Second Floor Double", "beds": "1 double bed", "maxGuests": 2, "nightlyRate": 520000, "weekendRate": 590000 },
+        { "id": "fourth", "name": "Fourth Floor Twin", "beds": "2 single beds", "maxGuests": 2, "nightlyRate": 500000, "weekendRate": 570000 },
+        { "id": "top", "name": "Top Floor Terrace Room", "beds": "1 queen bed", "maxGuests": 2, "nightlyRate": 700000, "weekendRate": 800000 }
+      ],
+      "taken": [{ "roomId": "top", "fromDay": 1, "nights": 3 }]
+    },
+    {
+      "id": "lakeview-tube-house",
+      "name": "Lakeview Tube House",
+      "style": "lake",
+      "area": "Hoàn Kiếm Lake",
+      "address": "Lê Thái Tổ, Hoàn Kiếm",
+      "location": { "lat": 21.0302, "lng": 105.8509 },
+      "summary": "Wake up to the lake: two rooms with windows over Hoàn Kiếm and the Turtle Tower.",
+      "description": "The rarest thing in Hà Nội: a homestay with a lake view. Two rooms look straight over Hoàn Kiếm Lake. Watch the tai chi groups at dawn from bed. Lift to every floor.",
+      "hostLanguages": ["English", "Vietnamese", "Japanese"],
+      "checkInFrom": "14:00",
+      "checkOutBy": "12:00",
+      "freeCancelDays": 5,
+      "amenities": ["wifi", "ac", "lake-view", "lift", "breakfast"],
+      "rooms": [
+        { "id": "lake-double", "name": "Lake-view Double", "beds": "1 king bed", "maxGuests": 2, "nightlyRate": 1150000, "weekendRate": 1350000 },
+        { "id": "city-twin", "name": "City-view Twin", "beds": "2 single beds", "maxGuests": 2, "nightlyRate": 800000, "weekendRate": 900000 }
+      ],
+      "taken": [{ "roomId": "lake-double", "fromDay": 1, "nights": 2 }, { "roomId": "lake-double", "fromDay": 6, "nights": 3 }]
+    },
+    {
+      "id": "opera-lane-residence",
+      "name": "Opera Lane Residence",
+      "style": "colonial",
+      "area": "French Quarter",
+      "address": "Tràng Tiền, Hoàn Kiếm",
+      "location": { "lat": 21.0248, "lng": 105.8556 },
+      "summary": "High-ceilinged rooms in a 1930s French villa, a stroll from the Opera House.",
+      "description": "A yellow colonial villa with tall shuttered windows, tiled floors and a lift. The French Quarter's wide, quiet streets are a calm base, and the lake is eight minutes away on foot.",
+      "hostLanguages": ["English", "French", "Vietnamese"],
+      "checkInFrom": "14:00",
+      "checkOutBy": "12:00",
+      "freeCancelDays": 3,
+      "amenities": ["wifi", "ac", "breakfast", "lift", "quiet", "airport-pickup"],
+      "rooms": [
+        { "id": "salon", "name": "Salon Room", "beds": "1 king bed", "maxGuests": 2, "nightlyRate": 1300000, "weekendRate": 1450000 },
+        { "id": "garden-view", "name": "Garden-view Double", "beds": "1 queen bed", "maxGuests": 2, "nightlyRate": 1050000, "weekendRate": 1150000 },
+        { "id": "family-suite", "name": "Family Suite", "beds": "1 king + 2 single beds", "maxGuests": 4, "nightlyRate": 1800000, "weekendRate": 2000000 }
+      ],
+      "taken": [{ "roomId": "salon", "fromDay": 3, "nights": 4 }]
+    },
+    {
+      "id": "frangipani-villa",
+      "name": "Frangipani Villa",
+      "style": "colonial",
+      "area": "French Quarter",
+      "address": "Bà Triệu, Hai Bà Trưng",
+      "location": { "lat": 21.0187, "lng": 105.8496 },
+      "summary": "A family villa with a frangipani garden and home-cooked dinners on request.",
+      "description": "Four rooms in the family's villa south of the lake. Mrs Hạnh cooks a family dinner for guests on request, and the garden is the quietest spot in the neighbourhood.",
+      "hostLanguages": ["English", "Vietnamese"],
+      "checkInFrom": "14:00",
+      "checkOutBy": "12:00",
+      "freeCancelDays": 2,
+      "amenities": ["wifi", "ac", "breakfast", "garden", "family", "quiet"],
+      "rooms": [
+        { "id": "garden", "name": "Garden Room", "beds": "1 queen bed", "maxGuests": 2, "nightlyRate": 780000, "weekendRate": 850000 },
+        { "id": "family", "name": "Family Room", "beds": "1 queen + 2 single beds", "maxGuests": 4, "nightlyRate": 1100000, "weekendRate": 1200000 }
+      ],
+      "taken": []
+    },
+    {
+      "id": "lotus-pond-house",
+      "name": "Lotus Pond House",
+      "style": "garden",
+      "area": "West Lake",
+      "address": "Quảng An, Tây Hồ",
+      "location": { "lat": 21.0653, "lng": 105.8269 },
+      "summary": "A garden house by the West Lake: bikes, a lotus pond and cafés on every corner.",
+      "description": "Away from the Old Quarter's buzz, a two-storey garden house beside a lotus pond. Borrow a bike and ride the 15 km loop around West Lake, or work from the shared kitchen-diner.",
+      "hostLanguages": ["English", "Vietnamese", "German"],
+      "checkInFrom": "14:00",
+      "checkOutBy": "11:00",
+      "freeCancelDays": 3,
+      "amenities": ["wifi", "ac", "kitchen", "garden", "bike-rental", "family", "workspace"],
+      "rooms": [
+        { "id": "pond", "name": "Pond-view Double", "beds": "1 queen bed", "maxGuests": 2, "nightlyRate": 720000, "weekendRate": 800000 },
+        { "id": "loft", "name": "Family Loft", "beds": "1 double + 2 single beds", "maxGuests": 4, "nightlyRate": 1050000, "weekendRate": 1150000 }
+      ],
+      "taken": [{ "roomId": "pond", "fromDay": 0, "nights": 2 }]
+    },
+    {
+      "id": "truc-bach-lakeside",
+      "name": "Trúc Bạch Lakeside Rooms",
+      "style": "lake",
+      "area": "West Lake",
+      "address": "Trúc Bạch, Ba Đình",
+      "location": { "lat": 21.0462, "lng": 105.8398 },
+      "summary": "Small lakeside rooms between Trúc Bạch Lake and Trấn Quốc Pagoda.",
+      "description": "Three rooms in a lane off Trúc Bạch Lake, ten minutes' walk to Trấn Quốc Pagoda and the West Lake sunset. Locals' street food is all around.",
+      "hostLanguages": ["English", "Vietnamese"],
+      "checkInFrom": "14:00",
+      "checkOutBy": "12:00",
+      "freeCancelDays": 2,
+      "amenities": ["wifi", "ac", "lake-view", "bike-rental"],
+      "rooms": [
+        { "id": "lake", "name": "Lake Double", "beds": "1 double bed", "maxGuests": 2, "nightlyRate": 690000, "weekendRate": 760000 },
+        { "id": "lane", "name": "Lane Twin", "beds": "2 single beds", "maxGuests": 2, "nightlyRate": 560000, "weekendRate": 620000 }
+      ],
+      "taken": [{ "roomId": "lake", "fromDay": 4, "nights": 3 }]
+    },
+    {
+      "id": "literature-garden",
+      "name": "Literature Garden Homestay",
+      "style": "garden",
+      "area": "Ba Đình",
+      "address": "Quốc Tử Giám, Đống Đa",
+      "location": { "lat": 21.0262, "lng": 105.8368 },
+      "summary": "A calm garden homestay around the corner from the Temple of Literature.",
+      "description": "Run by a retired literature teacher who loves to talk history over tea. Quiet nights, a small garden and the Temple of Literature two minutes away.",
+      "hostLanguages": ["English", "Vietnamese", "Chinese"],
+      "checkInFrom": "13:00",
+      "checkOutBy": "12:00",
+      "freeCancelDays": 2,
+      "amenities": ["wifi", "ac", "breakfast", "garden", "quiet", "step-free"],
+      "rooms": [
+        { "id": "scholar", "name": "Scholar's Room", "beds": "1 queen bed", "maxGuests": 2, "nightlyRate": 560000, "weekendRate": 610000 },
+        { "id": "ink", "name": "Ink Room", "beds": "2 single beds", "maxGuests": 2, "nightlyRate": 520000, "weekendRate": 570000 }
+      ],
+      "taken": []
+    },
+    {
+      "id": "night-market-nest",
+      "name": "Night Market Nest",
+      "style": "budget",
+      "area": "Old Quarter",
+      "address": "Hàng Đào, Hoàn Kiếm",
+      "location": { "lat": 21.0349, "lng": 105.8507 },
+      "summary": "The cheapest private rooms in the Old Quarter, right on the weekend night market.",
+      "description": "Compact, clean private rooms for solo travellers and couples. The weekend night market sets up below on Friday to Sunday evenings. Shared rooftop with a view of the street.",
+      "hostLanguages": ["English", "Vietnamese"],
+      "checkInFrom": "13:00",
+      "checkOutBy": "11:00",
+      "freeCancelDays": 1,
+      "amenities": ["wifi", "ac", "rooftop", "laundry"],
+      "rooms": [
+        { "id": "single", "name": "Single Room", "beds": "1 single bed", "maxGuests": 1, "nightlyRate": 320000, "weekendRate": 380000 },
+        { "id": "double", "name": "Compact Double", "beds": "1 double bed", "maxGuests": 2, "nightlyRate": 400000, "weekendRate": 460000 }
+      ],
+      "taken": [{ "roomId": "double", "fromDay": 1, "nights": 2 }]
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Hanoi Stays: family-run homestays across Hà Nội on one map. Compare rooms and prices, then send a booking request to the host.">
+    <title>Hanoi Stays · Homestays across Hà Nội</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="vendor/leaflet/leaflet.js" defer></script>
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <p class="preview-bar">Preview · the homestays below are sample listings while we onboard real hosts. Requests aren't sent to anyone.</p>
+    <header class="site-header">
+      <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32"><span>Hanoi <b>Stays</b></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#browse">Find a stay</a>
+        <a href="#requests">My requests <span id="request-count" class="count-badge"></span></a>
+        <a href="#neighbours">Things to do</a>
+        <a class="nav-cta" href="#assistant">Ask our assistant</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Homestays · Old Quarter · French Quarter · West Lake</p>
+          <h1 id="hero-title">Stay with a Hà Nội family, <em>not a hotel chain.</em></h1>
+          <p class="lead">Small homestays run by the people who live there. Compare every room on one map,
+            see the real price for your dates, and send the host a request. Nothing to pay until you arrive.</p>
+        </div>
+        <form id="search-form" class="search-bar" novalidate aria-label="Dates and guests">
+          <div class="field"><label for="checkIn">Check-in</label><input id="checkIn" name="checkIn" type="date" required></div>
+          <div class="field"><label for="checkOut">Check-out</label><input id="checkOut" name="checkOut" type="date" required></div>
+          <div class="field"><label for="guests">Guests</label>
+            <select id="guests" name="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+          <button type="submit" class="button">Search</button>
+        </form>
+      </section>
+
+      <section id="browse" class="browse" aria-labelledby="browse-title">
+        <div class="browse-head">
+          <div>
+            <h2 id="browse-title">Homestays for your dates</h2>
+            <p id="result-count" class="muted" aria-live="polite"></p>
+          </div>
+          <div class="browse-controls">
+            <label class="inline-select">Budget
+              <select id="budget"><option value="0">Any price</option><option value="500000">Under 500k / night</option><option value="800000">Under 800k / night</option><option value="1200000">Under 1.2M / night</option></select></label>
+            <label class="inline-select">Sort
+              <select id="sort"><option value="recommended">Recommended</option><option value="price">Lowest price</option><option value="lake">Closest to the lake</option></select></label>
+          </div>
+        </div>
+        <div id="area-filter" class="chip-row"></div>
+        <div id="amenity-filter" class="chip-row subtle"></div>
+        <div class="split">
+          <ul id="results" class="result-list" aria-label="Homestays"></ul>
+          <div class="map-wrap"><div id="map" class="map" aria-label="Map of homestays"></div></div>
+        </div>
+      </section>
+
+      <section id="requests" class="requests" aria-labelledby="requests-title">
+        <p class="eyebrow">My requests</p>
+        <h2 id="requests-title">Your booking requests</h2>
+        <p class="muted">Kept on this device. Hosts confirm or decline here, usually within a few hours.</p>
+        <div id="my-requests" class="request-grid"></div>
+      </section>
+
+      <section id="neighbours" class="neighbours" aria-labelledby="neighbours-title">
+        <p class="eyebrow">Plan the rest of your trip</p>
+        <h2 id="neighbours-title">Our neighbours on the Hanoi Trip network</h2>
+        <div class="partner-grid">
+          <a class="partner tours" data-site="tours" href="#">
+            <span class="partner-icon" aria-hidden="true">👣</span>
+            <span><strong>Hanoi Footsteps</strong><span>Places worth seeing, opening hours and tickets, and small-group tours to book.</span></span>
+          </a>
+          <a class="partner eats" data-site="eats" href="#">
+            <span class="partner-icon" aria-hidden="true">🍜</span>
+            <span><strong>Hanoi Eats</strong><span>Phở at dawn, bún chả for lunch, egg coffee after: where to eat, what to order, tables to reserve.</span></span>
+          </a>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-title">
+        <div class="assistant-copy">
+          <p class="eyebrow">Coming soon</p>
+          <h2 id="assistant-title">Plan the whole stay in one chat</h2>
+          <p>Our assistant will find rooms and send requests for you. With your OK it can also ask the
+            Hanoi Footsteps and Hanoi Eats assistants, right here in your browser. Your contact details stay with us.</p>
+          <!-- The agent runtime mounts here in the agent step. -->
+        </div>
+        <div class="chat-preview" aria-label="Example conversation">
+          <p class="bubble me">A quiet room near the lake for 2 nights this weekend. Is there a food tour on Saturday night?</p>
+          <p class="bubble bot"><b>Hanoi Stays</b>Old Well Courtyard has a step-free Fig Tree Room, 1.400.000 ₫ for both nights, 7 minutes from the lake.</p>
+          <div class="consent"><b>Ask Hanoi Footsteps about tours?</b> Only your question goes to their assistant, not your details.
+            <span class="consent-buttons"><span>Allow</span><span>Not now</span></span></div>
+          <p class="bubble bot"><b>Hanoi Footsteps · via Hanoi Stays</b>The Old Quarter Street Food Night runs Saturday at 18:00. Want me to request 2 seats?</p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p><strong>Hanoi Stays</strong> is part of the Hanoi Trip network with <a data-site="tours" href="#">Hanoi Footsteps</a> and <a data-site="eats" href="#">Hanoi Eats</a>.</p>
+      <p id="source-note" class="muted"></p>
+      <p class="muted">Prices in Vietnamese đồng; dollar figures are approximate. Map © OpenStreetMap contributors.</p>
+    </footer>
+  </body>
+</html>

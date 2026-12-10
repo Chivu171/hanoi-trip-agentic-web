@@ -1,0 +1,100 @@
+{
+  "source": {
+    "name": "Hand-written sample data",
+    "url": "",
+    "license": "CC0",
+    "fetchedAt": "2026-12-10",
+    "sample": true,
+    "note": "Made-up tours and tour companies visiting real places. The data pipeline replaces this file when real operators join."
+  },
+  "items": [
+    {
+      "id": "street-food-night", "name": "Old Quarter Street Food Night", "category": "Food",
+      "operator": { "name": "Hanoi After Dark", "languages": ["English", "French"] },
+      "summary": "Seven tastings from bún chả to egg coffee, at the stalls and kitchens locals actually use.",
+      "days": [4, 5, 6], "start": "18:00", "hours": 3, "price": 790000, "capacity": 8,
+      "meetingPoint": { "name": "Corner of Hàng Bạc and Mã Mây", "location": { "lat": 21.0347, "lng": 105.8534 } },
+      "placeIds": ["weekend-night-market", "hoan-kiem-lake"],
+      "includes": ["Local guide", "7 tastings", "Bia hơi or juice", "Water"],
+      "diets": ["No restrictions", "Vegetarian", "No seafood", "No peanuts"],
+      "fill": [{ "weekday": 6, "seats": 4 }]
+    },
+    {
+      "id": "dawn-lake-walk", "name": "Hoàn Kiếm at Dawn", "category": "Walking",
+      "operator": { "name": "Lantern Walks", "languages": ["English"] },
+      "summary": "Join the city's tai chi and dancing groups by the lake, visit Ngọc Sơn Temple, then coffee on a tiny stool.",
+      "days": [0, 1, 2, 3, 4, 5, 6], "start": "05:45", "hours": 2, "price": 350000, "capacity": 10,
+      "meetingPoint": { "name": "Lý Thái Tổ statue, east shore", "location": { "lat": 21.0285, "lng": 105.8540 } },
+      "placeIds": ["hoan-kiem-lake", "ngoc-son-temple"],
+      "includes": ["Local guide", "Temple ticket", "Tai chi session", "Coffee"],
+      "diets": ["No restrictions"],
+      "fill": []
+    },
+    {
+      "id": "thirty-six-streets", "name": "The 36 Streets on Foot", "category": "Walking",
+      "operator": { "name": "Lantern Walks", "languages": ["English", "Spanish"] },
+      "summary": "The Old Quarter's guild streets, its biggest market, the cathedral and Train Street, in one easy loop.",
+      "days": [0, 1, 2, 3, 4, 5, 6], "start": "09:00", "hours": 2.5, "price": 390000, "capacity": 12,
+      "meetingPoint": { "name": "Đồng Xuân Market main gate", "location": { "lat": 21.0380, "lng": 105.8497 } },
+      "placeIds": ["dong-xuan-market", "st-josephs-cathedral", "train-street", "hoan-kiem-lake"],
+      "includes": ["Local guide", "Lemon tea stop", "Water"],
+      "diets": ["No restrictions"],
+      "fill": []
+    },
+    {
+      "id": "heritage-morning", "name": "Imperial Hà Nội Half Day", "category": "Culture",
+      "operator": { "name": "Little Hanoi Heritage", "languages": ["English", "German"] },
+      "summary": "Ba Đình Square, the One Pillar Pagoda, the Imperial Citadel and the Temple of Literature with a historian.",
+      "days": [2, 3, 4, 6, 0], "start": "07:45", "hours": 4.5, "price": 690000, "capacity": 12,
+      "meetingPoint": { "name": "Ba Đình Square, north side", "location": { "lat": 21.0372, "lng": 105.8352 } },
+      "placeIds": ["ho-chi-minh-mausoleum", "one-pillar-pagoda", "imperial-citadel", "temple-of-literature"],
+      "includes": ["Historian guide", "All entry tickets", "Electric cart between sites", "Water"],
+      "diets": ["No restrictions"],
+      "fill": []
+    },
+    {
+      "id": "long-bien-sunset", "name": "Long Biên Sunset Ride", "category": "Cycling",
+      "operator": { "name": "Red River Riders", "languages": ["English"] },
+      "summary": "Cycle over the 1902 iron bridge to the banana island in the Red River for sunset and a fresh coconut.",
+      "days": [0, 2, 4], "start": "16:00", "hours": 2.5, "price": 450000, "capacity": 8,
+      "meetingPoint": { "name": "Long Biên station", "location": { "lat": 21.0397, "lng": 105.8480 } },
+      "placeIds": ["long-bien-bridge", "dong-xuan-market"],
+      "includes": ["Guide", "Bike and helmet", "Fresh coconut"],
+      "diets": ["No restrictions"],
+      "fill": [{ "weekday": 0, "seats": 8 }]
+    },
+    {
+      "id": "west-lake-bike", "name": "West Lake Morning by Bike", "category": "Cycling",
+      "operator": { "name": "Red River Riders", "languages": ["English", "Vietnamese"] },
+      "summary": "A flat, easy ride round West Lake: Trấn Quốc Pagoda, lotus ponds, flower villages and phở for breakfast.",
+      "days": [6, 0], "start": "07:00", "hours": 3, "price": 520000, "capacity": 10,
+      "meetingPoint": { "name": "Thanh Niên causeway", "location": { "lat": 21.0472, "lng": 105.8380 } },
+      "placeIds": ["tran-quoc-pagoda"],
+      "includes": ["Guide", "Bike and helmet", "Phở breakfast"],
+      "diets": ["No restrictions", "Vegetarian"],
+      "fill": []
+    },
+    {
+      "id": "puppets-and-dinner", "name": "Water Puppets & Family Dinner", "category": "Food",
+      "operator": { "name": "Hanoi After Dark", "languages": ["English"] },
+      "summary": "Good seats at the water puppet theatre, then a home-cooked dinner with a Hà Nội family nearby.",
+      "days": [3, 5, 0], "start": "17:30", "hours": 3, "price": 850000, "capacity": 10,
+      "meetingPoint": { "name": "Water puppet theatre entrance", "location": { "lat": 21.0316, "lng": 105.8533 } },
+      "placeIds": ["water-puppet-theatre", "hoan-kiem-lake"],
+      "includes": ["Show ticket", "Family dinner", "Drinks", "Guide"],
+      "diets": ["No restrictions", "Vegetarian", "No seafood"],
+      "fill": []
+    },
+    {
+      "id": "ethnology-afternoon", "name": "54 Peoples: Ethnology Museum Afternoon", "category": "Culture",
+      "operator": { "name": "Little Hanoi Heritage", "languages": ["English", "French"] },
+      "summary": "An anthropologist guides you through the museum and its village houses. Taxi there and back included.",
+      "days": [2, 3, 4, 5, 6, 0], "start": "13:30", "hours": 3.5, "price": 620000, "capacity": 8,
+      "meetingPoint": { "name": "St Joseph's Cathedral steps", "location": { "lat": 21.0285, "lng": 105.8491 } },
+      "placeIds": ["museum-of-ethnology"],
+      "includes": ["Anthropologist guide", "Museum ticket", "Taxi both ways"],
+      "diets": ["No restrictions"],
+      "fill": []
+    }
+  ]
+}

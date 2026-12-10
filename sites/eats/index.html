@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Hanoi Eats: where to eat in Hà Nội, from phở stalls to tasting menus. What to order, what it costs, when it's open, and tables to request.">
+    <title>Hanoi Eats · Where to eat in Hà Nội</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <script src="vendor/leaflet/leaflet.js" defer></script>
+    <script type="module" src="js/app.js"></script>
+  </head>
+  <body>
+    <p class="preview-bar">Preview · these places to eat are samples while we onboard real restaurants. Requests aren't sent to anyone.</p>
+    <header class="site-header">
+      <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32"><span>Hanoi <b>Eats</b></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#browse">Where to eat</a>
+        <a href="#requests">My tables <span id="request-count" class="count-badge"></span></a>
+        <a href="#neighbours">Stay &amp; explore</a>
+        <a class="nav-cta" href="#assistant">Ask our assistant</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Street stalls · family kitchens · fine dining</p>
+          <h1 id="hero-title">Eat where Hà Nội eats, <em>and know what to order.</em></h1>
+          <p class="lead">Phở at dawn, bún chả at noon, bia hơi at dusk. Every place with its hours, prices,
+            the dishes worth ordering, and whether you can book or just turn up.</p>
+          <div class="hero-stats">
+            <span><strong>15</strong> places</span><span><strong>30k–650k ₫</strong> a person</span><span><strong>10</strong> veggie-friendly</span>
+          </div>
+        </div>
+      </section>
+
+      <section id="browse" class="browse" aria-labelledby="browse-title">
+        <div class="browse-head">
+          <div>
+            <h2 id="browse-title">Where to eat</h2>
+            <p id="result-count" class="muted" aria-live="polite"></p>
+          </div>
+          <label class="inline-select">Sort
+            <select id="sort"><option value="near">Nearest first</option><option value="price">Cheapest first</option><option value="recommended">Our picks</option></select></label>
+        </div>
+        <p id="near-banner" class="near-banner" hidden>Sorted by walking distance from the place you came from.</p>
+        <div id="cuisine-filter" class="chip-row"></div>
+        <div class="filter-line">
+          <div id="price-filter" class="chip-row subtle"></div>
+          <label class="check-inline"><input id="veg-only" type="checkbox"> Vegetarian-friendly</label>
+          <label class="check-inline"><input id="open-now" type="checkbox"> Open now</label>
+          <label class="check-inline"><input id="reservable" type="checkbox"> Takes reservations</label>
+        </div>
+        <div class="split">
+          <ul id="results" class="result-list" aria-label="Places to eat"></ul>
+          <div class="map-wrap"><div id="map" class="map" aria-label="Map of places to eat"></div></div>
+        </div>
+      </section>
+
+      <section id="requests" class="requests" aria-labelledby="requests-title">
+        <p class="eyebrow">My tables</p>
+        <h2 id="requests-title">Your table requests</h2>
+        <p class="muted">Kept on this device. Restaurants confirm here, usually within the hour.</p>
+        <div id="my-requests" class="request-grid"></div>
+      </section>
+
+      <section id="neighbours" class="neighbours" aria-labelledby="neighbours-title">
+        <p class="eyebrow">Plan the rest of your trip</p>
+        <h2 id="neighbours-title">Our neighbours on the Hanoi Trip network</h2>
+        <div class="partner-grid">
+          <a class="partner stays" data-site="stays" href="#">
+            <span class="partner-icon" aria-hidden="true">🏮</span>
+            <span><strong>Hanoi Stays</strong><span>Family-run homestays on one map, with real prices for your dates.</span></span>
+          </a>
+          <a class="partner tours" data-site="tours" href="#">
+            <span class="partner-icon" aria-hidden="true">👣</span>
+            <span><strong>Hanoi Footsteps</strong><span>Places worth seeing with honest opening hours, and small-group tours.</span></span>
+          </a>
+        </div>
+      </section>
+
+      <section id="assistant" class="assistant" aria-labelledby="assistant-title">
+        <div class="assistant-copy">
+          <p class="eyebrow">Coming soon</p>
+          <h2 id="assistant-title">What should I order?</h2>
+          <p>Our assistant will know every menu, allergen and free table, and request tables for you once you confirm.</p>
+        </div>
+        <div class="chat-preview" aria-label="Example conversation">
+          <p class="bubble me">Table for 4 on Saturday around 7pm near the Old Quarter? One of us can't eat peanuts.</p>
+          <p class="bubble bot"><b>Hanoi Eats</b>Bếp Nhà Lan is full 19:00–20:00 on Saturday; 18:30 and 20:30 are free. Skip the gỏi cuốn there: it comes with peanut sauce.</p>
+          <p class="bubble me">18:30 please.</p>
+          <div class="consent"><b>Request a table for 4 at Bếp Nhà Lan, Sat 18:30?</b> Nothing is sent until you confirm.
+            <span class="consent-buttons"><span>Confirm</span><span>Cancel</span></span></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p><strong>Hanoi Eats</strong> is part of the Hanoi Trip network with <a data-site="stays" href="#">Hanoi Stays</a> and <a data-site="tours" href="#">Hanoi Footsteps</a>.</p>
+      <p id="source-note" class="muted"></p>
+      <p class="muted">Prices in Vietnamese đồng; dollar figures are approximate. Map © OpenStreetMap contributors.</p>
+    </footer>
+  </body>
+</html>

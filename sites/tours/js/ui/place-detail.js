@@ -1,0 +1,47 @@
+import { el } from "../shared/ui/dom.js";
+import { Money } from "../shared/core/money.js";
+import { Calendar } from "../shared/core/calendar.js";
+import { Geo } from "../shared/core/geo.js";
+import { OpeningHours } from "../shared/core/opening-hours.js";
+import { SITES, tripUrl } from "../shared/core/sites.js";
+import { directionsLink } from "../shared/ui/directions.js";
+import { categoryArt } from "./art.js";
+
+/** Fills the drawer with one place: hours, ticket, tips, tours that go there, and what's nearby. */
+export class PlaceDetail {
+  constructor({ drawer, service, router }) {
+    this.drawer = drawer;
+    this.service = service;
+    this.router = router;
+  }
+
+  open(id) {
+    const found = this.service.place(id);
+    if (!found.ok) return;
+    const { place, tours } = found;
+    const today = Calendar.weekday(Calendar.today());
+    this.drawer.open(place.name,
+      categoryArt(place.category, place.nameVi, { large: true }),
+      el("p", { class: "kicker" }, `${place.category} · ${place.address} · ${Geo.fromLake(place.location)}`),
+      el("p", { class: "lead" }, place.summary),
+      el("ul", { class: "facts" },
+        el("li", {}, el("strong", {}, "Ticket "), place.ticket ? Money.both(place.ticket) : "Free"),
+        el("li", {}, el("strong", {}, "Allow "), `about ${place.minutes} minutes`),
+        place.dress ? el("li", {}, el("strong", {}, "Dress "), place.dress) : null),
+      el("h3", { class: "section-title" }, "Opening hours"),
+      el("ul", { class: "week-hours" }, OpeningHours.week(place.hours).map((d) => el("li", { class: d.weekday === today ? "today" : "" }, el("span", {}, d.day), el("span", {}, d.text)))),
+      place.verified ? null : el("p", { class: "note" }, "Hours and prices are being checked against official sources. Confirm at the gate."),
+      place.tips?.length ? el("h3", { class: "section-title" }, "Good to know") : null,
+      place.tips?.length ? el("ul", { class: "tips" }, place.tips.map((tip) => el("li", {}, tip))) : null,
+      el("div", { class: "detail-actions" }, directionsLink(place.location)),
+      el("h3", { class: "section-title" }, tours.length ? "Tours that go here" : "Tours"),
+      tours.length
+        ? el("ul", { class: "link-list" }, tours.map((tour) => el("li", {},
+          el("button", { type: "button", class: "link-button", onclick: () => this.router.openTour(tour.id) }, `${tour.name} · ${tour.start}, ${Money.vnd(tour.price)}`))))
+        : el("p", { class: "muted" }, "No tour goes here yet: it's easy on your own."),
+      el("h3", { class: "section-title" }, "Nearby on Hanoi Trip"),
+      el("div", { class: "next-steps" },
+        el("a", { class: "button ghost", href: tripUrl("eats", { near: `${place.location.lat},${place.location.lng}` }, "browse") }, `Places to eat nearby · ${SITES.eats.name}`),
+        el("a", { class: "button ghost", href: tripUrl("stays", {}, "browse") }, `Places to stay · ${SITES.stays.name}`)));
+  }
+}

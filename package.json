@@ -1,0 +1,12 @@
+{
+  "name": "hanoi-trip-agentic-web",
+  "private": true,
+  "type": "module",
+  "description": "Three Hanoi travel sites (stays, tours, eats) for the Open Agentic Web Challenge.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test tests/",
+    "serve": "./scripts/serve.sh",
+    "sync": "./scripts/sync-shared.sh"
+  }
+}
