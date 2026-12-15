@@ -1,33 +1,61 @@
 # Lịch làm bài: Hanoi Trip Agentic Web
 
 **Deadline: Thứ Hai 11/01/2027, 23:00 giờ VN (16:00 UTC).** Trùng ngày deadline NAACL, nên **mục tiêu nộp là Thứ Ba 05/01**, để 6 ngày cuối cho NAACL.
-Còn 32 ngày tính từ hôm nay (Thứ Năm 10/12/2026).
+Lập lịch Thứ Năm 10/12/2026. **Cập nhật Thứ Ba 15/12:** giao diện xong sớm, nhưng giai đoạn 1 chưa làm (máy ngủ từ 11/12 đến 15/12) nên trễ 2 ngày. Bù lại bằng cách gộp giai đoạn 1 vào 2 ngày và làm data pipeline bản gọn trong 1 ngày; từ 18/12 giữ nguyên lịch cũ. Còn 21 ngày tới mốc nộp 05/01.
 
 Thứ tự đã chốt: **giao diện → brainstorm kiến trúc + dữ liệu → data pipeline → nối agent vào giao diện**.
 
 | # | Thời gian | Giai đoạn | Việc chính | Xong khi |
 |---|---|---|---|---|
-| 0 | T5 10/12 – T6 11/12 | **Giao diện** | 3 site tĩnh + trang hub; chỉnh cho đẹp, xem trên điện thoại | Bấm qua lại 3 site được, form chạy, nhìn "bắt mắt" |
-| 1 | T7 12/12 – T2 14/12 | **Brainstorm kiến trúc + dữ liệu** | Chạy `examples/guesthouse_agentified` ở máy với key; đọc MVP spec + `skills/agentify-website/references/*`; chốt agent, action, link, sly_data, model, hosting; chốt nguồn dữ liệu (xem mục *Dữ liệu*) | Có `docs/architecture.md` + `docs/data-sources.md` |
-| 2 | T3 15/12 – T5 17/12 | **Data pipeline** | Script lấy dữ liệu từ nguồn uy tín → kiểm tra → chuẩn hoá → ghi JSON kèm nguồn; các site đọc JSON thay cho dữ liệu viết tay | `npm run data` sinh ra `sites/*/data/*.json` đúng schema, có nguồn + ngày lấy |
+| 0 | T5 10/12 | **Giao diện** ✅ | 3 site tĩnh + trang hub; chỉnh cho đẹp, xem trên điện thoại | ✅ Xong 10/12, lên `main`, tag `uiux-main-v1` |
+| 1 | T3 15/12 – T4 16/12 | **Brainstorm kiến trúc + dữ liệu** (dồn từ 12–14/12) ⏳ gần xong | Claude đọc MVP spec + `skills/agentify-website/references/*` + example guesthouse, soạn nháp; mình duyệt và chốt: agent, action, link, sly_data, model, hosting, nguồn dữ liệu. Chạy example ở máy với key | Có `docs/architecture.md` + `docs/data-sources.md`, các câu hỏi bên dưới đã chốt |
+| 2 | T4 16/12 – T5 17/12 | **Data pipeline (bản gọn)** | Quán ăn thật cho Eats: OpenStreetMap + Wikivoyage → `eateries.json` (xem [data-sources.md](data-sources.md)); giao diện Eats theo dữ liệu mới. Thời tiết không qua pipeline: gọi Open-Meteo trực tiếp ở giai đoạn 3 | `npm run data` sinh `sites/eats/data/eateries.json` đúng schema, có nguồn + ngày lấy, có test |
 | 3 | T6 18/12 – T2 21/12 | **Gắn agent cho homestay** | `.hocon` (≥ 2 agent) → `build_network.mjs`; `site-actions.js` bọc StayService; gắn runtime vào ô "Ask us" | Chat ở homestay check phòng và đặt phòng được (có xác nhận) |
-| 4 | T3 22/12 – T6 25/12 | **Tours + mượn chéo** | Network `hanoi_tours`; `links.json`; hỏi đồng ý → tải mạng tours từ origin khác → chạy local | Câu demo chạy hết từ đầu đến cuối ở máy |
-| 5 | T7 26/12 – T3 29/12 | **Deploy + kiểm tra** | Đưa lên 2 origin HTTPS; chạy `check_partner`; key không lộ (DevTools); sly_data không lọt; các ca lỗi | Đủ checklist mục 6 của spec |
+| 4 | T3 22/12 – T6 25/12 | **Tours + mượn chéo** | Network `hanoi_footsteps`; `links.json`; hỏi đồng ý → tải mạng tours từ origin khác → chạy local | Câu demo chạy hết từ đầu đến cuối ở máy |
+| 5 | T7 26/12 – T3 29/12 | **Deploy + kiểm tra** | Đưa lên 3 origin HTTPS + proxy LLM (Cloudflare Worker); chạy `check_partner`; key không lộ (DevTools); sly_data không lọt; các ca lỗi | Đủ checklist mục 6 của spec |
 | 6 | T4 30/12 – T7 02/01 | **Phần mở rộng** | CRUSE *hoặc* đặt tour qua `bridge/`; agent cho Hanoi Eats nếu còn thời gian | Có 1 phần mở rộng chạy ổn |
 | 7 | CN 03/01 – T3 05/01 | **Nộp bài** | Mô tả, ảnh chụp, video < 2 phút tự nói, nộp Devpost | **Đã nộp** |
 | — | T4 06/01 – T2 11/01 | Dự phòng | Dành cho NAACL; chỉ sửa lỗi nhỏ nếu cần | |
 
-Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi khoảng 1 ngày. Nếu trễ, cắt trước: agent cho Hanoi Eats, rồi phần mở rộng.
+Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi khoảng 1 ngày. Nếu trễ, cắt trước: agent cho Hanoi Eats, rồi phần mở rộng, rồi các nguồn dữ liệu phụ (giữ thời tiết vì đó là tool "dữ liệu thật").
+
+## Việc từng giai đoạn
+
+✅ xong · ⏳ đang làm · ⬜ chưa làm
+
+**Giai đoạn 0: Giao diện** ✅
+- ✅ 3 site tĩnh + hub, lọc, bản đồ, chi tiết, gửi yêu cầu đặt, huỷ, link chéo
+- ✅ Giao diện v2: layout A, màu riêng từng site, ảnh đầu trang tự đổi (Footsteps, Eats)
+- ✅ Xem được trên iPad qua Tailscale
+- ✅ Lên `main`, tag `uiux-main-v1`
+
+**Giai đoạn 1: Kiến trúc + dữ liệu**
+- ✅ Đọc MVP spec + `skills/agentify-website/references/*`
+- ✅ Chốt mạng agent, site actions, liên kết, sly_data, LLM, hosting → [architecture.md](architecture.md)
+- ✅ Chốt nguồn dữ liệu + cách xử lý → [data-sources.md](data-sources.md)
+- ✅ Dựng example guesthouse + harbor tours + pizza trên Mac (cổng 8080, 8081, 8083)
+- ✅ Chạy example với LLM thật: LM Studio trên máy Windows (Gemma 4 E4B) qua Tailscale. Tìm phòng (site action) và mượn agent Harbor Tours (thẻ hỏi → Allowed) đều chạy. Gọi tool mất khoảng 5 s/lượt. Lỗi thấy được: model nhỏ tính sai "ba tuần nữa" (ra 29/12 thay vì 05/01)
+- ⬜ Đọc trang luật trên Devpost
+- ⬜ Commit docs lên `UI-dev`
+
+**Giai đoạn 2: Data pipeline** ⬜
+- ⬜ `scripts/data/`: nguồn OSM + Wikivoyage, chuẩn hoá giờ/giá/loại món, ghép trùng, kiểm tra schema
+- ⬜ Test cho từng bước + báo cáo mỗi lần chạy
+- ⬜ Giao diện Eats: gom nhóm ghim bản đồ, "Xem thêm", chi tiết mới, "Lưu vào lịch trình", ghi nguồn ODbL
+
+**Giai đoạn 3–7** ⬜ (xem bảng trên)
+
+**Lưu ý máy:** gập nắp MacBook là máy ngủ, server dừng, `caffeinate` không chặn được. Muốn chạy khi gập: cắm sạc + màn hình ngoài.
 
 ## Dữ liệu
 
 Checklist chấm (spec mục 6) đòi **≥ 1 tool có dữ liệu thật**, nên dữ liệu thật cũng là điểm.
 
 **Chia 2 loại:**
-- **Dữ liệu của "doanh nghiệp"** (phòng, giá phòng, tour, thực đơn, bàn): 3 site là doanh nghiệp hư cấu, nên phần này vẫn tự soạn. Chỉ cần hợp lý: giá VND đúng mặt bằng phố cổ, giờ giấc thực tế.
+- **Dữ liệu của "doanh nghiệp"** (phòng, giá phòng, tour): Stays và Footsteps là doanh nghiệp hư cấu, nên phần này vẫn tự soạn. (Cập nhật 15/12: quán ăn của Eats chuyển sang quán thật, xem [data-sources.md](data-sources.md).) Chỉ cần hợp lý: giá VND đúng mặt bằng phố cổ, giờ giấc thực tế.
 - **Dữ liệu bối cảnh có thật**, lấy từ nguồn uy tín, đây là việc của pipeline: toạ độ và giờ mở cửa các điểm tham quan (Văn Miếu, Hồ Gươm, cầu Long Biên…), giá vé, thời tiết theo ngày, ngày lễ Việt Nam (ví dụ Tết Dương lịch 01/01 rơi đúng tuần demo), khoảng cách đi bộ giữa các điểm.
 
-**Nguồn ứng viên** (giai đoạn 1 phải kiểm tra lại giấy phép, giới hạn gọi và CORS):
+**Nguồn ứng viên** (bản nháp ngày 10/12; **đã chốt lại ngày 15/12 trong [data-sources.md](data-sources.md)**):
 
 | Dữ liệu | Nguồn | Cách dùng |
 |---|---|---|
@@ -47,13 +75,17 @@ Checklist chấm (spec mục 6) đòi **≥ 1 tool có dữ liệu thật**, nê
 **Không làm:** cào review, ảnh hay dữ liệu của doanh nghiệp thật (bản quyền + mạo danh); cào trang vi phạm điều khoản sử dụng; để API key trong repo.
 
 ## Cần quyết ở giai đoạn 1
-- [ ] Dữ liệu thật nào đáng làm nhất cho demo (đề xuất: thời tiết + điểm tham quan) và tool nào của agent dùng nó.
-- [ ] **Hosting 2 origin.** GitHub Pages của một tài khoản chỉ có một origin (`<user>.github.io`), dù tách repo. Cần origin thứ 2: Cloudflare Pages / Netlify, hoặc một org GitHub khác.
-- [ ] Model mặc định (cần proxy giữ key, ví dụ Cloudflare Worker có giới hạn lượt) hay chỉ BYOK.
-- [ ] Phần mở rộng: CRUSE hay cross-site booking qua `bridge/`.
-- [ ] Hanoi Eats có agent riêng không, hay chỉ làm 2 site cho MVP.
+Chốt 15/12, chi tiết trong [architecture.md](architecture.md) và [data-sources.md](data-sources.md).
+
+- [x] Dữ liệu thật: quán ăn thật từ OpenStreetMap + Wikivoyage cho Hanoi Eats (giữ mọi quán có tên và toạ độ); thời tiết Open-Meteo là tool `get_weather` của Footsteps.
+- [x] **Hosting 3 origin:** hub + Stays trên GitHub Pages; Footsteps và Eats trên Cloudflare Pages.
+- [x] Model mặc định qua proxy Cloudflare Worker (trần chi tiêu, giới hạn lượt) + BYOK.
+- [ ] Phần mở rộng: CRUSE hay cross-site booking qua `bridge/` (quyết ở giai đoạn 4).
+- [x] Hanoi Eats có agent riêng (1 agent); bỏ đặt bàn ở quán thật, thay bằng "Lưu vào lịch trình".
 - [ ] Đọc trang luật trên Devpost.
 
 ## Đã xong
 - 10/12: giao diện bản đầu cho 3 site + hub (`./scripts/serve.sh`).
-- 10/12: làm lại thành 3 site tổng hợp: **Hanoi Stays** (12 homestay trên bản đồ), **Hanoi Footsteps** (15 điểm tham quan thật + 8 tour), **Hanoi Eats** (15 quán). Có lọc, bản đồ, trang chi tiết, gửi yêu cầu đặt (chờ xác nhận), huỷ, link chéo giữa các site. Code tách module nhỏ theo SOLID (`domain/`, `services/`, `ui/`, `shared/`). 30 test (`npm test`).
+- 10/12: làm lại thành 3 site tổng hợp: **Hanoi Stays** (12 homestay trên bản đồ), **Hanoi Footsteps** (15 điểm tham quan thật + 8 tour), **Hanoi Eats** (15 quán). Có lọc, bản đồ, trang chi tiết, gửi yêu cầu đặt (chờ xác nhận), huỷ, link chéo giữa các site. Code tách module nhỏ theo SOLID (`domain/`, `services/`, `ui/`, `shared/`).
+- 10/12: giao diện v2. Cả 3 site dùng chung layout A (thanh tìm kiếm, chip lọc, danh sách + bản đồ lớn); màu riêng: Eats đỏ, Stays xanh biển, Footsteps ngọc + vàng. Footsteps và Eats có ảnh đầu trang tự đổi + bưu thiếp, ảnh từ Wikimedia Commons có ghi công (`scripts/fetch-photos.mjs`). 34 test. Đã lên `main`, tag `uiux-main-v1`.
+- 15/12: chốt kiến trúc và nguồn dữ liệu ([architecture.md](architecture.md), [data-sources.md](data-sources.md)); dựng example của cuộc thi trên Mac; nối LM Studio trên máy Windows qua Tailscale.

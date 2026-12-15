@@ -1,0 +1,204 @@
+# Kiến trúc: mạng agent cho 3 site Hà Nội
+
+Chốt ngày 15/12/2026 (giai đoạn 1). Dựa trên MVP Profile 0.3
+(`docs/worldwide_agentic_web_mvp_spec.md` trong repo cuộc thi) và
+`skills/agentify-website/references/*`. Nguồn dữ liệu: xem [data-sources.md](data-sources.md).
+
+## 1. Ý tưởng chính
+
+- Mỗi site là một "doanh nghiệp" có **một mạng agent**: một đội nhân viên AI, mô tả trong một
+  file public (`.hocon` mình viết → build ra `<tên>.network.json`).
+- Agent làm việc bằng **site actions** (`website_*`): hàm JS sẵn có của site, có schema. Code
+  `services/` hiện tại chính là phần lõi của các action này.
+- **Không có server chạy agent.** Trình duyệt của khách tải mạng agent về và chạy.
+- **Mượn agent site khác** = tải mạng agent của site đó về, chạy ngay trong trình duyệt khách,
+  bằng LLM của site đang mở. Site được mượn không nhận key, không đổi được model.
+- Trước mỗi lần liên hệ domain mới, **khách** bấm đồng ý trên thẻ hỏi. Site được mượn cho phép
+  ai dùng gì thì đã khai sẵn trong file `bridge/bridge-actions.js` của nó.
+
+## 2. Ba site, ba mạng
+
+| Site | Mạng | Agent tiếp khách (front) | Agent chuyên trách | Vì sao tách |
+|---|---|---|---|---|
+| Hanoi Stays | `hanoi_stays` | `stays_desk`: tìm phòng, báo giá, khu vực, hỏi site khác | `stays_bookings`: gửi yêu cầu đặt, huỷ | Việc không hoàn tác được nằm ở agent riêng |
+| Hanoi Footsteps | `hanoi_footsteps` | `footsteps_guide`: điểm tham quan, tour, thời tiết | `footsteps_bookings`: đặt tour, huỷ | Như trên |
+| Hanoi Eats | `hanoi_eats` | `eats_guide`: tìm quán, giờ mở cửa, lịch trình ăn uống | (không có) | Không còn đặt bàn; một agent là đủ và rẻ hơn |
+
+Checklist chấm cần một mạng ≥ 2 agent: Stays và Footsteps đều đạt.
+
+Lý do tách theo `network_design.md`: chỉ agent chuyên trách mới đặt hoặc huỷ được, nên agent
+nói chuyện với khách không làm nhầm. Đổi lại, mỗi lần đặt chậm hơn khoảng 10 giây (ví dụ
+guesthouse đo được 21 s → 35 s). Agent chuyên trách không thấy đoạn chat: agent front phải hỏi
+đủ thông tin rồi chuyển một lần.
+
+### Hanoi Eats: quán thật, không đặt bàn
+
+Dữ liệu quán là quán **thật** từ OpenStreetMap và Wikivoyage. Giả vờ đặt bàn ở quán thật là gây
+hiểu nhầm, nên bỏ đặt bàn và thay bằng **"Lưu vào lịch trình"**: lưu trong trình duyệt của
+khách (localStorage), xoá được. Đây vẫn là thao tác ghi thật trên chính site mình.
+
+## 3. Site actions
+
+`effect`: `read` = chỉ đọc · `write` = thay đổi, hoàn tác được · `irreversible` = không hoàn tác.
+"Chia sẻ" = khai trong `bridge/bridge-actions.js` để agent của site khác dùng được.
+
+### Hanoi Stays (`StayService`)
+
+| Action | Effect | Dựa trên | Agent | Chia sẻ |
+|---|---|---|---|---|
+| `search_stays` | read | `search(criteria)` | desk | ✅ `"*"` (chỉ dữ liệu trang đã công khai) |
+| `get_listing` | read | `listing(id)`, `roomOptions` | desk, bookings | ✅ `"*"` |
+| `quote_stay` | read | `quote(stay)` | desk, bookings | ✅ `"*"` |
+| `look_up_booking` | read | `lookUp(code, lastName)` | desk, bookings | ❌ của riêng khách |
+| `request_booking` | irreversible | `request(stay, contact)` | bookings | ❌ (mở rộng: cửa sổ ghi cho Footsteps) |
+| `cancel_booking` | irreversible | `cancel(code, lastName)` | bookings | ❌ |
+
+### Hanoi Footsteps (`PlaceService`, `TourService`)
+
+| Action | Effect | Dựa trên | Agent | Chia sẻ |
+|---|---|---|---|---|
+| `search_places` | read | `PlaceService.search` | guide | ✅ `"*"` |
+| `get_place` | read | `PlaceService.place` | guide | ✅ `"*"` |
+| `search_tours` | read | `TourService.search` | guide, bookings | ✅ `"*"` |
+| `quote_tour` | read | `TourService.quote` | guide, bookings | ✅ `"*"` |
+| `get_weather` | read | Open-Meteo (gọi thẳng, không key) | guide | ✅ `"*"` |
+| `look_up_tour_booking` | read | `lookUp` | guide, bookings | ❌ |
+| `request_tour_booking` | irreversible | `request(request, contact)` | bookings | ❌ (mở rộng: cửa sổ ghi cho Stays) |
+| `cancel_tour_booking` | irreversible | `cancel` | bookings | ❌ |
+
+`get_weather` là **tool dữ liệu thật** mà checklist yêu cầu: thời tiết từng ngày ở Hà Nội,
+lấy trực tiếp lúc khách hỏi.
+
+### Hanoi Eats (`EatsService`)
+
+| Action | Effect | Dựa trên | Chia sẻ |
+|---|---|---|---|
+| `search_eateries` | read | `search(filters)`; trả tối đa 10 quán tốt nhất | ✅ `"*"` |
+| `get_eatery` | read | `eatery(id)` | ✅ `"*"` |
+| `get_plan` | read | lịch trình đã lưu | ❌ |
+| `save_to_plan` | write | thêm quán + ngày/giờ dự định | ❌ |
+| `remove_from_plan` | write | bỏ một mục | ❌ |
+
+Dữ liệu quán là dữ liệu thật, nên tool đọc của Eats cũng đạt yêu cầu "dữ liệu thật".
+
+### Quy tắc chung cho action
+
+- Mô tả từng action ghi rõ khi nào gọi, cần hỏi khách gì trước, đọc gì trước (không viết vào
+  instructions).
+- Action ghi: **runtime** hiện điểm đến và tham số để khách xác nhận; model không tự xác nhận được.
+- Kết quả chỉ có 3 loại: thành công (`result.ok`), khách huỷ, hoặc **không rõ** (timeout giữa lúc
+  ghi). "Không rõ" thì không bao giờ tự thử lại.
+- Tên, email, số điện thoại của khách **không đi qua agent**: khách điền thẳng vào form của site.
+
+## 4. Liên kết giữa các site
+
+```
+            ┌──────────────┐
+            │ Hanoi Stays  │
+            └──┬────────┬──┘
+     tour, thời tiết   quán ăn
+            ▼        ▼
+ ┌───────────────┐   ┌────────────┐
+ │Hanoi Footsteps│──►│ Hanoi Eats │
+ └───────────────┘   └────────────┘
+   (mỗi mũi tên: thẻ hỏi khách → tải mạng → chạy local)
+```
+
+- **Stays → Footsteps, Stays → Eats, Footsteps → Eats, Eats → Footsteps.** Eats và Footsteps gọi
+  Stays khi khách hỏi chỗ ở.
+- Mỗi site có `links.json` (tên gọi → URL mạng của đối tác) và `allowed_peers` trong
+  `agent-manifest.json`, với `peer_policy.mode = "closed"`: chỉ gọi những domain đã khai.
+- Giới hạn của runtime cho mỗi tin nhắn: 4 lần gọi đối tác, 1 lần mỗi mạng, 24 lần gọi agent,
+  90 giây, lồng tối đa 5 tầng. Mình không đổi các giới hạn này.
+- Đối tác chỉ nhận được **nội dung yêu cầu** (tối đa khoảng 140 ký tự hiện trên thẻ), không nhận
+  lịch sử chat, không nhận sly_data.
+
+### Dữ liệu riêng (sly_data)
+
+| Trường | Đi đâu | Lý do |
+|---|---|---|
+| `stay_code` | Chỉ trong mạng `hanoi_stays` | Mã đặt phòng của khách |
+| `tour_code` | Stays ↔ Footsteps, chỉ khi dùng phần mở rộng đặt tour từ Stays | Để huỷ tour từ chat Stays |
+| (mọi trường khác) | Không đi đâu | Mặc định là chặn |
+
+Lúc quay demo: mở DevTools cho thấy đối tác không nhận `stay_code`.
+
+## 5. LLM
+
+| | Cách làm |
+|---|---|
+| **Model mặc định** (site trả tiền) | Một Cloudflare Worker làm proxy, giữ key của nhà cung cấp trong secret. Manifest: `llm_router.base_url` = URL Worker, `publisher_funded: true` |
+| Model | Model nhỏ, rẻ, gọi tool tốt; mặc định như example: `alibaba/qwen3.8-flash` qua Otari hoặc OpenRouter. Đo lại ở giai đoạn 3 |
+| Giới hạn của proxy | Trần chi tiêu đặt ngay trên key; giới hạn lượt theo IP; chỉ nhận `Origin` của 3 site; chỉ cho phép đúng model đã chọn |
+| **BYOK** (khách tự nhập key) | `llm_router.byok_router` = `https://api.otari.ai/api/v1` (hoặc OpenRouter), **khác** URL proxy. Key của khách chỉ đi tới router này |
+| Site đối tác | Dùng LLM của site đang mở; không bao giờ nhận key |
+
+Key **không bao giờ** nằm trong repo. Worker đọc key từ Cloudflare secret.
+
+## 6. Hosting
+
+| Site | Host | Ghi chú |
+|---|---|---|
+| Hub + Hanoi Stays | GitHub Pages (`<user>.github.io/hanoi-trip-agentic-web/`) | Đã có sẵn `Access-Control-Allow-Origin: *`. Cần file `.nojekyll` để phục vụ `.well-known/`. Không đặt được header riêng: chỉ ảnh hưởng `runtime/sandbox-worker.js`, mà mình không dùng coded tool |
+| Hanoi Footsteps | Cloudflare Pages (`<tên>.pages.dev`) | Header qua file `_headers` |
+| Hanoi Eats | Cloudflare Pages (`<tên>.pages.dev`) | Như trên |
+| Proxy LLM | Cloudflare Worker (`<tên>.workers.dev`) | Gói miễn phí |
+
+Header bắt buộc (theo `bundle_and_hosting.md`, mục "Static hosting"): CORS `*` cho
+`agent-manifest.json`, `*.network.json`, `links.json`, `agent-mcp.json`, `.well-known/*`; không
+gửi `X-Frame-Options` hay `frame-ancestors` cho `bridge/`.
+
+Nếu GitHub Pages vướng thì chuyển cả 3 site sang Cloudflare Pages (3 project = 3 domain).
+
+## 7. File trên mỗi site
+
+```
+sites/<site>/
+  agents/<tên>.hocon           ← mình viết
+  agent-manifest.json          ← build sinh
+  <tên>.network.json           ← build sinh
+  links.json                   ← build sinh
+  site-actions.js              ← đăng ký website_*, gọi vào services/ có sẵn
+  bridge/bridge-actions.js     ← các action đọc chia sẻ cho site khác
+  bridge/action-bridge.html    ← build sinh, không sửa
+  runtime/                     ← copy từ skill, không sửa
+  _headers                     ← (Cloudflare Pages)
+```
+
+Build: `node <skill>/scripts/build_network.mjs --manifest`. Kiểm tra đối tác:
+`node <skill>/scripts/check_partner.mjs <URL mạng> --origin <origin của site>`.
+
+## 8. Lỗi phải báo rõ (checklist mục 6)
+
+| Trường hợp | Cách tạo để quay demo | Kỳ vọng |
+|---|---|---|
+| Mạng sai | Link tới một network file hỏng (ví dụ front agent không tồn tại) | Báo lỗi trước khi gọi model |
+| Gọi vòng | Hai mạng thử gọi qua lại nhau | Runtime dừng, báo lỗi |
+| Vượt giới hạn | Yêu cầu bắt gọi > 4 đối tác trong một tin nhắn | Lần thứ 5 bị từ chối, có thông báo |
+| Domain bị chặn | Link tới domain không có trong `allowed_peers` | Từ chối, báo rõ domain |
+| Khách từ chối | Bấm "Không" trên thẻ hỏi | Agent nói không liên hệ được và trả lời phần còn lại |
+
+Các mạng hỏng dùng để demo nằm riêng trong `tests/` hoặc một thư mục demo, không nằm trong
+mạng thật.
+
+## 9. Kịch bản demo
+
+> "I need a room near the Old Quarter for two nights from Friday. Is there a food tour on
+> Saturday evening, and will it rain? Book the room."
+
+1. `stays_desk` → `search_stays`, `quote_stay` → gợi ý phòng có giá.
+2. Thẻ hỏi: liên hệ Hanoi Footsteps? → đồng ý → `hanoi_footsteps` chạy local → `search_tours`
+   (food tour tối thứ 7) + `get_weather`.
+3. `stays_bookings` → `request_booking` → runtime hiện xác nhận → khách điền tên trên form → mã
+   đặt phòng, trạng thái "chờ xác nhận".
+4. (Mở rộng) Đặt tour từ chat Stays qua cửa sổ của Footsteps.
+5. DevTools: request tới Footsteps không có key, không có `stay_code`.
+6. Các ca lỗi ở mục 8.
+
+## 10. Còn để ngỏ
+
+- [ ] Phần mở rộng: CRUSE (form/bảng trong chat) hay đặt tour xuyên site qua `bridge/`. Quyết
+  ở giai đoạn 4.
+- [ ] Đọc trang luật trên Devpost.
+- [x] Chạy example `guesthouse_agentified` (15/12, Gemma 4 E4B qua LM Studio): chạy được cả site action lẫn mượn agent đối tác. Model nhỏ tính sai ngày tương đối, nên action đọc của mình phải trả kèm ngày hôm nay và nhận ngày dạng `YYYY-MM-DD`, không để model tự cộng ngày.
+- [ ] Chọn model cuối cùng sau khi đo (giai đoạn 3).
