@@ -12,9 +12,9 @@ Thứ tự đã chốt: **giao diện → brainstorm kiến trúc + dữ liệu 
 | 2 | T4 16/12 – T5 17/12 | **Data pipeline (bản gọn)** | Quán ăn thật cho Eats: OpenStreetMap + Wikivoyage → `eateries.json` (xem [data-sources.md](data-sources.md)); giao diện Eats theo dữ liệu mới. Thời tiết không qua pipeline: gọi Open-Meteo trực tiếp ở giai đoạn 3 | `npm run data` sinh `sites/eats/data/eateries.json` đúng schema, có nguồn + ngày lấy, có test |
 | 3 | T6 18/12 – T2 21/12 | **Gắn agent cho homestay** | `.hocon` (≥ 2 agent) → `build_network.mjs`; `site-actions.js` bọc StayService; gắn runtime vào ô "Ask us" | Chat ở homestay check phòng và đặt phòng được (có xác nhận) |
 | 4 | T3 22/12 – T6 25/12 | **Tours + mượn chéo** | Network `hanoi_footsteps`; `links.json`; hỏi đồng ý → tải mạng tours từ origin khác → chạy local | Câu demo chạy hết từ đầu đến cuối ở máy |
-| 5 | T7 26/12 – T3 29/12 | **Deploy + kiểm tra** | Đưa lên 3 origin HTTPS + proxy LLM (Cloudflare Worker); chạy `check_partner`; key không lộ (DevTools); sly_data không lọt; các ca lỗi | Đủ checklist mục 6 của spec |
+| 5 | T7 26/12 – T3 29/12 | **Deploy + kiểm tra** | Đưa lên 3 origin HTTPS + proxy LLM (Cloudflare Worker); site + proxy phải chạy và còn tiền **đến 19/01 08:00 giờ VN** (hết kỳ chấm); chạy `check_partner`; key không lộ (DevTools); sly_data không lọt; các ca lỗi | Đủ checklist mục 6 của spec |
 | 6 | T4 30/12 – T7 02/01 | **Phần mở rộng** | CRUSE *hoặc* đặt tour qua `bridge/`; agent cho Hanoi Eats nếu còn thời gian | Có 1 phần mở rộng chạy ổn |
-| 7 | CN 03/01 – T3 05/01 | **Nộp bài** | Mô tả, ảnh chụp, video < 2 phút tự nói, nộp Devpost | **Đã nộp** |
+| 7 | CN 03/01 – T3 05/01 | **Nộp bài** | Mô tả, ảnh chụp, video < 2 phút tự nói (tiếng Anh, không có thương hiệu bên thứ ba), nộp Devpost; repo public có LICENSE; nếu dùng Otari thì ghi email + góp ý | **Đã nộp** |
 | — | T4 06/01 – T2 11/01 | Dự phòng | Dành cho NAACL; chỉ sửa lỗi nhỏ nếu cần | |
 
 Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi khoảng 1 ngày. Nếu trễ, cắt trước: agent cho Hanoi Eats, rồi phần mở rộng, rồi các nguồn dữ liệu phụ (giữ thời tiết vì đó là tool "dữ liệu thật").
@@ -35,8 +35,8 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
 - ✅ Chốt nguồn dữ liệu + cách xử lý → [data-sources.md](data-sources.md)
 - ✅ Dựng example guesthouse + harbor tours + pizza trên Mac (cổng 8080, 8081, 8083)
 - ✅ Chạy example với LLM thật: LM Studio trên máy Windows (Gemma 4 E4B) qua Tailscale. Tìm phòng (site action) và mượn agent Harbor Tours (thẻ hỏi → Allowed) đều chạy. Gọi tool mất khoảng 5 s/lượt. Lỗi thấy được: model nhỏ tính sai "ba tuần nữa" (ra 29/12 thay vì 05/01)
-- ⬜ Đọc trang luật trên Devpost
-- ⬜ Commit docs lên `UI-dev`
+- ✅ Đọc luật Devpost (Overview + Rules): Việt Nam được thi; tóm tắt ở [challenge-overview.md](challenge-overview.md)
+- ✅ Commit docs lên `UI-dev` (f982317)
 
 **Giai đoạn 2: Data pipeline** ⬜
 - ⬜ `scripts/data/`: nguồn OSM + Wikivoyage, chuẩn hoá giờ/giá/loại món, ghép trùng, kiểm tra schema

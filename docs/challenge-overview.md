@@ -95,12 +95,32 @@ Một (hoặc nhiều) **website tĩnh đã được agentify**:
 
 Hosting: **HTTPS + bật CORS** cho các file public (GitHub Pages ổn).
 
-### Bài nộp trên Devpost
-- [ ] Link **site public** đang chạy
-- [ ] **Mô tả** dự án
-- [ ] **Video < 2 phút**, tự nói bằng giọng mình, up YouTube
+### Bài nộp trên Devpost (theo trang Overview, đọc 15/12/2026)
+Ai được thi: đủ tuổi trưởng thành ở nước mình sống; mọi quốc gia "trừ các ngoại lệ thông thường" (danh sách cụ thể nằm ở trang Rules, chưa đọc). Giải: **$10.000** tiền mặt ($5k / $3k / $2k) + credit Mozilla Otari. Deadline 11/01/2027 23:00 giờ VN.
+
+- [ ] **URL site public**, trong đó có: file `.json` mô tả mạng agent đúng spec; file `runtime` chạy mạng trên trình duyệt; giao diện để người hoặc agent nói chuyện với mạng; (tuỳ chọn) chỗ cấu hình LLM và key. Mạng agent phải làm việc được với website, và có thể với site khác.
+- [ ] **Mô tả** tính năng và cách hoạt động
+- [ ] **Video < 2 phút** (giám khảo không phải xem quá 2 phút): quay dự án chạy trên trình duyệt; **chính mình giải thích, không dùng giọng AI**; đăng public trên YouTube; **không có thương hiệu của bên thứ ba, nhạc hay tư liệu có bản quyền** nếu chưa được phép
 - [ ] **Ảnh chụp màn hình**
-- [ ] (Nên có) Link repo GitHub
+- [ ] Nếu dùng **Mozilla Otari**: email tài khoản Otari + 1–2 câu về một vấn đề gặp phải khi dùng Otari và cách cải thiện
+- [ ] (Khuyến khích) Công cụ hoặc dịch vụ mình làm ra và chia sẻ cho cộng đồng: được tính vào tiêu chí Potential Impact
+- Mọi thứ làm ra là **mã nguồn mở** → repo public, có file LICENSE
+
+**Tiêu chí chấm:** Technological Implementation (dùng spec tốt đến đâu) · Design (sản phẩm hoàn chỉnh, không chỉ là bản thử kỹ thuật) · Potential Impact (giải quyết vấn đề thật cho người dùng thật, có công cụ chia sẻ) · Quality of the Idea (sáng tạo, hiểu vấn đề).
+
+### Luật chính thức (trang Rules, đọc 15/12/2026): những điểm ảnh hưởng tới mình
+- **Việt Nam được thi.** Bị loại chỉ gồm Brazil, Quebec, Russia, Crimea, Cuba, Iran, North Korea và các nước bị OFAC cấm vận toàn diện. Nhân viên (và người nhà) của Cognizant hoặc đối tác (Mozilla, MIT, AWS/Amazon, UT Austin, AI Commons, kể cả công ty con) chỉ được tranh **Employee Prize**.
+- **Vòng 1 là đạt/trượt**: site có đúng chuẩn spec không (bản spec tính **từ đầu kỳ nộp bài, 11/11/2026**). Trượt là không được chấm tiếp. **Vòng 2**: 4 tiêu chí **trọng số bằng nhau**; hoà điểm thì so lần lượt theo thứ tự Technological Implementation → Design → Potential Impact → Quality of the Idea.
+- **Site phải public, chạy ổn định trên trình duyệt hiện tại, đúng như video và mô tả**, và **miễn phí, không giới hạn cho giám khảo đến hết kỳ chấm: 18/01/2027 17:00 PT = 19/01/2027 08:00 giờ VN**. Vậy site và proxy model mặc định phải sống và còn tiền tới lúc đó; giám khảo không phải tự nhập key.
+- **Dự án phải mới làm** (hoặc cập nhật đáng kể) trong kỳ nộp bài: repo bắt đầu 08/12, đạt.
+- **Dùng mã nguồn mở được** (ví dụ runtime của cuộc thi) nếu tuân thủ giấy phép và **làm thêm** chứ không chỉ copy.
+- **API và dữ liệu bên thứ ba phải được phép dùng theo điều khoản**: OSM (ODbL), Wikivoyage (CC BY-SA), Wikimedia Commons, Open-Meteo (CC BY 4.0) đều phải ghi nguồn.
+- **Bài nộp phải là của mình, mình sở hữu, không vi phạm bản quyền hay thương hiệu.** Video **không có thương hiệu bên thứ ba**, nhạc hay tư liệu có bản quyền nếu chưa được phép. Lúc nhận giải có **xác minh danh tính và vai trò** của mình trong việc làm ra dự án, nên mình phải hiểu và giải thích được mọi phần.
+- **Mọi tài liệu nộp bằng tiếng Anh** (hoặc kèm bản dịch tiếng Anh): mô tả, video, hướng dẫn test.
+- Quyền sở hữu vẫn là của mình. Cognizant được dùng bài để chấm, và được dùng tên, hình, giọng của mình để quảng bá trong 3 năm.
+- Mỗi bài chỉ được tối đa 1 giải. Người ở ngoài Mỹ phải điền **W-8BEN**; tự chịu phí chuyển tiền và thuế.
+- Hết hạn nộp thì không sửa được bài, trừ khi ban tổ chức cho gỡ nội dung vi phạm.
+
 
 ---
 

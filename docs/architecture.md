@@ -135,6 +135,8 @@ Lúc quay demo: mở DevTools cho thấy đối tác không nhận `stay_code`.
 
 Key **không bao giờ** nằm trong repo. Worker đọc key từ Cloudflare secret.
 
+Theo luật Devpost: giám khảo phải dùng được site **miễn phí, không cần key** đến hết kỳ chấm **19/01/2027 08:00 giờ VN**, nên trần chi tiêu của proxy phải đủ cho cả kỳ chấm. Ưu tiên Mozilla Otari (nhà tài trợ, giám khảo Mozilla.ai; nếu dùng thì nộp kèm email Otari + góp ý).
+
 ## 6. Hosting
 
 | Site | Host | Ghi chú |
