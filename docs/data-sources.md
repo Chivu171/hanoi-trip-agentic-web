@@ -67,6 +67,8 @@ Chốt ngày 15/12/2026 (giai đoạn 1). Kiến trúc agent: xem [architecture.
 
 ## 4. Pipeline cho Hanoi Eats
 
+> Bản chốt ngày 15/12, cập nhật luật gộp 16/12. **Mô tả chi tiết từng bước, có sơ đồ và ví dụ thật: [data-pipeline.md](data-pipeline.md).**
+
 ```
 Lấy về → Lưu bản gốc → Đọc → Chuẩn hoá → Lọc → Ghép trùng → Kiểm tra → Ghi nguồn → Xuất file
 ```
@@ -76,9 +78,9 @@ Lấy về → Lưu bản gốc → Đọc → Chuẩn hoá → Lọc → Ghép 
 | 1. Lấy về | Overpass (`out center` để có toạ độ cả khối nhà) và API MediaWiki. Chờ giữa các lần gọi; server bận (429/502/504) thì gọi lại sau, chờ lâu dần. Có máy chủ dự phòng cho Overpass. User-Agent chung, không chứa thông tin cá nhân |
 | 2. Lưu bản gốc | `data/raw/<nguồn>-<ngày>.json` / `.wikitext`. Dưới 7 ngày thì dùng lại; `--fresh` để lấy mới |
 | 3. Đọc | OSM: đọc `tags`. Wikivoyage: tách từng template `{{eat …}}` / `{{drink …}}` thành trường |
-| 4. Chuẩn hoá | **Giờ**: chuỗi OSM → `{mon: [["07:00","19:00"]], …}`; cú pháp khó (ngày lễ, "sunrise"…) → `null` và giữ chuỗi gốc, **không đoán**. **Giá**: `"195K to 490K dong"` → 195000–490000 → `priceLevel` 1–4. **Loại món**: bảng quy đổi `cuisine` của OSM sang nhóm của site, không khớp → `other`. **Khu vực**: theo toạ độ, dùng `landmarks.js` có sẵn. **Chữ**: Unicode NFC, bỏ khoảng trắng thừa |
+| 4. Chuẩn hoá | **Giờ**: chuỗi OSM → `{mon: [["07:00","19:00"]], …}`; cú pháp khó (ngày lễ, "sunrise"…) → `null` và giữ chuỗi gốc, **không đoán**. **Giá**: `"195K to 490K dong"` → 195000–490000 → `priceLevel` 1–4 theo giá thấp nhất (< 100k, < 300k, < 700k, còn lại); không có giá thì theo mục Budget / Mid-range / Splurge của Wikivoyage (1 / 2 / 3). **Loại món**: chữ trong tên quán ("Phở", "Bún chả", "Lẩu", có dấu và không dấu; "Phố" không bị nhầm thành "Phở") rồi đến `cuisine` của OSM, quy về nhóm chip của site (Phở, Bún chả, Coffee, Japanese, Western…); không có gì thì theo loại địa điểm (cafe → Coffee, bar → Bars), còn lại → `Other`. **Khu vực**: gần một điểm trong `landmarks.js` (Old Quarter 700 m, hồ Hoàn Kiếm 450 m…) thì lấy tên khu du lịch, không thì lấy tên quận từ ranh giới quận của OSM. **Chữ**: Unicode NFC, bỏ khoảng trắng thừa |
 | 5. Lọc | Giữ **mọi quán có tên và toạ độ** (khách hay tìm quán local ở bất cứ đâu). Bỏ địa điểm đã ghi đóng cửa (`disused:*`, `was:*`) |
-| 6. Ghép trùng | Coi là một quán khi **tên giống nhau sau khi bỏ dấu VÀ cách nhau dưới 100 m**. Gộp trường: OSM cho giờ, điện thoại; Wikivoyage cho mô tả, giá. Gộp luôn bản ghi trùng trong OSM (điểm + khối nhà) |
+| 6. Ghép trùng | Coi là một quán khi **tên giống nhau sau khi bỏ dấu và từ chung ("nhà hàng", "cafe"…) VÀ cách nhau dưới 100 m**. Gộp trường: OSM cho giờ, điện thoại; Wikivoyage cho mô tả, giá. Gộp luôn bản ghi trùng trong OSM (điểm + khối nhà). Luật chặt (học từ dữ liệu thật 16/12): tên này chứa tên kia chỉ tính khi tên ngắn còn ≥ 2 chữ riêng hoặc cùng số nhà ("The Coffee House" → "house" không nuốt "Gogi House"); thêm số là chi nhánh ("Hoa Sen 2"); hai bản ghi **mâu thuẫn** thì là 2 quán: khác số nhà ("4" và "4B" coi là cùng), hoặc giữa 2 điểm OSM khác tên đường / số điện thoại / tên chi nhánh (bản vẽ trùng chỉ **bổ sung** cho nhau, không mâu thuẫn); **chuỗi** (có tag `brand` hoặc tên xuất hiện ≥ 3 lần trong OSM) chỉ gộp khi cách < 30 m, trừ khi cùng số nhà; tha 1 lỗi chính tả ở tên dài nhưng không tha ở số ("74/76 Train Street"); hai điểm OSM khác loại (nhà hàng / tiệm kem) không gộp; tên chỉ có tên món ("Bún Chả") phải cách < 30 m; hai bài Wikivoyage chỉ chung một quán khi cùng số nhà (Little Hanoi được viết 2 lần, cùng 16 Hàng Bè) |
 | 7. Kiểm tra | JSON Schema (`schema/eatery.schema.json`). Bản ghi lỗi bị loại, in lý do và số lượng |
 | 8. Ghi nguồn | Mỗi quán có `sources[]`: tên nguồn, mã bản ghi (`node/2175084765`), giấy phép, `lastedit` nếu có; cả file có `fetchedAt` |
 | 9. Xuất file | `sites/eats/data/eateries.json`, giữ dạng `{source, items}` như hiện tại |
@@ -94,20 +96,24 @@ tên 3 quán OSM nhưng chỉ quán ở Hàng Bè cách dưới 100 m, nên ch�
   "id": "osm-node-2175084765",
   "name": "Nhà Hàng Highway 4",
   "nameEn": null,
-  "kind": "restaurant",
-  "cuisine": "vietnamese",
+  "kind": "Restaurant",
+  "cuisine": "Vietnamese",
+  "cuisineTags": ["vietnamese"],
   "area": "Ba Đình",
+  "district": "Ba Đình",
   "address": "575 Kim Mã",
   "location": { "lat": 21.03, "lng": 105.81 },
   "hours": { "mon": [["08:00", "23:00"]], "...": "..." },
   "hoursText": "Mo-Su 08:00-23:00",
   "priceLevel": null,
+  "priceText": null,
   "summary": null,
   "phone": "+84 243 771 6372",
   "website": null,
   "vegetarian": null,
   "sources": [
-    { "name": "OpenStreetMap", "ref": "node/2175084765", "license": "ODbL-1.0" }
+    { "name": "OpenStreetMap", "ref": "node/2175084765",
+      "url": "https://www.openstreetmap.org/node/2175084765", "license": "ODbL-1.0" }
   ]
 }
 ```
@@ -134,32 +140,34 @@ Trường nào không có thì để `null`; giao diện hiện "chưa có thôn
 
 ```
 scripts/data/
-  run.mjs                ← npm run data [--fresh] [--only=osm,wikivoyage]
+  run.mjs                ← npm run data [-- --fresh | --offline | --only=osm | --out=…]
+  lib/
+    http.mjs             ← User-Agent chung, gọi lại khi 429/5xx hoặc trang lỗi HTML
+    text.mjs, geo.mjs    ← bỏ dấu, khoảng cách, điểm trong ranh giới
   sources/
-    osm.mjs              ← fetch() + parse(raw)
-    wikivoyage.mjs       ← fetch() + parse(raw)
+    overpass.mjs         ← thử lần lượt overpass-api.de → kumi → private.coffee
+    osm.mjs              ← fetch() + parse(raw): quán ăn
+    osm-districts.mjs    ← fetch() + parse(raw): ranh giới quận cũ (boundary=historic, vì từ 01/07/2025 không còn cấp quận)
+    wikivoyage.mjs       ← fetch() + parse(raw): mục Eat + Drink
   steps/
-    opening-hours.mjs
-    price.mjs
-    cuisine.mjs
-    area.mjs
-    merge.mjs
-    validate.mjs
+    filter.mjs  merge.mjs  normalize.mjs
+    opening-hours.mjs  price.mjs  cuisine.mjs  area.mjs  validate.mjs
   schema/eatery.schema.json
-data/raw/                ← bản gốc (không commit nếu quá lớn; ghi trong .gitignore)
+data/raw/                ← bản gốc <nguồn>-<ngày>.json (trong .gitignore)
+data/build/              ← chạy thử với --out=data/build/eateries.json (trong .gitignore)
 ```
+
+- `--offline`: chỉ dùng bản gốc đã có, không gọi mạng. Gọi mạng lỗi mà có bản gốc cũ thì
+  dùng bản cũ và báo trong log.
+- Kiểm tra schema bằng `steps/validate.mjs` (phần JSON Schema mà file schema dùng), không thêm thư viện.
 
 - **Mỗi nguồn một module** với 2 hàm `fetch()` và `parse(raw)` → dạng chung. Thêm nguồn mới
   (ví dụ Foursquare) chỉ thêm một file.
 - **Mỗi bước một module**, là hàm thuần (vào → ra, không gọi mạng), nên test dễ.
-- **Test** (`tests/data-*.test.mjs`): dữ liệu mẫu cố định cho từng bước, ví dụ chuỗi giờ OSM →
+- **Test** (`tests/data-steps.test.mjs`, `tests/data-sources.test.mjs`): dữ liệu mẫu cố định cho từng bước, ví dụ chuỗi giờ OSM →
   giờ từng ngày; ghép trùng "Little Hanoi" chỉ ghép đúng quán Hàng Bè.
-- **Báo cáo** mỗi lần chạy:
-  ```
-  OSM 3.165 → giữ 2.498 · Wikivoyage 37 → giữ 31 · ghép trùng 10
-  loại 46: thiếu toạ độ (31), giờ không đọc được (15)
-  so với lần trước: +12 quán mới, −3 quán biến mất, 27 quán đổi giờ
-  ```
+- **Báo cáo** mỗi lần chạy: số đọc được, số bị bỏ theo lý do, số gộp, số lỗi schema, độ phủ giờ / giá,
+  và so với lần trước (+ quán mới, − quán biến mất, quán đổi giờ). Báo cáo thật: [data-pipeline.md §10](data-pipeline.md#10-báo-cáo-mỗi-lần-chạy).
 - **Chạy định kỳ**: GitHub Action mỗi tuần chạy `npm run data`; nếu dữ liệu đổi thì **mở Pull
   Request** kèm báo cáo, mình xem rồi duyệt. Không tự đẩy lên `main`.
 

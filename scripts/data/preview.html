@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xem thử dữ liệu Eats (pipeline)</title>
+<!-- Dev tool: shows data/build/eateries.json, the output of `npm run data`.
+     Open through the hub server: http://localhost:8000/scripts/data/preview.html -->
+<link rel="stylesheet" href="../../sites/eats/vendor/leaflet/leaflet.css">
+<style>
+  :root { --ink: #1d232b; --muted: #66707c; --line: #e2e5ea; --bg: #f7f8fa; --accent: #b3261e; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+  body { display: grid; grid-template-columns: 340px 1fr 360px; height: 100vh; }
+  aside, #detail { overflow: auto; background: var(--bg); }
+  aside { border-right: 1px solid var(--line); padding: 16px; }
+  #detail { border-left: 1px solid var(--line); padding: 16px; }
+  #map { height: 100%; }
+  #map .leaflet-tile-pane { filter: grayscale(1) contrast(.85) brightness(1.08); }
+  h1 { font-size: 17px; margin: 0 0 2px; }
+  h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 18px 0 6px; }
+  .sub { color: var(--muted); font-size: 12px; }
+  #count { font-size: 26px; font-weight: 700; margin-top: 10px; }
+  input[type=search], select { width: 100%; padding: 7px 9px; border: 1px solid var(--line); border-radius: 7px; font: inherit; background: #fff; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 99px; padding: 3px 9px 3px 7px; font: inherit; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .chip i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  .chip.off { opacity: .35; }
+  .chip b { font-weight: 600; color: var(--muted); }
+  .row { display: flex; gap: 6px; margin-top: 6px; }
+  .row button { flex: 1; }
+  button.small { font: inherit; font-size: 12px; padding: 4px 8px; border: 1px solid var(--line); background: #fff; border-radius: 6px; cursor: pointer; }
+  label.check { display: flex; gap: 7px; align-items: center; margin: 4px 0; cursor: pointer; }
+  .bars div { display: grid; grid-template-columns: 92px 1fr 48px; gap: 8px; align-items: center; font-size: 12px; margin: 3px 0; }
+  .bars span.bar { height: 7px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .bars span.bar span { display: block; height: 100%; background: #4a6fa5; }
+  .bars em { font-style: normal; color: var(--muted); text-align: right; }
+  #detail .empty { color: var(--muted); margin-top: 40px; text-align: center; }
+  #detail h3 { font-size: 18px; margin: 0; }
+  #detail .tag { display: inline-block; font-size: 11px; padding: 2px 7px; border-radius: 99px; background: #fff; border: 1px solid var(--line); margin: 6px 4px 0 0; }
+  #detail table { width: 100%; border-collapse: collapse; margin-top: 4px; font-size: 13px; }
+  #detail td { padding: 4px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  #detail td:first-child { color: var(--muted); width: 92px; padding-right: 8px; }
+  .null { color: #b0b6be; font-style: italic; }
+  .merged { background: #fff4d6; border: 1px solid #ecd28a; padding: 6px 8px; border-radius: 7px; font-size: 12px; margin-top: 10px; }
+  a { color: #2c5aa0; }
+  pre { font-size: 11px; background: #fff; border: 1px solid var(--line); padding: 8px; border-radius: 6px; overflow: auto; max-height: 260px; }
+  #err { color: var(--accent); display: none; margin-top: 10px; }
+</style>
+</head>
+<body>
+<aside>
+  <h1>Dữ liệu Eats từ pipeline</h1>
+  <div class="sub" id="meta">Đang tải data/build/eateries.json…</div>
+  <div id="count">–</div>
+  <div class="sub">quán đang hiện trên bản đồ</div>
+  <div id="err"></div>
+
+  <h2>Tìm theo tên hoặc địa chỉ</h2>
+  <input type="search" id="q" placeholder="vd: bun cha, Hàng Bè, cong">
+
+  <h2>Nhóm món</h2>
+  <div class="chips" id="cuisines"></div>
+  <div class="row"><button class="small" data-all="on">Chọn hết</button><button class="small" data-all="off">Bỏ hết</button></div>
+
+  <h2>Khu vực</h2>
+  <select id="area"><option value="">Tất cả khu vực</option></select>
+
+  <h2>Loại quán</h2>
+  <select id="kind"><option value="">Tất cả loại</option></select>
+
+  <h2>Chỉ hiện quán có…</h2>
+  <label class="check"><input type="checkbox" id="fHours"> Giờ mở cửa đã đọc được</label>
+  <label class="check"><input type="checkbox" id="fPrice"> Mức giá</label>
+  <label class="check"><input type="checkbox" id="fSummary"> Mô tả (Wikivoyage)</label>
+  <label class="check"><input type="checkbox" id="fMerged"> Được gộp từ nhiều bản ghi</label>
+  <label class="check"><input type="checkbox" id="fUnread"> Giờ có chữ gốc nhưng không đọc được</label>
+
+  <h2>Độ phủ của các quán đang hiện</h2>
+  <div class="bars" id="bars"></div>
+</aside>
+
+<div id="map"></div>
+
+<div id="detail"><div class="empty">Bấm vào một chấm trên bản đồ để xem dữ liệu đã chuẩn hoá của quán.</div></div>
+
+<script src="../../sites/eats/vendor/leaflet/leaflet.js"></script>
+<script type="module">
+const COLORS = {
+  "Phở": "#d7301f", "Bún chả": "#a6461d", "Bánh mì": "#e08214", "Sticky rice": "#c9a227", "Hotpot": "#e7298a",
+  "Seafood": "#1f78b4", "Grill & BBQ": "#7f2704", "Vegetarian": "#33a02c", "Noodles": "#fb9a99", "Home cooking": "#8c6d31",
+  "Japanese": "#6a3d9a", "Korean": "#9e66c3", "Chinese": "#cab2d6", "Asian": "#b15928", "Western": "#2b8cbe",
+  "Desserts": "#f768a1", "Tea & juice": "#66c2a4", "Coffee": "#5b3a29", "Beer & snacks": "#fdae61", "Bars": "#253494",
+  "Vietnamese": "#e31a1c", "Other": "#9aa1a9",
+};
+const DAYS = [["mon", "T2"], ["tue", "T3"], ["wed", "T4"], ["thu", "T5"], ["fri", "T6"], ["sat", "T7"], ["sun", "CN"]];
+const fold = (s) => (s || "").normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const $ = (id) => document.getElementById(id);
+
+const map = L.map("map", { preferCanvas: true }).setView([21.03, 105.84], 14);
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+}).addTo(map);
+const layer = L.layerGroup().addTo(map);
+let pick = null;
+
+let items = [];
+const on = new Set();
+
+try {
+  const res = await fetch("../../data/build/eateries.json", { cache: "no-store" });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const data = await res.json();
+  items = data.items.map((e) => ({ ...e, _q: fold(`${e.name} ${e.nameEn || ""} ${e.address || ""}`) }));
+  $("meta").textContent = `${data.source.name} · tải ngày ${data.source.fetchedAt} · tổng ${items.length} quán`;
+} catch (err) {
+  $("err").style.display = "block";
+  $("err").textContent = `Không đọc được data/build/eateries.json (${err.message}). Chạy "npm run data" trước, và mở trang qua http://localhost:8000/scripts/data/preview.html.`;
+}
+
+const counts = (key) => {
+  const c = new Map();
+  for (const e of items) c.set(e[key], (c.get(e[key]) || 0) + 1);
+  return [...c].sort((a, b) => b[1] - a[1]);
+};
+
+for (const [name, n] of counts("cuisine")) {
+  on.add(name);
+  const b = document.createElement("button");
+  b.className = "chip";
+  b.dataset.cuisine = name;
+  b.innerHTML = `<i style="background:${COLORS[name] || "#999"}"></i>${esc(name)} <b>${n}</b>`;
+  b.onclick = (ev) => {
+    if (ev.altKey || ev.metaKey) { on.clear(); on.add(name); }
+    else on.has(name) ? on.delete(name) : on.add(name);
+    draw();
+  };
+  $("cuisines").append(b);
+}
+for (const [key, id] of [["area", "area"], ["kind", "kind"]]) {
+  for (const [name, n] of counts(key)) $(id).add(new Option(`${name} (${n})`, name));
+}
+document.querySelectorAll("[data-all]").forEach((b) => b.onclick = () => {
+  on.clear();
+  if (b.dataset.all === "on") counts("cuisine").forEach(([name]) => on.add(name));
+  draw();
+});
+for (const id of ["q", "area", "kind", "fHours", "fPrice", "fSummary", "fMerged", "fUnread"]) $(id).addEventListener("input", draw);
+
+function visible() {
+  const q = fold($("q").value.trim());
+  const area = $("area").value, kind = $("kind").value;
+  return items.filter((e) => on.has(e.cuisine)
+    && (!q || e._q.includes(q))
+    && (!area || e.area === area)
+    && (!kind || e.kind === kind)
+    && (!$("fHours").checked || e.hours)
+    && (!$("fPrice").checked || e.priceLevel)
+    && (!$("fSummary").checked || e.summary)
+    && (!$("fMerged").checked || e.sources.length > 1)
+    && (!$("fUnread").checked || (e.hoursText && !e.hours)));
+}
+
+function draw() {
+  document.querySelectorAll(".chip").forEach((b) => b.classList.toggle("off", !on.has(b.dataset.cuisine)));
+  const list = visible();
+  layer.clearLayers();
+  for (const e of list) {
+    const merged = e.sources.length > 1;
+    L.circleMarker([e.location.lat, e.location.lng], {
+      radius: merged ? 6 : 4.5, weight: merged ? 2 : 1, color: merged ? "#111" : "#fff",
+      fillColor: COLORS[e.cuisine] || "#999", fillOpacity: .9,
+    }).bindTooltip(esc(e.name), { direction: "top", offset: [0, -4] }).on("click", () => show(e)).addTo(layer);
+  }
+  $("count").textContent = list.length.toLocaleString("vi-VN");
+  coverage(list);
+}
+
+function coverage(list) {
+  const n = list.length || 1;
+  const fields = [["Địa chỉ", (e) => e.address], ["Giờ mở cửa", (e) => e.hours], ["Điện thoại", (e) => e.phone],
+    ["Tên tiếng Anh", (e) => e.nameEn], ["Website", (e) => e.website], ["Chay", (e) => e.vegetarian],
+    ["Mô tả", (e) => e.summary], ["Mức giá", (e) => e.priceLevel], ["Nhóm món ≠ Other", (e) => e.cuisine !== "Other"]];
+  $("bars").innerHTML = fields.map(([label, has]) => {
+    const k = list.filter(has).length;
+    return `<div><span>${label}</span><span class="bar"><span style="width:${(100 * k / n).toFixed(1)}%"></span></span><em>${k}</em></div>`;
+  }).join("");
+}
+
+const val = (v) => v == null || v === "" ? '<span class="null">null</span>' : esc(v);
+
+function hoursTable(h) {
+  if (!h) return '<span class="null">null</span>';
+  return DAYS.map(([k, label]) => {
+    const spans = h[k];
+    const text = !spans ? '<span class="null">?</span>' : spans.length ? spans.map(([a, b]) => `${a}–${b}${b < a ? " (qua đêm)" : ""}`).join(", ") : "đóng cửa";
+    return `${label}: ${text}`;
+  }).join("<br>");
+}
+
+function show(e) {
+  if (pick) map.removeLayer(pick);
+  pick = L.circleMarker([e.location.lat, e.location.lng], { radius: 14, color: "#b3261e", weight: 3, fill: false }).addTo(map);
+  const { _q, ...clean } = e;
+  const price = e.priceLevel ? `${"đ".repeat(e.priceLevel)} (mức ${e.priceLevel})` : null;
+  $("detail").innerHTML = `
+    <h3>${esc(e.name)}</h3>
+    ${e.nameEn ? `<div class="sub">${esc(e.nameEn)}</div>` : ""}
+    <span class="tag" style="border-color:${COLORS[e.cuisine]}">${esc(e.cuisine)}</span><span class="tag">${esc(e.kind)}</span><span class="tag">${esc(e.area)}</span>
+    ${e.sources.length > 1 ? `<div class="merged">Gộp từ ${e.sources.length} bản ghi: ${e.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)} ${esc(s.ref || "")}</a>`).join(", ")}</div>` : ""}
+    <table>
+      <tr><td>Địa chỉ</td><td>${val(e.address)}</td></tr>
+      <tr><td>Quận cũ</td><td>${val(e.district)}</td></tr>
+      <tr><td>Giờ (đã đọc)</td><td>${hoursTable(e.hours)}</td></tr>
+      <tr><td>Giờ (chữ gốc)</td><td>${val(e.hoursText)}</td></tr>
+      <tr><td>Mức giá</td><td>${val(price)}</td></tr>
+      <tr><td>Giá (chữ gốc)</td><td>${val(e.priceText)}</td></tr>
+      <tr><td>Mô tả</td><td>${val(e.summary)}</td></tr>
+      <tr><td>Tag món OSM</td><td>${e.cuisineTags.length ? esc(e.cuisineTags.join(", ")) : '<span class="null">không có</span>'}</td></tr>
+      <tr><td>Điện thoại</td><td>${val(e.phone)}</td></tr>
+      <tr><td>Website</td><td>${e.website ? `<a href="${esc(e.website)}" target="_blank" rel="noopener">${esc(e.website)}</a>` : val(null)}</td></tr>
+      <tr><td>Chay</td><td>${val(e.vegetarian)}</td></tr>
+      <tr><td>Toạ độ</td><td>${e.location.lat}, ${e.location.lng}</td></tr>
+      <tr><td>Nguồn</td><td>${e.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.name)}</a> <span class="sub">${esc(s.license)}</span>`).join("<br>")}</td></tr>
+    </table>
+    <h2>JSON gốc</h2>
+    <pre>${esc(JSON.stringify(clean, null, 2))}</pre>`;
+}
+
+draw();
+</script>
+</body>
+</html>

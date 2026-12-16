@@ -38,10 +38,12 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
 - ✅ Đọc luật Devpost (Overview + Rules): Việt Nam được thi; tóm tắt ở [challenge-overview.md](challenge-overview.md)
 - ✅ Commit docs lên `UI-dev` (f982317)
 
-**Giai đoạn 2: Data pipeline** ⬜
-- ⬜ `scripts/data/`: nguồn OSM + Wikivoyage, chuẩn hoá giờ/giá/loại món, ghép trùng, kiểm tra schema
-- ⬜ Test cho từng bước + báo cáo mỗi lần chạy
-- ⬜ Giao diện Eats: gom nhóm ghim bản đồ, "Xem thêm", chi tiết mới, "Lưu vào lịch trình", ghi nguồn ODbL
+**Giai đoạn 2: Data pipeline** ⏳
+- ✅ `scripts/data/`: nguồn OSM + Wikivoyage + ranh giới quận, chuẩn hoá giờ/giá/loại món/khu vực, ghép trùng, kiểm tra schema (`npm run data`)
+- ✅ Test cho từng bước (26 test mới, tổng 60) + báo cáo mỗi lần chạy
+- ✅ Chạy thật 16/12: 2.679 quán, 0 lỗi schema → `data/build/eateries.json` (chưa thay file của site)
+- ✅ Doc chi tiết có sơ đồ: [data-pipeline.md](data-pipeline.md); trang xem thử `scripts/data/preview.html`
+- ⬜ Giao diện Eats: gom nhóm ghim bản đồ, "Xem thêm", chi tiết mới, "Lưu vào lịch trình", ghi nguồn ODbL; rồi ghi dữ liệu thật vào `sites/eats/data/eateries.json`
 
 **Giai đoạn 3–7** ⬜ (xem bảng trên)
 
@@ -89,3 +91,4 @@ Chốt 15/12, chi tiết trong [architecture.md](architecture.md) và [data-sour
 - 10/12: làm lại thành 3 site tổng hợp: **Hanoi Stays** (12 homestay trên bản đồ), **Hanoi Footsteps** (15 điểm tham quan thật + 8 tour), **Hanoi Eats** (15 quán). Có lọc, bản đồ, trang chi tiết, gửi yêu cầu đặt (chờ xác nhận), huỷ, link chéo giữa các site. Code tách module nhỏ theo SOLID (`domain/`, `services/`, `ui/`, `shared/`).
 - 10/12: giao diện v2. Cả 3 site dùng chung layout A (thanh tìm kiếm, chip lọc, danh sách + bản đồ lớn); màu riêng: Eats đỏ, Stays xanh biển, Footsteps ngọc + vàng. Footsteps và Eats có ảnh đầu trang tự đổi + bưu thiếp, ảnh từ Wikimedia Commons có ghi công (`scripts/fetch-photos.mjs`). 34 test. Đã lên `main`, tag `uiux-main-v1`.
 - 15/12: chốt kiến trúc và nguồn dữ liệu ([architecture.md](architecture.md), [data-sources.md](data-sources.md)); dựng example của cuộc thi trên Mac; nối LM Studio trên máy Windows qua Tailscale.
+- 16/12: data pipeline cho Hanoi Eats (`npm run data`), xem [data-pipeline.md](data-pipeline.md). OSM 3.394 địa điểm + Wikivoyage 51 bài → **2.679 quán** (bỏ 693 không tên, 15 bài Wikivoyage không toạ độ, 1 quán đã đóng); ghép 18 bài Wikivoyage vào quán OSM và gộp 39 bản ghi OSM trùng; đọc được giờ của 526 quán; quán nào cũng có khu vực. Luật gộp được siết sau khi soát dữ liệu thật (chi nhánh, chuỗi, khác số nhà, khác loại quán). Overpass hay quá tải (502, hoặc trả 200 kèm trang lỗi) nên pipeline tự gọi lại, đổi máy chủ và giữ bản gốc 7 ngày. Ranh giới quận lấy bản historic vì từ 01/07/2025 không còn cấp quận.

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hanoi-trip.example/schema/eatery.schema.json",
+  "title": "Eatery",
+  "description": "One place to eat or drink in sites/eats/data/eateries.json. Unknown values are null, never guessed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "name", "nameEn", "kind", "cuisine", "cuisineTags", "area", "district", "address", "location", "hours", "hoursText", "priceLevel", "priceText", "summary", "phone", "website", "vegetarian", "sources"],
+  "properties": {
+    "id": { "type": "string", "pattern": "^(osm-(node|way|relation)-\\d+|wv-[a-z0-9-]+)$" },
+    "name": { "type": "string", "minLength": 1 },
+    "nameEn": { "type": ["string", "null"] },
+    "kind": { "enum": ["Restaurant", "Café", "Fast food", "Bar", "Pub", "Food court", "Ice cream"] },
+    "cuisine": { "type": "string", "minLength": 1 },
+    "cuisineTags": { "type": "array", "items": { "type": "string" } },
+    "area": { "type": ["string", "null"] },
+    "district": { "type": ["string", "null"] },
+    "address": { "type": ["string", "null"] },
+    "location": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lat", "lng"],
+      "properties": {
+        "lat": { "type": "number", "minimum": 20.9, "maximum": 21.2 },
+        "lng": { "type": "number", "minimum": 105.7, "maximum": 106.0 }
+      }
+    },
+    "hours": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "properties": {
+        "mon": { "$ref": "#/$defs/day" }, "tue": { "$ref": "#/$defs/day" }, "wed": { "$ref": "#/$defs/day" },
+        "thu": { "$ref": "#/$defs/day" }, "fri": { "$ref": "#/$defs/day" }, "sat": { "$ref": "#/$defs/day" },
+        "sun": { "$ref": "#/$defs/day" }
+      }
+    },
+    "hoursText": { "type": ["string", "null"] },
+    "priceLevel": { "type": ["integer", "null"], "minimum": 1, "maximum": 4 },
+    "priceText": { "type": ["string", "null"] },
+    "summary": { "type": ["string", "null"] },
+    "phone": { "type": ["string", "null"] },
+    "website": { "type": ["string", "null"] },
+    "vegetarian": { "enum": ["only", "yes", "some", "no", null] },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "ref", "url", "license"],
+        "properties": {
+          "name": { "enum": ["OpenStreetMap", "Wikivoyage"] },
+          "ref": { "type": "string" },
+          "url": { "type": "string", "pattern": "^https://" },
+          "license": { "enum": ["ODbL-1.0", "CC-BY-SA-4.0"] },
+          "lastedit": { "type": ["string", "null"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "day": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": { "type": "string", "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$|^24:00$" }
+      }
+    }
+  }
+}

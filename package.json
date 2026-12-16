@@ -7,6 +7,7 @@
   "scripts": {
     "test": "node --test tests/",
     "serve": "./scripts/serve.sh",
-    "sync": "./scripts/sync-shared.sh"
+    "sync": "./scripts/sync-shared.sh",
+    "data": "node scripts/data/run.mjs"
   }
 }
