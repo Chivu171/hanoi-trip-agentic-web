@@ -2,22 +2,25 @@
 
 **Deadline: Thứ Hai 11/01/2027, 23:00 giờ VN (16:00 UTC).** Trùng ngày deadline NAACL, nên **mục tiêu nộp là Thứ Ba 05/01**, để 6 ngày cuối cho NAACL.
 Lập lịch Thứ Năm 10/12/2026. **Cập nhật Thứ Ba 15/12:** giao diện xong sớm, nhưng giai đoạn 1 chưa làm (máy ngủ từ 11/12 đến 15/12) nên trễ 2 ngày. Bù lại bằng cách gộp giai đoạn 1 vào 2 ngày và làm data pipeline bản gọn trong 1 ngày; từ 18/12 giữ nguyên lịch cũ. Còn 21 ngày tới mốc nộp 05/01.
+**Cập nhật Thứ Tư 16/12:** ưu tiên cuộc thi trước. Thêm nửa ngày pipeline điểm tham quan (giai đoạn 4) và 1 ngày chỉnh giao diện nhẹ (giai đoạn 6); phần mở rộng chọn CRUSE. Việc phát triển cho khách du lịch thật để sau 11/01 (xem [Sau 11/01](#sau-1101-phát-triển-cho-khách-du-lịch-thật)).
 
 Thứ tự đã chốt: **giao diện → brainstorm kiến trúc + dữ liệu → data pipeline → nối agent vào giao diện**.
 
 | # | Thời gian | Giai đoạn | Việc chính | Xong khi |
 |---|---|---|---|---|
 | 0 | T5 10/12 | **Giao diện** ✅ | 3 site tĩnh + trang hub; chỉnh cho đẹp, xem trên điện thoại | ✅ Xong 10/12, lên `main`, tag `uiux-main-v1` |
-| 1 | T3 15/12 – T4 16/12 | **Brainstorm kiến trúc + dữ liệu** (dồn từ 12–14/12) ⏳ gần xong | Claude đọc MVP spec + `skills/agentify-website/references/*` + example guesthouse, soạn nháp; mình duyệt và chốt: agent, action, link, sly_data, model, hosting, nguồn dữ liệu. Chạy example ở máy với key | Có `docs/architecture.md` + `docs/data-sources.md`, các câu hỏi bên dưới đã chốt |
-| 2 | T4 16/12 – T5 17/12 | **Data pipeline (bản gọn)** | Quán ăn thật cho Eats: OpenStreetMap + Wikivoyage → `eateries.json` (xem [data-sources.md](data-sources.md)); giao diện Eats theo dữ liệu mới. Thời tiết không qua pipeline: gọi Open-Meteo trực tiếp ở giai đoạn 3 | `npm run data` sinh `sites/eats/data/eateries.json` đúng schema, có nguồn + ngày lấy, có test |
+| 1 | T3 15/12 – T4 16/12 | **Brainstorm kiến trúc + dữ liệu** (dồn từ 12–14/12) ✅ | Claude đọc MVP spec + `skills/agentify-website/references/*` + example guesthouse, soạn nháp; mình duyệt và chốt: agent, action, link, sly_data, model, hosting, nguồn dữ liệu. Chạy example ở máy với key | Có `docs/architecture.md` + `docs/data-sources.md`, các câu hỏi bên dưới đã chốt |
+| 2 | T4 16/12 – T5 17/12 | **Data pipeline (bản gọn)** ⏳ pipeline xong 16/12 | Quán ăn thật cho Eats: OpenStreetMap + Wikivoyage → `eateries.json` (xem [data-sources.md](data-sources.md)); giao diện Eats theo dữ liệu mới. Thời tiết không qua pipeline: gọi Open-Meteo trực tiếp ở giai đoạn 3 | `npm run data` sinh `sites/eats/data/eateries.json` đúng schema, có nguồn + ngày lấy, có test |
 | 3 | T6 18/12 – T2 21/12 | **Gắn agent cho homestay** | `.hocon` (≥ 2 agent) → `build_network.mjs`; `site-actions.js` bọc StayService; gắn runtime vào ô "Ask us" | Chat ở homestay check phòng và đặt phòng được (có xác nhận) |
-| 4 | T3 22/12 – T6 25/12 | **Tours + mượn chéo** | Network `hanoi_footsteps`; `links.json`; hỏi đồng ý → tải mạng tours từ origin khác → chạy local | Câu demo chạy hết từ đầu đến cuối ở máy |
+| 4 | T3 22/12 – T6 25/12 | **Tours + mượn chéo** | **Sáng 22/12: pipeline 15 điểm tham quan** (toạ độ, giờ mở cửa từ Wikidata/OSM; mô tả Wikipedia; giá vé nhập tay từ trang chính thức, ghi link + ngày xem; dùng lại code `scripts/data/`). Rồi network `hanoi_footsteps`; `links.json`; hỏi đồng ý → tải mạng tours từ origin khác → chạy local | Điểm tham quan có nguồn thật; câu demo chạy hết từ đầu đến cuối ở máy |
 | 5 | T7 26/12 – T3 29/12 | **Deploy + kiểm tra** | Đưa lên 3 origin HTTPS + proxy LLM (Cloudflare Worker); site + proxy phải chạy và còn tiền **đến 19/01 08:00 giờ VN** (hết kỳ chấm); chạy `check_partner`; key không lộ (DevTools); sly_data không lọt; các ca lỗi | Đủ checklist mục 6 của spec |
-| 6 | T4 30/12 – T7 02/01 | **Phần mở rộng** | CRUSE *hoặc* đặt tour qua `bridge/`; agent cho Hanoi Eats nếu còn thời gian | Có 1 phần mở rộng chạy ổn |
+| 6 | T4 30/12 – T7 02/01 | **Chỉnh giao diện nhẹ + phần mở rộng** | **30/12: chỉnh giao diện nhẹ** (khung chat agent, sửa chỗ xấu: khoảng trống mục "Dishes to try", bản đồ), chỉ sửa phần nhìn, không đổi service. **31/12 – 02/01: CRUSE** (agent hiện form, bảng lịch trình trong chat); agent cho Hanoi Eats nếu còn thời gian | Khung chat gọn trong video; CRUSE chạy ổn |
 | 7 | CN 03/01 – T3 05/01 | **Nộp bài** | Mô tả, ảnh chụp, video < 2 phút tự nói (tiếng Anh, không có thương hiệu bên thứ ba), nộp Devpost; repo public có LICENSE; nếu dùng Otari thì ghi email + góp ý | **Đã nộp** |
 | — | T4 06/01 – T2 11/01 | Dự phòng | Dành cho NAACL; chỉ sửa lỗi nhỏ nếu cần | |
 
-Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi khoảng 1 ngày. Nếu trễ, cắt trước: agent cho Hanoi Eats, rồi phần mở rộng, rồi các nguồn dữ liệu phụ (giữ thời tiết vì đó là tool "dữ liệu thật").
+Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi khoảng 1 ngày. Nếu trễ, cắt trước: agent cho Hanoi Eats, rồi CRUSE, rồi ngày chỉnh giao diện, rồi pipeline điểm tham quan (giữ thời tiết vì đó là tool "dữ liệu thật").
+
+**Thứ tự ưu tiên** (theo tiêu chí chấm: vòng 1 đạt/trượt theo spec; vòng 2 bốn tiêu chí ngang điểm Technological Implementation · Design · Potential Impact · Quality of the Idea): agent + mượn chéo + deploy là bắt buộc → dữ liệu thật cho agent dùng (Impact) → khung chat và CRUSE (Design, hiện rõ trong video) → làm lại toàn bộ giao diện để sau 11/01.
 
 ## Việc từng giai đoạn
 
@@ -43,9 +46,12 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
 - ✅ Test cho từng bước (26 test mới, tổng 60) + báo cáo mỗi lần chạy
 - ✅ Chạy thật 16/12: 2.679 quán, 0 lỗi schema → `data/build/eateries.json` (chưa thay file của site)
 - ✅ Doc chi tiết có sơ đồ: [data-pipeline.md](data-pipeline.md); trang xem thử `scripts/data/preview.html`
-- ⬜ Giao diện Eats: gom nhóm ghim bản đồ, "Xem thêm", chi tiết mới, "Lưu vào lịch trình", ghi nguồn ODbL; rồi ghi dữ liệu thật vào `sites/eats/data/eateries.json`
+- ⬜ (17/12) Giao diện Eats: gom nhóm ghim bản đồ, "Xem thêm", chi tiết mới, "Lưu vào lịch trình", ghi nguồn ODbL; rồi ghi dữ liệu thật vào `sites/eats/data/eateries.json`
 
 **Giai đoạn 3–7** ⬜ (xem bảng trên)
+- ⬜ (22/12, giai đoạn 4) Pipeline 15 điểm tham quan Footsteps
+- ⬜ (30/12, giai đoạn 6) Chỉnh giao diện nhẹ: khung chat, chỗ xấu
+- ⬜ (31/12 – 02/01, giai đoạn 6) CRUSE
 
 **Lưu ý máy:** gập nắp MacBook là máy ngủ, server dừng, `caffeinate` không chặn được. Muốn chạy khi gập: cắm sạc + màn hình ngoài.
 
@@ -82,9 +88,21 @@ Chốt 15/12, chi tiết trong [architecture.md](architecture.md) và [data-sour
 - [x] Dữ liệu thật: quán ăn thật từ OpenStreetMap + Wikivoyage cho Hanoi Eats (giữ mọi quán có tên và toạ độ); thời tiết Open-Meteo là tool `get_weather` của Footsteps.
 - [x] **Hosting 3 origin:** hub + Stays trên GitHub Pages; Footsteps và Eats trên Cloudflare Pages.
 - [x] Model mặc định qua proxy Cloudflare Worker (trần chi tiêu, giới hạn lượt) + BYOK.
-- [ ] Phần mở rộng: CRUSE hay cross-site booking qua `bridge/` (quyết ở giai đoạn 4).
+- [x] Phần mở rộng: **CRUSE** (chốt 16/12: được ghi rõ là phần có điểm và hiện đẹp trong video). Đặt tour qua `bridge/` để sau.
 - [x] Hanoi Eats có agent riêng (1 agent); bỏ đặt bàn ở quán thật, thay bằng "Lưu vào lịch trình".
-- [ ] Đọc trang luật trên Devpost.
+- [x] Đọc trang luật trên Devpost (15/12, tóm tắt ở [challenge-overview.md](challenge-overview.md)).
+
+## Sau 11/01: phát triển cho khách du lịch thật
+
+Không làm trước hạn nộp, vì tốn nhiều ngày mà điểm cộng trong cuộc thi ít hơn dồn cho agent và CRUSE.
+
+- Làm lại toàn bộ giao diện Stays và Footsteps; đổi bản đồ cả 3 trang sang MapLibre + OpenFreeMap (vector, không cần key), gom ghim bằng GPU
+- Dữ liệu Stays: homestay đặt ở vị trí thật, khoảng cách tới điểm tham quan và quán ăn thật (homestay vẫn là mẫu khi còn đặt phòng giả lập)
+- Agent cho Hanoi Eats (nếu chưa kịp trước 11/01)
+- Pipeline chạy hằng tuần bằng GitHub Action, có thay đổi thì mở Pull Request kèm báo cáo
+- Ngày lễ Việt Nam; thêm nguồn dữ liệu; chỉ đường (nút "Mở trên Google Maps" trước, Goong nếu cần tìm địa chỉ)
+- Đặt tour qua `bridge/` (phần mở rộng thứ hai)
+- Cải thiện nhóm món: 483 quán đang là "Other"
 
 ## Đã xong
 - 10/12: giao diện bản đầu cho 3 site + hub (`./scripts/serve.sh`).
