@@ -4,9 +4,9 @@ import { Geo } from "../core/geo.js";
 export const HANOI_RADIUS_KM = 40;
 
 const MESSAGES = {
-  1: "Location is blocked for this site. Allow it from the icon in the address bar, or pick a place from the list.",
-  2: "Your device couldn't find where you are. Pick a place from the list instead.",
-  3: "Finding you took too long. Try again, or pick a place from the list.",
+  1: "Location is blocked for this site. To use it, allow location from the icon in the address bar.",
+  2: "Your device couldn't find where you are right now.",
+  3: "Finding you took too long. Try again in a moment.",
 };
 
 /**
@@ -17,7 +17,7 @@ const MESSAGES = {
 export function locate({ geolocation = globalThis.navigator?.geolocation, timeout = 10000 } = {}) {
   return new Promise((resolve, reject) => {
     if (!geolocation) {
-      reject(new Error("This browser can't share your location. Pick a place from the list instead."));
+      reject(new Error("This browser can't share your location."));
       return;
     }
     geolocation.getCurrentPosition(

@@ -1,13 +1,16 @@
 import { plural } from "../shared/ui/dom.js";
 import { placeCard } from "./place-card.js";
+import { Geo } from "../shared/core/geo.js";
 
 /**
  * The "Places to see" view of the browse area. Every mode has the same shape:
  * {filters, search(), renderItem(item), toPin(item), open(id), countText(n)}
  */
 export class PlacesMode {
-  constructor({ service, filters, detail, photos }) {
+  /** :param origin: a function giving the visitor's point ("Near me"), or null. */
+  constructor({ service, filters, detail, photos, origin = () => null }) {
     this.service = service;
+    this.origin = origin;
     this.photos = photos;
     this.filters = filters;
     this.detail = detail;
@@ -16,13 +19,14 @@ export class PlacesMode {
 
   search() {
     const result = this.service.search(this.filters.value());
-    const items = result.ok ? result.items : [];
+    const me = this.origin();
+    const items = !result.ok ? [] : me ? Geo.byDistance(result.items, me) : result.items;
     this.numbers = new Map(items.map((item, i) => [item.id, i + 1]));
     return items;
   }
 
   renderItem(item) {
-    return placeCard(item, this.numbers.get(item.id), { photo: this.photos.get(item.id), onOpen: (id) => this.open(id) });
+    return placeCard(item, this.numbers.get(item.id), { photo: this.photos.get(item.id), onOpen: (id) => this.open(id), me: this.origin() });
   }
 
   toPin(item) {

@@ -17,6 +17,17 @@ export class Geo {
     return Math.max(1, Math.round((Geo.distanceKm(a, b) * 1.3 / Geo.WALK_KMH) * 60));
   }
 
+  /** "6 min walk from you" nearby, "3.2 km from you" further: how far `point` is from `from`. */
+  static howFar(point, from, name = "you") {
+    const minutes = Geo.walkMinutes(point, from);
+    return minutes <= 25 ? `${minutes} min walk from ${name}` : `${Geo.distanceKm(point, from).toFixed(1)} km from ${name}`;
+  }
+
+  /** A copy of items (each with a `location`), nearest to `from` first. */
+  static byDistance(items, from) {
+    return [...items].sort((a, b) => Geo.distanceKm(a.location, from) - Geo.distanceKm(b.location, from));
+  }
+
   /** "6 min walk to Hoàn Kiếm Lake" or "2.4 km from Hoàn Kiếm Lake" */
   static fromLake(point) {
     const minutes = Geo.walkMinutes(point, Geo.LAKE);

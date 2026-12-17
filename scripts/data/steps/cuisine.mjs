@@ -17,22 +17,30 @@ export const GROUPS = [
 const NAME_WORDS = {
   "Phở": ["phở", "pho"],
   "Bún chả": ["bún chả", "bun cha"],
-  "Bánh mì": ["bánh mì", "bánh mỳ", "banh mi", "banh my"],
+  "Bánh mì": ["bánh mì", "bánh mỳ", "banh mi", "banh my", "banhmi", "bami"],
   "Sticky rice": ["xôi", "xoi"],
   "Hotpot": ["lẩu", "hotpot", "hot pot"],
-  "Seafood": ["hải sản", "hai san", "seafood", "chả cá", "cha ca"],
+  "Seafood": ["hải sản", "hai san", "seafood", "chả cá", "cha ca", "quán ốc", "ốc nóng", "ốc luộc"],
   "Grill & BBQ": ["nướng", "bbq", "barbecue", "grill"],
   "Vegetarian": ["chay", "vegan", "vegetarian"],
   "Noodles": ["bún", "miến", "mì", "mỳ", "noodle", "noodles"],
   "Home cooking": ["cơm", "com binh dan", "cơm bình dân"],
-  "Japanese": ["sushi", "ramen", "izakaya", "udon"],
-  "Korean": ["korean", "hàn quốc", "kimbap", "tokbokki"],
-  "Desserts": ["chè", "kem", "ice cream", "gelato", "bakery", "bánh ngọt", "cake", "dessert"],
+  "Japanese": ["sushi", "ramen", "izakaya", "udon", "japanese", "tempura", "bento", "yakitori", "takoyaki"],
+  "Korean": ["korean", "hàn quốc", "kimbap", "tokbokki", "kimchi", "韓式"],
+  "Chinese": ["vằn thắn", "sủi cảo", "há cảo", "dim sum", "dimsum", "dumpling", "dumplings", "chinese"],
+  "Asian": ["indian", "curry", "tandoori", "masala", "thai food", "thai kitchen"],
+  "Western": ["pizza", "pizzeria", "steak", "steakhouse", "burger", "burgers", "kebab", "pasta", "trattoria",
+    "sandwich", "sandwiches", "fried chicken", "chicken"],
+  "Desserts": ["chè", "kem", "ice cream", "gelato", "bakery", "bánh ngọt", "cake", "dessert", "bánh rán", "sữa chua", "yogurt", "pancake", "pancakes"],
   "Tea & juice": ["trà sữa", "milk tea", "bubble tea", "trà chanh", "juice", "sinh tố"],
   "Coffee": ["cà phê", "cafe", "café", "coffee", "caphe", "ca phe", "cafe", "kaffee"],
-  "Beer & snacks": ["bia", "bia hơi", "beer", "brewery", "craft beer"],
+  "Beer & snacks": ["bia", "bia hơi", "beer", "brewery", "craft beer", "nhậu"],
+  // Last in GROUPS: only when nothing more specific matched.
+  "Vietnamese": ["bánh cuốn", "cháo", "nem", "đặc sản", "ẩm thực", "vietnamese", "viet nam", "việt nam"],
 };
 const NAME_PATTERNS = Object.entries(NAME_WORDS).map(([group, words]) => [group, wordsPattern(words)]);
+/** "Ốc 66" is a snail place, but "Bún ốc" is a noodle soup: "ốc" counts only at the start of a name. */
+const NAME_STARTS = [[/^ốc\s/iu, "Seafood"]];
 
 /** OSM cuisine=* values seen in Hà Nội (lower case, spaces as _). */
 const TAGS = {
@@ -69,6 +77,7 @@ const KIND_GROUP = { cafe: "Coffee", ice_cream: "Desserts", bar: "Bars", pub: "B
 export function cuisineGroup({ name, cuisineTags = [], kind, vegetarian }) {
   const candidates = new Set();
   for (const [group, pattern] of NAME_PATTERNS) if (pattern.test(name ?? "")) candidates.add(group);
+  for (const [pattern, group] of NAME_STARTS) if (pattern.test(name ?? "")) candidates.add(group);
   for (const tag of cuisineTags) {
     const group = TAG_GROUP.get(tag.replace(/\s+/g, "_"));
     if (group) candidates.add(group);

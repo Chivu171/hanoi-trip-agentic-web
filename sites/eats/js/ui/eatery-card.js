@@ -2,6 +2,7 @@ import { el } from "../shared/ui/dom.js";
 import { Calendar } from "../shared/core/calendar.js";
 import { OpeningHours } from "../shared/core/opening-hours.js";
 import { EateryFilter } from "../domain/eatery-filter.js";
+import { EateryLinks } from "../domain/eatery-links.js";
 import { eateryArt } from "./eatery-art.js";
 
 /**
@@ -23,7 +24,7 @@ export function eateryCard(item, { when = "now", nearName, photos, saved = false
       el("p", { class: "row-meta" }, [eatery.cuisine === "Other" ? eatery.kind : eatery.cuisine, eatery.area].join(" · ")),
       eatery.summary
         ? el("p", { class: "summary" }, firstSentence(eatery.summary))
-        : el("p", { class: "summary muted" }, eatery.address ?? "Street address not listed"),
+        : el("p", { class: "summary muted" }, EateryLinks.where(eatery) ?? "Street address not listed"),
       el("div", { class: "row-foot" },
         el("ul", { class: "row-tags" },
           openTag(item, when),

@@ -18,8 +18,9 @@ import { fileURLToPath } from "node:url";
 
 import * as osm from "./sources/osm.mjs";
 import * as districts from "./sources/osm-districts.mjs";
+import * as osmStreets from "./sources/osm-streets.mjs";
 import * as wikivoyage from "./sources/wikivoyage.mjs";
-import { filter } from "./steps/filter.mjs";
+import { filter, confirmed, CONFIRMED_SINCE } from "./steps/filter.mjs";
 import { dedupe } from "./steps/merge.mjs";
 import { areaLocator } from "./steps/area.mjs";
 import { normalize } from "./steps/normalize.mjs";
@@ -117,18 +118,31 @@ async function main() {
     log(`  ! district boundaries unavailable, "district" stays null: ${error.message.split("\n")[0]}`);
   }
 
+  let streets = [];
+  if (opts.only.includes("osm")) {
+    try {
+      const { text, date } = await raw(osmStreets, opts);
+      streets = osmStreets.parse(text);
+      fetched.streets = { date };
+    } catch (error) {
+      log(`  ! street names unavailable, addresses keep their spelling and "nearStreet" stays null: ${error.message.split("\n")[0]}`);
+    }
+  }
+
   // 4. filter: everything with a name and coordinates that is not marked closed
   const { kept, dropped } = filter(records);
   stats.dropped = dropped;
 
   // 5. merge doubles, 6. normalize, 7. validate
-  const merged = dedupe(kept);
+  const { kept: merged, dropped: unchecked } = confirmed(dedupe(kept));
+  if (unchecked) stats.dropped[`osm: bare and untouched since before ${CONFIRMED_SINCE}`] = unchecked;
   const locate = areaLocator(boundaries);
+  const addresses = { streets, districts: boundaries.map((d) => d.name) };
   const schema = JSON.parse(await readFile(new URL("./schema/eatery.schema.json", import.meta.url), "utf8"));
   const items = [];
   const problems = [];
   for (const record of merged) {
-    const item = normalize(record, { locate });
+    const item = normalize(record, { locate, addresses });
     const errors = validate(item, schema);
     if (errors.length) { stats.invalid++; problems.push(`${item.id}: ${errors.join("; ")}`); } else items.push(item);
   }
@@ -166,6 +180,7 @@ async function main() {
   log(`invalid     ${stats.invalid}${problems.length ? "\n  " + problems.slice(0, 10).join("\n  ") : ""}`);
   log(`written     ${items.length} places → ${relative(ROOT, opts.out)}`);
   log(`hours       read ${items.filter((i) => i.hours).length} · text kept but not read ${items.filter((i) => i.hoursText && !i.hours).length} · none ${items.filter((i) => !i.hoursText).length}`);
+  log(`address     ${items.filter((i) => i.address).length} with one · near a named street ${items.filter((i) => i.nearStreet).length} · neither ${items.filter((i) => !i.address && !i.nearStreet).length}`);
   log(`price       ${items.filter((i) => i.priceLevel).length} with a level · summary ${items.filter((i) => i.summary).length}`);
   log(`cuisine     ${count(items, "cuisine").map(([k, v]) => `${k} ${v}`).join(" · ")}`);
   log(`area        ${count(items, "area").map(([k, v]) => `${k} ${v}`).join(" · ")}`);

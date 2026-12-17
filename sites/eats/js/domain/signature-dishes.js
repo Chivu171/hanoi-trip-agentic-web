@@ -20,7 +20,7 @@ export const SIGNATURE_DISHES = [
   { cuisine: "Grill & BBQ", vi: "Nem nướng", en: "Grilled pork skewers" },
   { cuisine: "Tea & juice", vi: "Nước mía", en: "Sugarcane juice", postcard: false },
   // Photos for kinds of food a visitor doesn't come to Hà Nội for: on rows, not as postcards.
-  { cuisine: "Other", vi: "Gỏi cuốn", en: "Fresh spring rolls", postcard: false },
+  { cuisine: "Other", vi: "Nước chấm", en: "Dipping sauce", postcard: false },
   { cuisine: "Western", vi: "Pizza", en: "Pizza", postcard: false },
   { cuisine: "Japanese", vi: "Sushi", en: "Sushi", postcard: false },
   { cuisine: "Korean", vi: "Bibimbap", en: "Bibimbap", postcard: false },

@@ -11,6 +11,10 @@ Code nằm trong [scripts/data/](../scripts/data/), test trong
 
 **Kết quả lần chạy 16/12:** 3.445 bản ghi gốc → bỏ 709 → gộp 57 → **2.679 quán**, 0 lỗi schema.
 
+**Lần chạy 17/12 (tải lại, thêm ngày sửa và tên đường):** 3.446 bản ghi gốc → bỏ 709 → gộp →
+bỏ thêm 359 quán chưa xác nhận → **2.321 quán**, 0 lỗi schema. 1.544 quán có địa chỉ, 690 quán
+có "gần phố …", 87 quán không có gì.
+
 ## Mục lục
 
 1. [Chạy thế nào](#1-chạy-thế-nào)
@@ -116,7 +120,7 @@ data/build/                kết quả chạy thử (không đưa lên git)
 | Đọc | **Bản ghi nguồn**: một dạng chung cho mọi nguồn (`source`, `name`, `location`, `hoursText`…) | 3.445 |
 | Lọc | Vẫn là bản ghi nguồn, đã bỏ bản ghi hỏng | 2.736 |
 | Gộp | **Bản ghi đã gộp**: một quán, thêm `provenance[]` (danh sách nguồn) và `mergedFrom` | 2.679 |
-| Chuẩn hoá | **Quán**: đúng 19 trường của schema; giờ, giá, nhóm món, khu vực đã được tính | 2.679 |
+| Chuẩn hoá | **Quán**: đúng 20 trường của schema; giờ, giá, nhóm món, khu vực đã được tính | 2.679 |
 | Kiểm tra, ghi | Như trên, kèm khối `source` chung cho cả file | 2.679 |
 
 ## 3. Nguyên tắc: không mất, không nhầm
@@ -289,6 +293,16 @@ trắng, bỏ khoảng trắng đầu cuối, chuỗi rỗng thành `null`.
 | OSM: đã đóng cửa | 1 | |
 
 Bản ghi bị bỏ được đếm theo `"<nguồn>: <lý do>"` và in trong báo cáo.
+
+**Sau bước gộp trùng (thêm 17/12), bỏ quán chưa xác nhận** (`confirmed()` trong cùng file): quán
+chỉ có trên OSM, **chỉ có tên và loại quán** (không địa chỉ, giờ, điện thoại, web, loại món,
+`check_date`), không có bài Wikivoyage, **và lần sửa cuối trước 01/01/2023**. Lần chạy 17/12 bỏ
+359 quán. Lý do: nhiều điểm kiểu này đến từ các đợt nhập hàng loạt (ví dụ
+`source=grab_hanoi_2018_t3`, Grab nhập tháng 3/2018) và quán đã đóng, nhưng không ai xoá. Ngày sửa
+chỉ dùng cho điểm "trơn" vì một đợt dọn tag hàng loạt (khoảng 400 quán trong tháng 6/2022) đổi ngày
+sửa mà không ai ra xem quán. Quán nào có thêm bất kỳ chi tiết nào, hoặc được sửa từ 2023, thì giữ.
+Đổi mốc ở `CONFIRMED_SINCE`. Để lấy ngày sửa, câu Overpass dùng `out center meta`; tên người sửa
+(`user`, `uid`, `changeset`) bị bỏ trước khi lưu bản gốc.
 
 ## 7. Bước 5: Gộp trùng
 
@@ -465,7 +479,7 @@ Thêm `hoursSource`: nguồn đã cho giờ mở cửa. Bước chuẩn hoá c�
 ## 8. Bước 6: Chuẩn hoá
 
 [steps/normalize.mjs](../scripts/data/steps/normalize.mjs) biến mỗi bản ghi đã gộp thành một quán
-đúng 19 trường của schema.
+đúng 20 trường của schema.
 
 ### 8.1. Loại quán (`kind`)
 
@@ -626,7 +640,32 @@ Ví dụ thật: `200-300k dong per person` → 200.000 → mức 2. `Mains from
 
 Kết quả: 32 quán có mức giá.
 
-### 8.6. Các trường còn lại
+### 8.6. Địa chỉ (`address`, `nearStreet`)
+
+[steps/address.mjs](../scripts/data/steps/address.mjs), thêm 17/12. Người vẽ OSM viết địa chỉ đủ
+kiểu: `9 Hang Voi St. (2nd Floor)`, `12 Hàng Gà, Hoàn Kiếm, Hà Nội, Việt Nam`, `54 P. Lieu Giai`,
+số điện thoại gõ nhầm vào ô số nhà. `tidyAddress()` đưa về một dạng, **chỉ bỏ chữ hoặc trả lại cách
+viết của một con phố có thật gần quán**, không tự thêm gì:
+
+| Việc | Ví dụ |
+|---|---|
+| Bỏ thành phố, nước, mã bưu chính và quận ở cuối (quận đã hiện bên cạnh) | `12 Hàng Gà, Hoàn Kiếm, Hà Nội, Việt Nam` → `12 Hàng Gà` |
+| Bỏ "St." / "Street"; "Lane 5" → "Ngõ 5"; "P." → "Phố"; "Đ." → "Đường" | `20 Trang Tien Street` → `20 Tràng Tiền` |
+| Bỏ số điện thoại lẫn vào | `+84824381983 Phố Hoàng Đạo Thúy` → `Phố Hoàng Đạo Thúy` |
+| Viết hoa "ngõ/ngách/phố/đường/số" | `số 1, ngõ 32 Chùa Láng` → `Số 1, Ngõ 32 Chùa Láng` |
+| Trả dấu cho tên phố gõ không dấu / chữ thường, theo các phố OSM trong 150 m quanh quán | `Giai Phong` → `Giải Phóng`, `5 trần kim xuyến` → `5 Trần Kim Xuyến` |
+
+Chữ đã có dấu thì giữ nguyên. Tên trùng với một phố khác cũng không bị khớp nhầm: "Đường Thanh
+Niên" không thành "Đường Thành" (có phố tên "Phố Đường Thành"). Tên phố lấy từ nguồn thứ tư,
+[sources/osm-streets.mjs](../scripts/data/sources/osm-streets.mjs): các đường có tên trong 60 m
+quanh quán (Overpass `around`), chỉ giữ tên, loại đường và hình.
+
+Quán không có địa chỉ được `nearStreet`: tên phố hoặc ngõ gần nhất trong 40 m (đường nội khu, lối đi
+bộ tính xa thêm 15 m để ưu tiên phố chính). Trang ghi "Near Phố Chùa Láng", chi tiết ghi "No house
+number listed. On or just off …", và "Open in Google Maps" tìm theo tên quán + phố + quận thay vì
+chỉ thả ghim vào toạ độ.
+
+### 8.7. Các trường còn lại
 
 - `location`: làm tròn 6 chữ số thập phân (khoảng 10 cm), cho file nhỏ hơn.
 - `sources`: lấy từ `provenance`. `lastedit` chỉ giữ khi có (Wikivoyage).
@@ -641,7 +680,7 @@ Kết quả: 32 quán có mức giá.
 [steps/validate.mjs](../scripts/data/steps/validate.mjs). Validator tự viết, chỉ hỗ trợ phần JSON
 Schema mà file schema dùng, nên không cần thư viện.
 
-- Đủ **19 trường**. Trường không có giá trị phải là `null`, không được thiếu.
+- Đủ **20 trường**. Trường không có giá trị phải là `null`, không được thiếu.
 - `id` dạng `osm-node-123` / `osm-way-123` / `osm-relation-123` / `wv-ten-quan`.
 - `kind` thuộc 7 giá trị. `priceLevel` từ 1 đến 4 hoặc `null`.
 - Toạ độ trong khung Hà Nội: vĩ độ 20,9–21,2, kinh độ 105,7–106,0.

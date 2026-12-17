@@ -5,7 +5,7 @@
   "description": "One place to eat or drink in sites/eats/data/eateries.json. Unknown values are null, never guessed.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "name", "nameEn", "kind", "cuisine", "cuisineTags", "area", "district", "address", "location", "hours", "hoursText", "priceLevel", "priceText", "summary", "phone", "website", "vegetarian", "sources"],
+  "required": ["id", "name", "nameEn", "kind", "cuisine", "cuisineTags", "area", "district", "address", "nearStreet", "location", "hours", "hoursText", "priceLevel", "priceText", "summary", "phone", "website", "vegetarian", "sources"],
   "properties": {
     "id": { "type": "string", "pattern": "^(osm-(node|way|relation)-\\d+|wv-[a-z0-9-]+)$" },
     "name": { "type": "string", "minLength": 1 },
@@ -16,6 +16,7 @@
     "area": { "type": ["string", "null"] },
     "district": { "type": ["string", "null"] },
     "address": { "type": ["string", "null"] },
+    "nearStreet": { "type": ["string", "null"], "description": "The named street or lane within 40 m, from OSM, when there is no address. Says where to look, not a house number." },
     "location": {
       "type": "object",
       "additionalProperties": false,

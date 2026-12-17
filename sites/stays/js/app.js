@@ -12,6 +12,7 @@ import { plural } from "./shared/ui/dom.js";
 import { Announcer } from "./shared/ui/announcer.js";
 import { Drawer } from "./shared/ui/drawer.js";
 import { MapView } from "./shared/ui/map-view.js";
+import { NearMe } from "./shared/ui/near-me.js";
 import { MAP_STYLE } from "./shared/ui/map-style.js";
 import { ResultsView } from "./shared/ui/results-view.js";
 import { BrowseController } from "./shared/ui/browse-controller.js";
@@ -59,9 +60,10 @@ async function start(doc) {
   }, ListingFilter.areas(listings.all()));
   const map = new MapView(globalThis.maplibregl, byId("map"), { ...MAP_STYLE, center: Geo.LAKE, zoom: 14 });
   let nights = 1;
+  let me = null; // the visitor's point once they press Near me
   const openListing = (id) => detail.open(id, search.value());
   const results = new ResultsView(byId("results"), {
-    renderItem: (item) => listingCard(item, { nights, onOpen: openListing }),
+    renderItem: (item) => listingCard(item, { nights, onOpen: openListing, me }),
     emptyText: "No homestay has a free room for that. Try other dates, fewer guests or fewer filters.",
   });
   const browse = new BrowseController({
@@ -71,13 +73,15 @@ async function start(doc) {
       search.showErrors(result.ok ? null : result.errors);
       if (!result.ok) return [];
       nights = result.nights;
-      return result.items;
+      return me ? Geo.byDistance(result.items, me) : result.items;
     },
     toPin: (item) => ({ id: item.id, lat: item.location.lat, lng: item.location.lng, label: Money.compact(item.price), title: item.listing.name }),
     open: openListing,
     describeCount: (n) => `${plural(n, "homestay")} with a free room`,
   });
   const refresh = () => browse.update({ ...search.value(), ...filters.value() });
+  // "Near me": a dot on the map, homestays nearest you first, walks from you.
+  new NearMe(byId("near-me"), { note: byId("near-note"), onChange: (point) => { me = point; map.showMe(point); refresh(); } });
   search.onChange(refresh);
   filters.onChange(refresh);
   ledger.onChange(refresh);
@@ -93,4 +97,7 @@ async function start(doc) {
   refresh();
 }
 
-start(document);
+start(document).catch((error) => {
+  document.documentElement.classList.add("app-failed");
+  console.error("The page couldn't start:", error);
+});

@@ -74,6 +74,17 @@ test("cuisine: name words beat broad tags, diacritics matter, kind is the fallba
   assert.equal(cuisineGroup({ name: "KFC", cuisineTags: ["chicken"], kind: "fast_food" }), "Western");
   assert.equal(cuisineGroup({ name: "Polite & Co", kind: "bar" }), "Bars");
   assert.equal(cuisineGroup({ name: "Somewhere", kind: "restaurant", vegetarian: "only" }), "Vegetarian");
+  // 17/12: words that shrank "Other" (483 places) without catching look-alikes.
+  assert.equal(cuisineGroup({ name: "Pepperoni's Pizza" }), "Western");
+  assert.equal(cuisineGroup({ name: "My vằn thắn sủi cảo" }), "Chinese");
+  assert.equal(cuisineGroup({ name: "Đặc sản Bánh cuốn Cao Bằng" }), "Vietnamese");
+  assert.equal(cuisineGroup({ name: "Ốc Lan Béo Hải Phòng" }), "Seafood");
+  assert.equal(cuisineGroup({ name: "Bún Ốc Phong" }), "Noodles", "bún ốc is a noodle soup");
+  assert.equal(cuisineGroup({ name: "Cơm tấm Ốc Sài Gòn" }), "Home cooking");
+  assert.equal(cuisineGroup({ name: "Indoor Coffee & Bistro", kind: "cafe" }), "Coffee", "bistro says nothing about the food");
+  assert.equal(cuisineGroup({ name: "Hanoi Bami" }), "Bánh mì");
+  assert.equal(cuisineGroup({ name: "Nhà hàng của Bà", kind: "restaurant" }), "Other", "của (of) is not a dish");
+  assert.equal(cuisineGroup({ name: "Quán Thái Hà", kind: "restaurant" }), "Other", "Thái as a place name is not Thai food");
   assert.equal(cuisineGroup({ name: "Somewhere", kind: "restaurant" }), "Other");
 });
 
@@ -122,4 +133,56 @@ test("price: \",000\" on the second number of a range applies to both", () => {
   assert.deepEqual(amounts("a bowl goes for 40-60,000 dong (June 2024)"), [40000, 60000]);
   assert.equal(priceLevel("100-150,000 dong"), 2);
   assert.deepEqual(amounts("from 80,000 dong"), [80000]);
+});
+
+test("address: one plain Vietnamese form, nothing invented", async () => {
+  const { tidyAddress, streetSpellings, nearestStreet } = await import("../scripts/data/steps/address.mjs");
+  const streets = [
+    { name: "Phố Hàng Vôi", line: [[21.0300, 105.8550], [21.0310, 105.8550]] },
+    { name: "Phố Liễu Giai", line: [[21.0400, 105.8200], [21.0410, 105.8200]] },
+    { name: "Phố Bảo Khánh", line: [[21.0310, 105.8500], [21.0310, 105.8510]] },
+    { name: "Ngõ 295 Thụy Khuê", line: [[21.0450, 105.8150], [21.0460, 105.8150]] },
+  ];
+  const opts = { spellings: streetSpellings(streets), districts: ["Hoàn Kiếm", "Cầu Giấy", "Nam Từ Liêm", "Tây Hồ"] };
+  const t = (s) => tidyAddress(s, opts);
+  assert.equal(t("9 Hang Voi St. (2nd Floor)"), "9 Hàng Vôi (2nd Floor)");
+  assert.equal(t("54 P. Lieu Giai"), "54 Phố Liễu Giai");
+  assert.equal(t("12 Hàng Gà, Hoàn Kiếm, Hà Nội, Việt Nam"), "12 Hàng Gà");
+  assert.equal(t("35 Van Mieu, Hà Nội, VN 10000"), "35 Van Mieu"); // no street "Văn Miếu" nearby: left as written
+  assert.equal(t("201 Vệ Hồ St., Tây Hồ"), "201 Vệ Hồ");
+  assert.equal(t("+84824381983 Phố Hoàng Đạo Thúy"), "Phố Hoàng Đạo Thúy");
+  assert.equal(t("62nd Floor, Keangnam Hanoi Landmark Tower, Mễ Trì, Nam Từ Liêm"), "62nd Floor, Keangnam Hanoi Landmark Tower, Mễ Trì");
+  assert.equal(t("10, ngõ 68 Ngọc Thụy"), "10, Ngõ 68 Ngọc Thụy");
+  assert.equal(t("20 Bao Khanh"), "20 Bảo Khánh");
+  assert.equal(t("79 Phố Hàng Gà"), "79 Phố Hàng Gà");
+  assert.equal(t(""), null);
+  assert.equal(t(null), null);
+  // a lane name with a number is never used to respell
+  assert.equal(opts.spellings.has("295 thuy khue"), false);
+
+  assert.equal(nearestStreet({ lat: 21.0305, lng: 105.85520 }, streets), "Phố Hàng Vôi"); // ~20 m away
+  assert.equal(nearestStreet({ lat: 21.0305, lng: 105.85600 }, streets), null); // ~100 m: too far to say
+});
+
+test("unconfirmed: a bare, long-untouched OSM point is left out; any detail or a guide keeps it", async () => {
+  const { unconfirmed, confirmed } = await import("../scripts/data/steps/filter.mjs");
+  const osm = (lastedit, extra = {}) => ({ name: "Phở Cồ", cuisineTags: [], provenance: [{ name: "OpenStreetMap", lastedit }], ...extra });
+  assert.equal(unconfirmed(osm("2018-03-18")), true); // Grab 2018 import, name and kind only
+  assert.equal(unconfirmed(osm("2022-06-01")), true); // touched only by a bulk clean-up
+  assert.equal(unconfirmed(osm(null)), true);
+  assert.equal(unconfirmed(osm("2024-10-01")), false); // added or edited lately
+  assert.equal(unconfirmed(osm("2018-03-18", { address: "79 Phố Hàng Gà" })), false);
+  assert.equal(unconfirmed(osm("2018-03-18", { hoursText: "Mo-Su 07:00-22:00" })), false);
+  assert.equal(unconfirmed(osm("2018-03-18", { cuisineTags: ["noodle"] })), false);
+  assert.equal(unconfirmed(osm("2018-03-18", { checkDate: "2024-05-01" })), false);
+  assert.equal(unconfirmed(osm("2018-03-18", { checkDate: "2019-05-01" })), true);
+  assert.equal(unconfirmed({ ...osm("2018-03-18"), provenance: [{ name: "OpenStreetMap", lastedit: "2018-03-18" }, { name: "Wikivoyage" }] }), false);
+  assert.deepEqual(confirmed([osm("2018-01-01"), osm("2025-01-01")]).dropped, 1);
+});
+
+test("address: a street named like a prefix ('Phố Đường Thành') does not swallow 'Đường Thanh Niên'", async () => {
+  const { tidyAddress, streetSpellings } = await import("../scripts/data/steps/address.mjs");
+  const spellings = streetSpellings([{ name: "Phố Đường Thành" }, { name: "Đường Thanh Niên" }]);
+  assert.equal(tidyAddress("Đường Thanh Niên", { spellings }), "Đường Thanh Niên");
+  assert.equal(tidyAddress("12 P. Đường Thành", { spellings }), "12 Phố Đường Thành");
 });

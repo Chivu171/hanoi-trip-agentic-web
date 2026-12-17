@@ -4,8 +4,8 @@ import { Geo } from "../shared/core/geo.js";
 import { categoryArt } from "./art.js";
 import { photoFigure } from "../shared/ui/photos.js";
 
-/** One place as a row. `number` matches its pin on the map. */
-export function placeCard(item, number, { photo, onOpen }) {
+/** One place as a row. `number` matches its pin on the map. `me`: the visitor's point, to say how far from them. */
+export function placeCard(item, number, { photo, onOpen, me = null }) {
   const { place } = item;
   const minutes = Geo.walkMinutes(place.location, Geo.LAKE);
   return el("article", { class: "row-card place-row" },
@@ -14,7 +14,8 @@ export function placeCard(item, number, { photo, onOpen }) {
     el("div", { class: "row-body" },
       el("div", { class: "row-top" },
         el("h3", {}, place.name),
-        el("span", { class: "walk", title: Geo.fromLake(place.location) }, minutes <= 25 ? `${minutes} min from the lake` : `${Geo.distanceKm(place.location, Geo.LAKE).toFixed(1)} km from the lake`)),
+        el("span", { class: "walk", title: Geo.fromLake(place.location) }, me ? Geo.howFar(place.location, me)
+          : minutes <= 25 ? `${minutes} min from the lake` : `${Geo.distanceKm(place.location, Geo.LAKE).toFixed(1)} km from the lake`)),
       el("p", { class: "row-meta" }, el("span", { class: "vi" }, place.nameVi), ` · ${place.category}`),
       el("p", { class: "summary" }, place.summary),
       el("div", { class: "row-foot" },

@@ -39,7 +39,7 @@ export class EateryDetail {
           el("footer", {}, "From ", el("a", { href: guide?.url, target: "_blank", rel: "noopener" }, "Wikivoyage"), ", CC BY-SA 4.0"))
         : null,
       el("ul", { class: "facts" },
-        fact("Address", eatery.address ? `${eatery.address}, ${eatery.district}` : `${NOT_LISTED} (${eatery.district})`),
+        fact("Address", addressText(eatery)),
         fact("Price", priceText(eatery)),
         fact("Phone", eatery.phone ? el("a", { href: `tel:${eatery.phone.replace(/[^\d+]/g, "")}` }, eatery.phone) : NOT_LISTED),
         fact("Website", eatery.website ? el("a", { href: eatery.website, target: "_blank", rel: "noopener" }, shortUrl(eatery.website)) : NOT_LISTED),
@@ -115,6 +115,13 @@ function hoursBlock(eatery) {
   return el("div", {},
     el("ul", { class: "week-hours" }, OpeningHours.week(eatery.hours, { nextDay: true }).map((d) => el("li", { class: d.weekday === today ? "today" : "" }, el("span", {}, d.day), el("span", {}, d.text)))),
     el("p", { class: "muted small" }, "Holidays and Tết can differ. Hours come from the sources below."));
+}
+
+/** The address with its district; else the street it is on, said as no more than that. */
+function addressText({ address, nearStreet, district }) {
+  if (address) return [address, district].filter(Boolean).join(", ");
+  if (nearStreet) return `No house number listed. On or just off ${nearStreet}${district ? `, ${district}` : ""}`;
+  return district ? `${NOT_LISTED} (${district})` : NOT_LISTED;
 }
 
 function sourcesBlock(eatery) {

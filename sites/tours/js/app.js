@@ -10,6 +10,7 @@ import { linkSites } from "./shared/core/sites.js";
 import { Announcer } from "./shared/ui/announcer.js";
 import { Drawer } from "./shared/ui/drawer.js";
 import { MapView } from "./shared/ui/map-view.js";
+import { NearMe } from "./shared/ui/near-me.js";
 import { MAP_STYLE } from "./shared/ui/map-style.js";
 import { ResultsView } from "./shared/ui/results-view.js";
 import { BrowseController } from "./shared/ui/browse-controller.js";
@@ -62,6 +63,7 @@ async function start(doc) {
   Object.assign(App, { places: placeService, tours: tourService, ledger });
 
   // Filters, details and modes
+  let me = null; // the visitor's point once they press Near me
   const params = new URLSearchParams(location.search);
   const placeFilters = new PlaceFilters({ panel: byId("place-filters"), categoryGroup: byId("place-categories"), openOn: byId("open-on"), freeOnly: byId("free-only") }, placeService.categories());
   const tourFilters = new TourFilters({ panel: byId("tour-filters"), form: byId("tour-form"), categoryGroup: byId("tour-categories") },
@@ -73,7 +75,7 @@ async function start(doc) {
     tour: new TourDetail({ drawer, service: tourService, router, announcer, defaultRange: () => tourFilters.value(), photos }),
   });
   const modes = {
-    places: new PlacesMode({ service: placeService, filters: placeFilters, detail: router, photos }),
+    places: new PlacesMode({ service: placeService, filters: placeFilters, detail: router, photos, origin: () => me }),
     tours: new ToursMode({ service: tourService, filters: tourFilters, detail: router, photos }),
   };
 
@@ -90,6 +92,8 @@ async function start(doc) {
     describeCount: (n) => current().countText(n),
   });
   const refresh = () => browse.update();
+  // "Near me": a dot on the map, places nearest you first, walks from you.
+  new NearMe(byId("near-me"), { note: byId("near-note"), onChange: (point) => { me = point; map.showMe(point); refresh(); } });
   tabs.onChange(refresh);
   placeFilters.onChange(refresh);
   // The tour search sits in the hero: using it shows tours.
@@ -115,4 +119,7 @@ async function start(doc) {
   refresh();
 }
 
-start(document);
+start(document).catch((error) => {
+  document.documentElement.classList.add("app-failed");
+  console.error("The page couldn't start:", error);
+});

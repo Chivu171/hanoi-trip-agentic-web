@@ -13,7 +13,7 @@ a trip in one chat:
 |---|---|---|
 | `sites/stays` · **Hanoi Stays** | `hanoi_stays` | Browse 12 homestays on a map, compare rooms, send a booking request |
 | `sites/tours` · **Hanoi Footsteps** | `hanoi_tours` | See 15 real sights (hours, tickets, tips) and request seats on 8 tours |
-| `sites/eats` · **Hanoi Eats** | `hanoi_eats` | Find among 2,679 real places to eat (by name, food, open at a time, veggie, price, near you), save them to a day-by-day plan |
+| `sites/eats` · **Hanoi Eats** | `hanoi_eats` | Find among 2,321 real places to eat (by name, food, open at a time, veggie, price, near you), save them to a day-by-day plan |
 
 Places to eat are real, from OpenStreetMap and Wikivoyage (`npm run data`, see
 [docs/data-pipeline.md](docs/data-pipeline.md)); they can't be booked here, only saved to a

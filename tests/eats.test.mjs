@@ -18,7 +18,7 @@ const DAILY = (...windows) => Object.fromEntries(["mon", "tue", "wed", "thu", "f
 function place(id, fields) {
   return {
     id, name: id, nameEn: null, kind: "Restaurant", cuisine: "Vietnamese", cuisineTags: [], area: "Old Quarter", district: "Hoàn Kiếm",
-    address: null, location: { lat: 21.0287, lng: 105.8524 }, hours: null, hoursText: null, priceLevel: null, priceText: null,
+    address: null, nearStreet: null, location: { lat: 21.0287, lng: 105.8524 }, hours: null, hoursText: null, priceLevel: null, priceText: null,
     summary: null, phone: null, website: null, vegetarian: null,
     sources: [{ name: "OpenStreetMap", ref: `node/${id.length}`, url: "https://www.openstreetmap.org/node/1", license: "ODbL-1.0" }],
     ...fields,
@@ -137,8 +137,24 @@ test("links out: Google Maps by name and address or by point, and where to fix a
   const [pho, , , , , cafe] = PLACES;
   assert.equal(EateryLinks.googleMaps(pho), `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Phở Sớm, 10 Phố Lý Quốc Sư, Hà Nội")}`);
   assert.equal(EateryLinks.googleMaps(cafe), "https://www.google.com/maps/search/?api=1&query=21.0287%2C105.8525");
+  const onLane = place("lane", { name: "Phở Bò", district: "Đống Đa", nearStreet: "Phố Chùa Láng" });
+  assert.equal(EateryLinks.googleMaps(onLane), `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("Phở Bò, Phố Chùa Láng, Đống Đa, Hà Nội")}`);
+  assert.equal(EateryLinks.where(pho), "10 Phố Lý Quốc Sư");
+  assert.equal(EateryLinks.where(onLane), "Near Phố Chùa Láng");
+  assert.equal(EateryLinks.where(cafe), null);
   assert.equal(EateryLinks.fixOnOsm(place("n", { sources: [{ name: "OpenStreetMap", ref: "way/42" }] })), "https://www.openstreetmap.org/edit?way=42");
   assert.equal(EateryLinks.fixOnOsm(place("w", { sources: [{ name: "Wikivoyage", ref: "Hanoi#Eat/Gia" }] })), null);
+});
+
+test("the real data: no bare point untouched for years, addresses tidy, and most places say where they are", () => {
+  const items = REAL.items;
+  assert.equal(items.some((e) => e.address && /,\s*(Hà Nội|Hanoi|Việt Nam|Vietnam)\b/i.test(e.address)), false);
+  assert.equal(items.some((e) => e.address && /\s(St\.?|Street)(,|$)/.test(e.address)), false);
+  assert.equal(items.some((e) => e.address && e.nearStreet), false);
+  const said = items.filter((e) => e.address || e.nearStreet).length;
+  assert.ok(said / items.length > 0.9, `only ${said} of ${items.length} say where they are`);
+  // the Grab 2018 import's bare, never-checked points are gone (Phở Cồ by Chùa Láng was one)
+  assert.equal(items.some((e) => e.id === "osm-node-5485723847"), false);
 });
 
 test("the real data reads: a guide pick with hours, price and two sources", () => {

@@ -2,6 +2,7 @@ import { ok, fail, hasErrors } from "../shared/core/result.js";
 import { Calendar } from "../shared/core/calendar.js";
 import { Geo } from "../shared/core/geo.js";
 import { EateryFilter } from "../domain/eatery-filter.js";
+import { EateryLinks } from "../domain/eatery-links.js";
 
 /**
  * Everything a guest can do on Hanoi Eats: find real places to eat, read about one, and keep
@@ -64,7 +65,7 @@ export class EatsService {
     if (hasErrors(errors)) return fail(errors);
     const before = this.plan.find(eateryId, date);
     const entry = this.plan.put({
-      eateryId, name: eatery.name, area: eatery.area, address: eatery.address, location: eatery.location, date, time,
+      eateryId, name: eatery.name, area: eatery.area, address: EateryLinks.where(eatery), location: eatery.location, date, time,
     });
     return ok({ entry, changed: Boolean(before) });
   }

@@ -10,7 +10,7 @@ Thứ tự đã chốt: **giao diện → brainstorm kiến trúc + dữ liệu 
 |---|---|---|---|---|
 | 0 | T5 10/12 | **Giao diện** ✅ | 3 site tĩnh + trang hub; chỉnh cho đẹp, xem trên điện thoại | ✅ Xong 10/12, lên `main`, tag `uiux-main-v1` |
 | 1 | T3 15/12 – T4 16/12 | **Brainstorm kiến trúc + dữ liệu** (dồn từ 12–14/12) ✅ | Claude đọc MVP spec + `skills/agentify-website/references/*` + example guesthouse, soạn nháp; mình duyệt và chốt: agent, action, link, sly_data, model, hosting, nguồn dữ liệu. Chạy example ở máy với key | Có `docs/architecture.md` + `docs/data-sources.md`, các câu hỏi bên dưới đã chốt |
-| 2 | T4 16/12 – T5 17/12 | **Data pipeline (bản gọn)** ✅ xong 17/12 | Quán ăn thật cho Eats: OpenStreetMap + Wikivoyage → `eateries.json` (xem [data-sources.md](data-sources.md)). **17/12:** giao diện Eats theo dữ liệu mới; LICENSE; service thời tiết Open-Meteo (chưa gắn agent); pipeline 15 điểm tham quan (kéo lên từ 22/12, làm nếu còn thời gian) | `npm run data` sinh `sites/eats/data/eateries.json` đúng schema, có nguồn + ngày lấy, có test; Eats chạy với 2.679 quán thật |
+| 2 | T4 16/12 – T5 17/12 | **Data pipeline (bản gọn)** ✅ xong 17/12 | Quán ăn thật cho Eats: OpenStreetMap + Wikivoyage → `eateries.json` (xem [data-sources.md](data-sources.md)). **17/12:** giao diện Eats theo dữ liệu mới; LICENSE; service thời tiết Open-Meteo (chưa gắn agent); pipeline 15 điểm tham quan (kéo lên từ 22/12, làm nếu còn thời gian) | `npm run data` sinh `sites/eats/data/eateries.json` đúng schema, có nguồn + ngày lấy, có test; Eats chạy với quán thật (2.321 sau khi soát 17/12) |
 | 3 | T6 18/12 – T2 21/12 | **Gắn agent cho homestay** | `.hocon` (≥ 2 agent) → `build_network.mjs`; `site-actions.js` bọc StayService; gắn runtime vào ô "Ask us" | Chat ở homestay check phòng và đặt phòng được (có xác nhận) |
 | 4 | T3 22/12 – T6 25/12 | **Tours + mượn chéo** | **Pipeline 15 điểm tham quan** nếu 17/12 chưa xong (toạ độ, giờ mở cửa từ Wikidata/OSM; mô tả Wikipedia; giá vé nhập tay từ trang chính thức, ghi link + ngày xem; dùng lại code `scripts/data/`). Rồi network `hanoi_footsteps`; `links.json`; hỏi đồng ý → tải mạng tours từ origin khác → chạy local | Điểm tham quan có nguồn thật; câu demo chạy hết từ đầu đến cuối ở máy |
 | 5 | T7 26/12 – T3 29/12 | **Deploy + kiểm tra** | Đưa lên 3 origin HTTPS + proxy LLM (Cloudflare Worker); site + proxy phải chạy và còn tiền **đến 19/01 08:00 giờ VN** (hết kỳ chấm); chạy `check_partner`; key không lộ (DevTools); sly_data không lọt; các ca lỗi | Đủ checklist mục 6 của spec |
@@ -43,7 +43,7 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
 
 **Giai đoạn 2: Data pipeline** ✅
 - ✅ `scripts/data/`: nguồn OSM + Wikivoyage + ranh giới quận, chuẩn hoá giờ/giá/loại món/khu vực, ghép trùng, kiểm tra schema (`npm run data`)
-- ✅ Test cho từng bước (26 test mới, tổng 60; 17/12 lên 69) + báo cáo mỗi lần chạy
+- ✅ Test cho từng bước (26 test mới, tổng 60; 17/12 lên 78) + báo cáo mỗi lần chạy
 - ✅ Chạy thật 16/12: 2.679 quán, 0 lỗi schema; 17/12 ghi vào `sites/eats/data/eateries.json`
 - ✅ Doc chi tiết có sơ đồ: [data-pipeline.md](data-pipeline.md); trang xem thử `scripts/data/preview.html`
 - ✅ **17/12, theo thứ tự ưu tiên** (việc 4 dời về 22/12):
@@ -54,6 +54,7 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
   5. ✅ (thêm) Bản đồ cả 3 site: Leaflet + ô ảnh OSM → **MapLibre GL JS 5.24.2 + OpenFreeMap** (vector, không key; kiểu nền `positron`, đổi ở `shared/js/ui/map-style.js`). Tên đường hiện tiếng Việt cho khớp biển và địa chỉ; ghim màu theo site, ghim đang chọn đậm và to hơn; cuộn trang không bị bản đồ "bắt" (ctrl/⌘ + cuộn mới zoom). Leaflet chỉ còn ở trang xem thử dữ liệu
   6. ✅ (thêm) Sửa lỗi "thiếu ảnh": (a) server thử `python3 -m http.server` (Python 3.9 của macOS) chỉ cho 5 kết nối chờ nên trình duyệt hay bị ngắt khi tải nhiều file cùng lúc → thay bằng `scripts/serve.mjs` (Node, không thư viện); (b) 1.123/2.679 quán thuộc 10 nhóm món mới chưa có ảnh → thêm 10 ảnh Wikimedia Commons (bún riêu, nem nướng, nước mía, gỏi cuốn, pizza, sushi, bibimbap, dim sum, pad thai, cocktail), giờ quán nào cũng có ảnh
   7. ✅ (thêm) "📍 Near me" ở Eats (ô Where + nút trên bản đồ): hỏi vị trí từ trình duyệt (không gửi đi đâu), chấm xanh "You" trên bản đồ, đi bộ tính từ vị trí thật, tự chuyển "Nearest first"; bị chặn / ở ngoài Hà Nội thì báo rõ và giữ mốc cũ. Code dùng chung (`shared/js/ui/locator.js`, `MapView.showMe`) để Stays/Footsteps gắn sau
+  8. ✅ (thêm, chiều 17/12) Sửa 4 việc tồn: "Other" 483 → 284 quán (thêm từ khoá tên quán) và ảnh "Other" đổi sang nước chấm; Footsteps ghi "Open 24 hours" thay "00:00–00:00"; Stays + Footsteps có "📍 Near me" và báo lỗi khi trang không chạy. Soát dữ liệu: **bỏ 359 quán chưa xác nhận** (chỉ có tên + loại, không chi tiết nào, không ai sửa từ trước 2023, nhiều quán từ đợt Grab nhập 2018 đã đóng) → còn **2.321 quán**; thêm bước chuẩn hoá địa chỉ (bỏ ", Hà Nội, Việt Nam", "St.", số điện thoại lẫn vào; trả dấu tên phố theo OSM) và "Near Phố …" cho 690 quán không có địa chỉ; "Open in Google Maps" tìm theo tên + phố. Quyết định không lấy dữ liệu Google Places (điều khoản cấm lưu và cấm hiện trên bản đồ không phải Google); sau 11/01 cân nhắc Overture Maps / Foursquare OS Places
 
 **Giai đoạn 3–7** ⬜ (xem bảng trên)
 - ⬜ (22/12, giai đoạn 4) Pipeline 15 điểm tham quan Footsteps, nếu 17/12 chưa làm
@@ -109,7 +110,8 @@ Không làm trước hạn nộp, vì tốn nhiều ngày mà điểm cộng tro
 - Pipeline chạy hằng tuần bằng GitHub Action, có thay đổi thì mở Pull Request kèm báo cáo
 - Ngày lễ Việt Nam; thêm nguồn dữ liệu; chỉ đường (nút "Mở trên Google Maps" trước, Goong nếu cần tìm địa chỉ)
 - Đặt tour qua `bridge/` (phần mở rộng thứ hai)
-- Cải thiện nhóm món: 483 quán đang là "Other"
+- Cải thiện nhóm món: còn 284 quán "Other"
+- Lọc quán đã đóng và làm dày dữ liệu (giờ mở cửa, địa chỉ) từ nguồn mở, không dùng Google: Overture Maps Places (CDLA-Permissive 2.0), Foursquare OS Places (Apache 2.0)
 
 ## Đã xong
 - 10/12: giao diện bản đầu cho 3 site + hub (`./scripts/serve.sh`).

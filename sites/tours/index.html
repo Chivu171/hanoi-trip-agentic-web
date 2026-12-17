@@ -10,9 +10,10 @@
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/theme.css">
     <script src="vendor/maplibre/maplibre-gl.js" defer></script>
-    <script type="module" src="js/app.js"></script>
+    <script type="module" src="js/app.js" onerror="document.documentElement.classList.add('app-failed')"></script>
   </head>
   <body>
+    <p class="app-failed-note" role="alert">This page didn't finish loading, so places, tours and photos are missing. Reload it (⌘⇧R or Ctrl+Shift+R).</p>
     <p class="preview-bar">Preview · places are real; tours and tour companies are samples while we onboard real guides. Requests aren't sent to anyone.</p>
     <header class="site-header">
       <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32"><span>Hanoi <b>Footsteps</b></span></a>
@@ -70,11 +71,13 @@
                 <button type="button" data-mode="tours">Tours</button>
               </div>
               <p id="result-count" class="muted" aria-live="polite"></p>
+              <p id="near-note" class="where-note" role="status"></p>
             </div>
           </div>
           <ul id="results" class="result-list" aria-label="Results"></ul>
         </div>
-        <div class="explore-map"><div id="map" class="map" aria-label="Map"></div></div>
+        <div class="explore-map"><div id="map" class="map" aria-label="Map"></div>
+          <button id="near-me" class="map-near-me" type="button">📍 Near me</button></div>
       </div>
     </section>
 

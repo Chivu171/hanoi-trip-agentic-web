@@ -56,7 +56,7 @@ test("osm.parse: tags → common records, way centres, closed marks, addresses",
   assert.deepEqual(records[1].location, { lat: 21.0361, lng: 105.8486 }, "ways use their centre");
   assert.equal(records[6].name, null);
   assert.equal(records[7].closed, true);
-  assert.match(osm.query(), /out center tags/);
+  assert.match(osm.query(), /out center meta/);
 });
 
 test("wikivoyage.parse: listings, section headings, plain text, provenance", () => {

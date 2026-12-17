@@ -48,7 +48,7 @@ export const PHOTO_SOURCES = {
       "noodles": "Bún riêu",
       "grill-bbq": "Nem nướng",
       "tea-juice": "Sugarcane juice",
-      "other": "Gỏi cuốn",
+      "other": "Nước chấm",
       "western": "Pizza",
       "japanese": "Sushi",
       "korean": "Bibimbap",

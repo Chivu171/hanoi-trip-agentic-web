@@ -14,11 +14,17 @@ export const LICENSE = "ODbL-1.0";
 export function query(bbox = BBOX) {
   return `[out:json][timeout:120];
 nwr["amenity"~"^(${AMENITIES.join("|")})$"](${bbox.join(",")});
-out center tags;`;
+out center meta;`;
 }
 
-export function fetch(options) {
-  return overpass(query(), options);
+/**
+ * "meta" brings each element's last edit time; keep that and drop who made it (user, uid,
+ * changeset), which the pipeline never needs.
+ */
+export async function fetch(options) {
+  const data = JSON.parse(await overpass(query(), options));
+  data.elements = data.elements.map(({ user, uid, changeset, ...element }) => element);
+  return JSON.stringify(data);
 }
 
 /** A place that OSM marks as gone (lifecycle prefixes) or closed. */
@@ -66,8 +72,9 @@ export function parse(raw) {
       website: clean(tags.website ?? tags["contact:website"]),
       vegetarian: VEGETARIAN[tags["diet:vegetarian"]] ?? null,
       closed: isClosed(tags),
+      checkDate: clean(tags.check_date ?? tags["survey:date"]),
       tagCount: Object.keys(tags).length,
-      provenance: { name: "OpenStreetMap", ref, url: `https://www.openstreetmap.org/${ref}`, license: LICENSE },
+      provenance: { name: "OpenStreetMap", ref, url: `https://www.openstreetmap.org/${ref}`, license: LICENSE, lastedit: element.timestamp?.slice(0, 10) ?? null },
     });
   }
   return records;

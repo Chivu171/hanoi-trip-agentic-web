@@ -143,3 +143,36 @@ test("near me: the browser's position, its refusals in plain words, and Hà Nộ
   assert.equal(inHanoi({ lat: 21.0045, lng: 105.8412 }), true, "Hai Bà Trưng");
   assert.equal(inHanoi({ lat: 10.7769, lng: 106.7009 }), false, "Hồ Chí Minh City");
 });
+
+test("near me button: on, off, and refused, with a note each time", async () => {
+  const { NearMe } = await import("../shared/js/ui/near-me.js");
+  const button = { attrs: {}, setAttribute(k, v) { this.attrs[k] = v; }, addEventListener(_, fn) { this.click = fn; } };
+  const note = { textContent: "" };
+  const seen = [];
+  let answer = { lat: 21.0308, lng: 105.8466, accuracy: 20 };
+  const near = new NearMe(button, { note, locate: async () => { if (answer instanceof Error) throw answer; return answer; }, onChange: (p) => seen.push(p) });
+  await near.toggle();
+  assert.deepEqual(near.point, answer);
+  assert.equal(button.attrs["aria-pressed"], "true");
+  assert.match(note.textContent, /Found you/);
+  await near.toggle();
+  assert.equal(near.point, null, "pressing again turns it off");
+  assert.equal(button.attrs["aria-pressed"], "false");
+  answer = { lat: 10.78, lng: 106.7, accuracy: 20 };
+  await near.toggle();
+  assert.equal(near.point, null);
+  assert.match(note.textContent, /outside Hà Nội/);
+  answer = new Error("Location is blocked for this site.");
+  await near.toggle();
+  assert.match(note.textContent, /blocked/);
+  assert.deepEqual(seen.map(Boolean), [true, false], "only real changes are reported");
+});
+
+test("geo: how far from the visitor, nearest first", () => {
+  const me = { lat: 21.0308, lng: 105.8466 };
+  assert.match(Geo.howFar({ lat: 21.0318, lng: 105.8476 }, me), /^\d+ min walk from you$/);
+  assert.match(Geo.howFar({ lat: 21.0653, lng: 105.8269 }, me), /^\d\.\d km from you$/);
+  const items = [{ id: "far", location: { lat: 21.06, lng: 105.82 } }, { id: "near", location: { lat: 21.031, lng: 105.847 } }];
+  assert.deepEqual(Geo.byDistance(items, me).map((i) => i.id), ["near", "far"]);
+  assert.equal(items[0].id, "far", "the list given is not changed");
+});

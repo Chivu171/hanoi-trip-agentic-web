@@ -24,9 +24,9 @@ export class EateryFilter {
     return true;
   }
 
-  /** Does the name, English name, address or area contain every word of the query? */
+  /** Does the name, English name, address (or street it is near) or area contain every word of the query? */
   static mentions(eatery, query) {
-    const text = fold([eatery.name, eatery.nameEn, eatery.address, eatery.area, eatery.district].filter(Boolean).join(" "));
+    const text = fold([eatery.name, eatery.nameEn, eatery.address, eatery.nearStreet, eatery.area, eatery.district].filter(Boolean).join(" "));
     return fold(query).split(" ").every((word) => text.includes(word));
   }
 

@@ -148,9 +148,10 @@ scripts/data/
     overpass.mjs         ← thử lần lượt overpass-api.de → kumi → private.coffee
     osm.mjs              ← fetch() + parse(raw): quán ăn
     osm-districts.mjs    ← fetch() + parse(raw): ranh giới quận cũ (boundary=historic, vì từ 01/07/2025 không còn cấp quận)
+    osm-streets.mjs      ← fetch() + parse(raw): đường có tên trong 60 m quanh quán (cho "gần phố …" và trả dấu địa chỉ)
     wikivoyage.mjs       ← fetch() + parse(raw): mục Eat + Drink
   steps/
-    filter.mjs  merge.mjs  normalize.mjs
+    filter.mjs  merge.mjs  normalize.mjs  address.mjs
     opening-hours.mjs  price.mjs  cuisine.mjs  area.mjs  validate.mjs
   schema/eatery.schema.json
 data/raw/                ← bản gốc <nguồn>-<ngày>.json (trong .gitignore)

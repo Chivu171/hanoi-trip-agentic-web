@@ -31,7 +31,7 @@ export class PlaceDetail {
         el("li", {}, el("strong", {}, "Allow "), `about ${place.minutes} minutes`),
         place.dress ? el("li", {}, el("strong", {}, "Dress "), place.dress) : null),
       el("h3", { class: "section-title" }, "Opening hours"),
-      el("ul", { class: "week-hours" }, OpeningHours.week(place.hours).map((d) => el("li", { class: d.weekday === today ? "today" : "" }, el("span", {}, d.day), el("span", {}, d.text)))),
+      el("ul", { class: "week-hours" }, OpeningHours.week(place.hours, { nextDay: true }).map((d) => el("li", { class: d.weekday === today ? "today" : "" }, el("span", {}, d.day), el("span", {}, d.text)))),
       place.verified ? null : el("p", { class: "note" }, "Hours and prices are being checked against official sources. Confirm at the gate."),
       place.tips?.length ? el("h3", { class: "section-title" }, "Good to know") : null,
       place.tips?.length ? el("ul", { class: "tips" }, place.tips.map((tip) => el("li", {}, tip))) : null,

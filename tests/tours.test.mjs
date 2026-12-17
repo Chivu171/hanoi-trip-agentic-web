@@ -95,3 +95,12 @@ test("every sight photo is free to reuse, credited, and on disk", async () => {
     assert.ok(fs.existsSync(new URL(`../sites/tours/${photo.src}`, import.meta.url)), `${photo.src} exists`);
   }
 });
+
+test("a place open all day says so, not 00:00–00:00", async () => {
+  const { Repository } = await import("../sites/tours/js/shared/core/repository.js");
+  const { PlaceService } = await import("../sites/tours/js/services/place-service.js");
+  const { dataset } = await import("./helpers.mjs");
+  const service = new PlaceService({ places: new Repository(dataset("sites/tours/data/places.json").items) });
+  const lake = service.search({}).items.find((i) => i.place.hours.default?.[0]?.join() === "00:00,24:00");
+  assert.equal(lake.hoursText, "Open 24 hours");
+});

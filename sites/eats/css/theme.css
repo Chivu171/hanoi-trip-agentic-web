@@ -96,7 +96,3 @@ h1, h2 { font-weight: 800; letter-spacing: -.025em; }
 .postcards { background: linear-gradient(180deg, #fff 0%, #fff7ec 100%); }
 .photo-hero { --hero-position: center 55%; }
 .cat-art.large, .detail-photo { margin-bottom: 1rem; }
-
-/* shown only when the page's script failed to load or start */
-.app-failed-note { display: none; margin: 0; padding: .7rem 1rem; background: var(--danger); color: #fff; font-weight: 700; text-align: center; }
-.app-failed .app-failed-note { display: block; }

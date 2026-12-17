@@ -15,7 +15,7 @@ export class PlaceService {
     if (filters.openOn && !Calendar.isDate(filters.openOn)) return fail({ openOn: "Choose a date." });
     const day = filters.openOn || Calendar.today();
     const items = this.places.where((p) => PlaceFilter.matches(p, filters)).map((place) => ({
-      id: place.id, place, location: place.location, hoursText: OpeningHours.describeDay(place.hours, day), day,
+      id: place.id, place, location: place.location, hoursText: OpeningHours.describeDay(place.hours, day, { nextDay: true }), day,
     }));
     return ok({ items });
   }
