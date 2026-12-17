@@ -3,6 +3,7 @@
 **Deadline: Thứ Hai 11/01/2027, 23:00 giờ VN (16:00 UTC).** Trùng ngày deadline NAACL, nên **mục tiêu nộp là Thứ Ba 05/01**, để 6 ngày cuối cho NAACL.
 Lập lịch Thứ Năm 10/12/2026. **Cập nhật Thứ Ba 15/12:** giao diện xong sớm, nhưng giai đoạn 1 chưa làm (máy ngủ từ 11/12 đến 15/12) nên trễ 2 ngày. Bù lại bằng cách gộp giai đoạn 1 vào 2 ngày và làm data pipeline bản gọn trong 1 ngày; từ 18/12 giữ nguyên lịch cũ. Còn 21 ngày tới mốc nộp 05/01.
 **Cập nhật Thứ Tư 16/12:** ưu tiên cuộc thi trước. Thêm nửa ngày pipeline điểm tham quan (giai đoạn 4) và 1 ngày chỉnh giao diện nhẹ (giai đoạn 6); phần mở rộng chọn CRUSE. Việc phát triển cho khách du lịch thật để sau 11/01 (xem [Sau 11/01](#sau-1101-phát-triển-cho-khách-du-lịch-thật)).
+**Cập nhật Thứ Năm 17/12:** agent Hanoi Eats kéo từ giai đoạn 6 ("nếu còn thời gian") lên **đầu giai đoạn 3 (18/12)**, làm trước Stays. Lý do: (1) site nào làm agent đầu tiên cũng phải dựng khung (`.hocon` → build, `site-actions.js`, nối runtime vào khung chat), dựng trên mạng đơn giản nhất (1 agent, action đa số chỉ đọc, không đặt chỗ) thì lỗi nào cũng là lỗi khung; (2) Eats có 2.321 quán thật nên test có ý nghĩa ngay; (3) có Eats sớm thì test được mượn chéo Stays → Eats ngay trong giai đoạn 3; (4) sơ đồ mượn chéo có Stays → Eats và Footsteps → Eats, thiếu agent Eats thì mất câu demo hay nhất. Riêng Eats chưa đạt "mạng ≥ 2 agent", tiêu chí đó vẫn dựa vào Stays, nên Stays phải xong trước hết 21/12.
 
 Thứ tự đã chốt: **giao diện → brainstorm kiến trúc + dữ liệu → data pipeline → nối agent vào giao diện**.
 
@@ -11,14 +12,14 @@ Thứ tự đã chốt: **giao diện → brainstorm kiến trúc + dữ liệu 
 | 0 | T5 10/12 | **Giao diện** ✅ | 3 site tĩnh + trang hub; chỉnh cho đẹp, xem trên điện thoại | ✅ Xong 10/12, lên `main`, tag `uiux-main-v1` |
 | 1 | T3 15/12 – T4 16/12 | **Brainstorm kiến trúc + dữ liệu** (dồn từ 12–14/12) ✅ | Claude đọc MVP spec + `skills/agentify-website/references/*` + example guesthouse, soạn nháp; mình duyệt và chốt: agent, action, link, sly_data, model, hosting, nguồn dữ liệu. Chạy example ở máy với key | Có `docs/architecture.md` + `docs/data-sources.md`, các câu hỏi bên dưới đã chốt |
 | 2 | T4 16/12 – T5 17/12 | **Data pipeline (bản gọn)** ✅ xong 17/12 | Quán ăn thật cho Eats: OpenStreetMap + Wikivoyage → `eateries.json` (xem [data-sources.md](data-sources.md)). **17/12:** giao diện Eats theo dữ liệu mới; LICENSE; service thời tiết Open-Meteo (chưa gắn agent); pipeline 15 điểm tham quan (kéo lên từ 22/12, làm nếu còn thời gian) | `npm run data` sinh `sites/eats/data/eateries.json` đúng schema, có nguồn + ngày lấy, có test; Eats chạy với quán thật (2.321 sau khi soát 17/12) |
-| 3 | T6 18/12 – T2 21/12 | **Gắn agent cho homestay** | `.hocon` (≥ 2 agent) → `build_network.mjs`; `site-actions.js` bọc StayService; gắn runtime vào ô "Ask us" | Chat ở homestay check phòng và đặt phòng được (có xác nhận) |
+| 3 | T6 18/12 – T2 21/12 | **Gắn agent: Eats (dựng khung) rồi Stays** | **18/12 – Eats:** `eats_guide` (1 agent), 5 action bọc `EatsService`; dựng khung dùng chung (`.hocon` → `build_network.mjs`, `site-actions.js`, nối runtime vào khung "Where should I eat?"). **19–21/12 – Stays:** `.hocon` ≥ 2 agent (`stays_desk` + `stays_bookings`), `site-actions.js` bọc StayService, gắn vào ô "Ask us"; thử mượn chéo Stays → Eats | Chat ở Eats tìm quán thật và lưu vào lịch trình được (có xác nhận); chat ở homestay check phòng và đặt phòng được (có xác nhận) |
 | 4 | T3 22/12 – T6 25/12 | **Tours + mượn chéo** | **Pipeline 15 điểm tham quan** nếu 17/12 chưa xong (toạ độ, giờ mở cửa từ Wikidata/OSM; mô tả Wikipedia; giá vé nhập tay từ trang chính thức, ghi link + ngày xem; dùng lại code `scripts/data/`). Rồi network `hanoi_footsteps`; `links.json`; hỏi đồng ý → tải mạng tours từ origin khác → chạy local | Điểm tham quan có nguồn thật; câu demo chạy hết từ đầu đến cuối ở máy |
 | 5 | T7 26/12 – T3 29/12 | **Deploy + kiểm tra** | Đưa lên 3 origin HTTPS + proxy LLM (Cloudflare Worker); site + proxy phải chạy và còn tiền **đến 19/01 08:00 giờ VN** (hết kỳ chấm); chạy `check_partner`; key không lộ (DevTools); sly_data không lọt; các ca lỗi | Đủ checklist mục 6 của spec |
-| 6 | T4 30/12 – T7 02/01 | **Chỉnh giao diện nhẹ + phần mở rộng** | **30/12: chỉnh giao diện nhẹ** (khung chat agent, sửa chỗ xấu: khoảng trống mục "Dishes to try", bản đồ), chỉ sửa phần nhìn, không đổi service. **31/12 – 02/01: CRUSE** (agent hiện form, bảng lịch trình trong chat); agent cho Hanoi Eats nếu còn thời gian | Khung chat gọn trong video; CRUSE chạy ổn |
+| 6 | T4 30/12 – T7 02/01 | **Chỉnh giao diện nhẹ + phần mở rộng** | **30/12: chỉnh giao diện nhẹ** (khung chat agent, sửa chỗ xấu: khoảng trống mục "Dishes to try", bản đồ), chỉ sửa phần nhìn, không đổi service. **31/12 – 02/01: CRUSE** (agent hiện form, bảng lịch trình trong chat) | Khung chat gọn trong video; CRUSE chạy ổn |
 | 7 | CN 03/01 – T3 05/01 | **Nộp bài** | Mô tả, ảnh chụp, video < 2 phút tự nói (tiếng Anh, không có thương hiệu bên thứ ba), nộp Devpost; repo public có LICENSE; nếu dùng Otari thì ghi email + góp ý | **Đã nộp** |
 | — | T4 06/01 – T2 11/01 | Dự phòng | Dành cho NAACL; chỉ sửa lỗi nhỏ nếu cần | |
 
-Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi khoảng 1 ngày. Nếu trễ, cắt trước: agent cho Hanoi Eats, rồi CRUSE, rồi ngày chỉnh giao diện, rồi pipeline điểm tham quan (giữ thời tiết vì đó là tool "dữ liệu thật").
+Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi khoảng 1 ngày. Nếu trễ, cắt trước: CRUSE, rồi ngày chỉnh giao diện, rồi pipeline điểm tham quan (giữ thời tiết vì đó là tool "dữ liệu thật").
 
 **Thứ tự ưu tiên** (theo tiêu chí chấm: vòng 1 đạt/trượt theo spec; vòng 2 bốn tiêu chí ngang điểm Technological Implementation · Design · Potential Impact · Quality of the Idea): agent + mượn chéo + deploy là bắt buộc → dữ liệu thật cho agent dùng (Impact) → khung chat và CRUSE (Design, hiện rõ trong video) → làm lại toàn bộ giao diện để sau 11/01.
 
@@ -56,7 +57,16 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
   7. ✅ (thêm) "📍 Near me" ở Eats (ô Where + nút trên bản đồ): hỏi vị trí từ trình duyệt (không gửi đi đâu), chấm xanh "You" trên bản đồ, đi bộ tính từ vị trí thật, tự chuyển "Nearest first"; bị chặn / ở ngoài Hà Nội thì báo rõ và giữ mốc cũ. Code dùng chung (`shared/js/ui/locator.js`, `MapView.showMe`) để Stays/Footsteps gắn sau
   8. ✅ (thêm, chiều 17/12) Sửa 4 việc tồn: "Other" 483 → 284 quán (thêm từ khoá tên quán) và ảnh "Other" đổi sang nước chấm; Footsteps ghi "Open 24 hours" thay "00:00–00:00"; Stays + Footsteps có "📍 Near me" và báo lỗi khi trang không chạy. Soát dữ liệu: **bỏ 359 quán chưa xác nhận** (chỉ có tên + loại, không chi tiết nào, không ai sửa từ trước 2023, nhiều quán từ đợt Grab nhập 2018 đã đóng) → còn **2.321 quán**; thêm bước chuẩn hoá địa chỉ (bỏ ", Hà Nội, Việt Nam", "St.", số điện thoại lẫn vào; trả dấu tên phố theo OSM) và "Near Phố …" cho 690 quán không có địa chỉ; "Open in Google Maps" tìm theo tên + phố. Quyết định không lấy dữ liệu Google Places (điều khoản cấm lưu và cấm hiện trên bản đồ không phải Google); sau 11/01 cân nhắc Overture Maps / Foursquare OS Places
 
-**Giai đoạn 3–7** ⬜ (xem bảng trên)
+**Giai đoạn 3: Gắn agent** ⬜
+- ⬜ **18/12 – Hanoi Eats (dựng khung):**
+  1. Đọc lại tài liệu runtime + skill agentify, chốt cách viết action, `.hocon`, cách build
+  2. `eats_guide` + 5 action bọc `EatsService` (xem [architecture.md](architecture.md) mục 3): `search_eateries`, `get_eatery` (đọc, chia sẻ `"*"`); `get_plan`, `save_to_plan`, `remove_from_plan` (chỉ trong site; ghi thì hỏi xác nhận trước)
+  3. Luật cho agent: quán không có giờ thì nói "chưa rõ", không đoán đang mở; nhắc kiểm tra trước khi đi; không bịa địa chỉ
+  4. Nối vào khung "Where should I eat?", thay đoạn chat mẫu bằng chat thật
+  5. Test câu thật và câu khó: quán không có giờ, hỏi ngoài Hà Nội, lưu vào ngày đã qua
+- ⬜ **19–21/12 – Hanoi Stays:** `stays_desk` + `stays_bookings`, đặt phòng có xác nhận, sly_data; thử Stays → Eats
+
+**Giai đoạn 4–7** ⬜ (xem bảng trên)
 - ⬜ (22/12, giai đoạn 4) Pipeline 15 điểm tham quan Footsteps, nếu 17/12 chưa làm
 - ⬜ (30/12, giai đoạn 6) Chỉnh giao diện nhẹ: khung chat, chỗ xấu
 - ⬜ (31/12 – 02/01, giai đoạn 6) CRUSE
@@ -106,7 +116,6 @@ Không làm trước hạn nộp, vì tốn nhiều ngày mà điểm cộng tro
 
 - Làm lại toàn bộ giao diện Stays và Footsteps (bản đồ MapLibre + OpenFreeMap đã đổi xong 17/12)
 - Dữ liệu Stays: homestay đặt ở vị trí thật, khoảng cách tới điểm tham quan và quán ăn thật (homestay vẫn là mẫu khi còn đặt phòng giả lập)
-- Agent cho Hanoi Eats (nếu chưa kịp trước 11/01)
 - Pipeline chạy hằng tuần bằng GitHub Action, có thay đổi thì mở Pull Request kèm báo cáo
 - Ngày lễ Việt Nam; thêm nguồn dữ liệu; chỉ đường (nút "Mở trên Google Maps" trước, Goong nếu cần tìm địa chỉ)
 - Đặt tour qua `bridge/` (phần mở rộng thứ hai)
