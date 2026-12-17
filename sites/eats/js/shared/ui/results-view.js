@@ -23,9 +23,18 @@ export class ResultsView {
       this.list.replaceChildren(el("li", { class: "empty" }, this.emptyText));
       return;
     }
-    this.list.replaceChildren(...items.map((item, i) => el("li", {
+    this.list.replaceChildren(...items.map((item, i) => this.row(item, i)));
+  }
+
+  /** Add items after the ones shown, without redrawing those. */
+  append(items) {
+    this.list.append(...items.map((item, i) => this.row(item, i)));
+  }
+
+  row(item, i) {
+    return el("li", {
       class: "result-item", dataset: { id: item.id }, style: `animation-delay:${Math.min(i, 10) * 40}ms`,
-    }, this.renderItem(item))));
+    }, this.renderItem(item));
   }
 
   highlight(id, { scroll = false } = {}) {

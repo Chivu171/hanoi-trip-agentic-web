@@ -10,7 +10,7 @@ import { linkSites } from "./shared/core/sites.js";
 import { Announcer } from "./shared/ui/announcer.js";
 import { Drawer } from "./shared/ui/drawer.js";
 import { MapView } from "./shared/ui/map-view.js";
-import { TILES } from "./shared/ui/tiles.js";
+import { MAP_STYLE } from "./shared/ui/map-style.js";
 import { ResultsView } from "./shared/ui/results-view.js";
 import { BrowseController } from "./shared/ui/browse-controller.js";
 import { RequestList } from "./shared/ui/request-list.js";
@@ -80,7 +80,7 @@ async function start(doc) {
   // Browse area: one list and one map, showing the current mode.
   const tabs = new ModeTabs(byId("mode-tabs"), [byId("place-filters"), byId("tour-filters")], params.has("date") ? "tours" : "places");
   const current = () => modes[tabs.mode];
-  const map = new MapView(globalThis.L, byId("map"), { tiles: TILES, center: Geo.LAKE, zoom: 14 });
+  const map = new MapView(globalThis.maplibregl, byId("map"), { ...MAP_STYLE, center: Geo.LAKE, zoom: 14 });
   const results = new ResultsView(byId("results"), { renderItem: (item) => current().renderItem(item), emptyText: "Nothing matches. Try other dates or fewer filters." });
   const browse = new BrowseController({
     results, map, counter: byId("result-count"),

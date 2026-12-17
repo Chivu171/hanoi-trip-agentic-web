@@ -15,10 +15,11 @@ const PATHS = {
 
 /** Which drawing each cuisine (as a slug) gets. */
 const BY_CUISINE = {
-  "pho": "bowl", "home-cooking": "bowl", "sticky-rice": "bowl",
-  "bun-cha": "grill", "banh-mi": "bread", "coffee": "cup",
-  "desserts": "glass", "beer-snacks": "glass", "seafood": "fish",
-  "hotpot": "pot", "vegetarian": "leaf", "french-vietnamese": "cloche",
+  "pho": "bowl", "home-cooking": "bowl", "sticky-rice": "bowl", "noodles": "bowl", "vietnamese": "bowl",
+  "asian": "bowl", "chinese": "bowl", "japanese": "bowl", "korean": "pot",
+  "bun-cha": "grill", "grill-bbq": "grill", "banh-mi": "bread", "coffee": "cup", "tea-juice": "cup",
+  "desserts": "glass", "beer-snacks": "glass", "bars": "glass", "seafood": "fish",
+  "hotpot": "pot", "vegetarian": "leaf", "western": "cloche", "other": "cloche",
 };
 
 /** An <svg> for a cuisine slug such as "bun-cha"; a bowl if we have no drawing for it. */

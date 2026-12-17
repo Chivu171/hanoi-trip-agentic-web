@@ -3,7 +3,7 @@
     "name": "Wikimedia Commons",
     "url": "https://commons.wikimedia.org/",
     "license": "Per photo (see items)",
-    "fetchedAt": "2026-12-10",
+    "fetchedAt": "2026-12-17",
     "sample": false,
     "note": "One photo per kind of food, to show the dish: not taken at the listed places."
   },
@@ -130,8 +130,8 @@
       "page": "https://commons.wikimedia.org/wiki/File:Ch%C3%A8_xo%C3%A0i.jpg"
     },
     {
-      "id": "french-vietnamese",
-      "src": "img/dishes/french-vietnamese.jpg",
+      "id": "vietnamese",
+      "src": "img/dishes/vietnamese.jpg",
       "width": 1280,
       "height": 853,
       "title": "Product Shots of Food-Bo Luc Lac",
@@ -139,6 +139,116 @@
       "license": "CC BY-SA 2.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
       "page": "https://commons.wikimedia.org/wiki/File:Product_Shots_of_Food-Bo_Luc_Lac.jpg"
+    },
+    {
+      "id": "noodles",
+      "src": "img/dishes/noodles.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Bún riêu đặc biệt",
+      "artist": "TarnishedPath",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:B%C3%BAn_ri%C3%AAu_%C4%91%E1%BA%B7c_bi%E1%BB%87t.jpg"
+    },
+    {
+      "id": "grill-bbq",
+      "src": "img/dishes/grill-bbq.jpg",
+      "width": 1280,
+      "height": 1707,
+      "title": "Nem nướng",
+      "artist": "Buihaidang192",
+      "license": "CC BY-SA 4.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Nem_n%C6%B0%E1%BB%9Bng.jpg"
+    },
+    {
+      "id": "tea-juice",
+      "src": "img/dishes/tea-juice.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Sugarcanejuice",
+      "artist": "Food Trails",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Sugarcanejuice.jpg"
+    },
+    {
+      "id": "other",
+      "src": "img/dishes/other.jpg",
+      "width": 1280,
+      "height": 960,
+      "title": "Homemade spring rolls (7010969349)",
+      "artist": "pelican from Tokyo, Japan",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Homemade_spring_rolls_(7010969349).jpg"
+    },
+    {
+      "id": "western",
+      "src": "img/dishes/western.jpg",
+      "width": 1280,
+      "height": 853,
+      "title": "Pizza-3007395",
+      "artist": "igorovsyannykov",
+      "license": "CC0",
+      "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+      "page": "https://commons.wikimedia.org/wiki/File:Pizza-3007395.jpg"
+    },
+    {
+      "id": "japanese",
+      "src": "img/dishes/japanese.jpg",
+      "width": 1280,
+      "height": 1280,
+      "title": "Sushi platter",
+      "artist": "chidorian from Japan",
+      "license": "CC BY-SA 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Sushi_platter.jpg"
+    },
+    {
+      "id": "korean",
+      "src": "img/dishes/korean.jpg",
+      "width": 1280,
+      "height": 854,
+      "title": "Dolsot-bibimbap",
+      "artist": "Sous Chef",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Dolsot-bibimbap.jpg"
+    },
+    {
+      "id": "chinese",
+      "src": "img/dishes/chinese.jpg",
+      "width": 1280,
+      "height": 853,
+      "title": "Chinese DimSum (9023590541)",
+      "artist": "LeonardKong",
+      "license": "CC BY 2.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Chinese_DimSum_(9023590541).jpg"
+    },
+    {
+      "id": "asian",
+      "src": "img/dishes/asian.jpg",
+      "width": 1280,
+      "height": 1280,
+      "title": "Phat Thai kung Chang Khien street stall",
+      "artist": "Takeaway",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Phat_Thai_kung_Chang_Khien_street_stall.jpg"
+    },
+    {
+      "id": "bars",
+      "src": "img/dishes/bars.jpg",
+      "width": 1280,
+      "height": 1421,
+      "title": "15-09-26-RalfR-WLC-0084",
+      "artist": "Ralf Roletschek",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:15-09-26-RalfR-WLC-0084.jpg"
     }
   ]
 }

@@ -12,7 +12,7 @@ import { plural } from "./shared/ui/dom.js";
 import { Announcer } from "./shared/ui/announcer.js";
 import { Drawer } from "./shared/ui/drawer.js";
 import { MapView } from "./shared/ui/map-view.js";
-import { TILES } from "./shared/ui/tiles.js";
+import { MAP_STYLE } from "./shared/ui/map-style.js";
 import { ResultsView } from "./shared/ui/results-view.js";
 import { BrowseController } from "./shared/ui/browse-controller.js";
 import { RequestList } from "./shared/ui/request-list.js";
@@ -57,7 +57,7 @@ async function start(doc) {
   const filters = new StayFilters({
     areaGroup: byId("area-filter"), amenityGroup: byId("amenity-filter"), budget: byId("budget"), sort: byId("sort"),
   }, ListingFilter.areas(listings.all()));
-  const map = new MapView(globalThis.L, byId("map"), { tiles: TILES, center: Geo.LAKE, zoom: 14 });
+  const map = new MapView(globalThis.maplibregl, byId("map"), { ...MAP_STYLE, center: Geo.LAKE, zoom: 14 });
   let nights = 1;
   const openListing = (id) => detail.open(id, search.value());
   const results = new ResultsView(byId("results"), {

@@ -6,7 +6,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test tests/",
-    "serve": "./scripts/serve.sh",
+    "serve": "node scripts/serve.mjs",
     "sync": "./scripts/sync-shared.sh",
     "data": "node scripts/data/run.mjs"
   }

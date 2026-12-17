@@ -79,3 +79,67 @@ test("a window past midnight counts as open early the next morning", () => {
   assert.equal(OpeningHours.isOpenAt(hours, "2026-12-13", "00:30"), true);
   assert.equal(OpeningHours.isOpenAt(hours, "2026-12-13", "01:30"), false);
 });
+
+test("opening hours in the data pipeline's shape: day keys, ends past midnight, unknown", () => {
+  const closed = [];
+  const late = { mon: closed, tue: [["17:00", "02:00"]], wed: [["17:00", "02:00"]], thu: [["17:00", "24:00"]], fri: [["17:00", "02:00"]], sat: [["17:00", "02:00"]], sun: [["00:00", "24:00"]] };
+  // 2026-12-14 is a Monday, 2026-12-15 a Tuesday.
+  assert.equal(OpeningHours.isOpenOn(late, "2026-12-14"), false);
+  assert.equal(OpeningHours.isOpenAt(late, "2026-12-15", "23:30"), true);
+  assert.equal(OpeningHours.isOpenAt(late, "2026-12-16", "01:30"), true, "Tuesday's window runs into Wednesday");
+  assert.equal(OpeningHours.isOpenAt(late, "2026-12-16", "02:00"), false);
+  assert.equal(OpeningHours.isOpenAt(late, "2026-12-18", "00:30"), false, "Thursday ends at midnight");
+  assert.equal(OpeningHours.isOpenAt(late, "2026-12-13", "03:00"), true, "Sunday is open all day");
+  assert.equal(OpeningHours.isOpenAt(late, "2026-12-14", "00:30"), false, "…to midnight, and Monday is closed");
+  assert.equal(OpeningHours.describeDay(late, "2026-12-15"), "17:00–02:00");
+  assert.equal(OpeningHours.describeDay(late, "2026-12-15", { nextDay: true }), "17:00–02:00 (next day)");
+  assert.equal(OpeningHours.describeDay(late, "2026-12-17", { nextDay: true }), "17:00–00:00");
+  assert.equal(OpeningHours.describeDay(late, "2026-12-13", { nextDay: true }), "Open 24 hours");
+  assert.equal(OpeningHours.describeDay({ default: [["16:00", "25:00"]] }, "2026-12-13", { nextDay: true }), "16:00–01:00 (next day)");
+  assert.equal(OpeningHours.known(null), false);
+  assert.equal(OpeningHours.isOpenAt(null, "2026-12-15", "12:00"), false);
+  assert.deepEqual(OpeningHours.week(null).map((d) => d.text), Array(7).fill("Closed"));
+});
+
+test("browse: pages of results, a Show more button, pins for what the list shows", async () => {
+  const { BrowseController } = await import("../shared/js/ui/browse-controller.js");
+  const items = Array.from({ length: 7 }, (_, i) => ({ id: `p${i}`, location: { lat: 21, lng: 105.8 } }));
+  const shown = [];
+  let pins = [];
+  const results = { onHover() {}, render: (list) => shown.splice(0, Infinity, ...list), append: (list) => shown.push(...list) };
+  const map = { onSelect() {}, setPins: (list) => { pins = list; }, fit() {} };
+  const counter = { textContent: "" };
+  const browse = new BrowseController({ results, map, counter, pageSize: 3, search: () => items, toPin: (item) => item.id, open() {}, describeCount: (n) => `${n} places` });
+  browse.update({});
+  assert.deepEqual(shown.map((i) => i.id), ["p0", "p1", "p2"]);
+  assert.deepEqual(pins, ["p0", "p1", "p2"]);
+  assert.equal(counter.textContent, "7 places · showing the first 3");
+  browse.showMore();
+  browse.showMore();
+  assert.equal(shown.length, 7);
+  assert.equal(pins.length, 7);
+  assert.equal(counter.textContent, "7 places");
+  browse.update({});
+  assert.equal(shown.length, 3, "a new search starts again from the first page");
+});
+
+test("dev server: a URL never reaches a file outside the site's folder", async () => {
+  const { fileFor } = await import("../scripts/serve.mjs");
+  const dir = "/srv/site";
+  assert.equal(fileFor(dir, "/img/pho.jpg?v=2"), "/srv/site/img/pho.jpg");
+  assert.equal(fileFor(dir, "/"), "/srv/site");
+  assert.equal(fileFor(dir, "/../secret.txt"), "/srv/site/secret.txt", "a leading .. stays at the top");
+  assert.equal(fileFor(dir, "/img/%2e%2e/%2e%2e/%2e%2e/etc/passwd"), "/srv/site/etc/passwd");
+  assert.equal(fileFor(dir, "/Ph%E1%BB%9F.jpg"), "/srv/site/Phở.jpg");
+});
+
+test("near me: the browser's position, its refusals in plain words, and Hà Nội only", async () => {
+  const { locate, inHanoi } = await import("../shared/js/ui/locator.js");
+  const answer = (outcome) => ({ getCurrentPosition: (ok, fail) => (outcome.coords ? ok(outcome) : fail(outcome)) });
+  assert.deepEqual(await locate({ geolocation: answer({ coords: { latitude: 21.03, longitude: 105.85, accuracy: 35.4 } }) }), { lat: 21.03, lng: 105.85, accuracy: 35 });
+  await assert.rejects(locate({ geolocation: answer({ code: 1 }) }), /blocked for this site/);
+  await assert.rejects(locate({ geolocation: answer({ code: 3 }) }), /took too long/);
+  await assert.rejects(locate({ geolocation: null }), /can't share your location/);
+  assert.equal(inHanoi({ lat: 21.0045, lng: 105.8412 }), true, "Hai Bà Trưng");
+  assert.equal(inHanoi({ lat: 10.7769, lng: 106.7009 }), false, "Hồ Chí Minh City");
+});

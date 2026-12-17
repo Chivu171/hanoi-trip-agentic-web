@@ -44,7 +44,17 @@ export const PHOTO_SOURCES = {
       "sticky-rice": "Xôi",
       "beer-snacks": "Bia hơi",
       "desserts": "Chè",
-      "french-vietnamese": "Bò lúc lắc",
+      "vietnamese": "Bò lúc lắc",
+      "noodles": "Bún riêu",
+      "grill-bbq": "Nem nướng",
+      "tea-juice": "Sugarcane juice",
+      "other": "Gỏi cuốn",
+      "western": "Pizza",
+      "japanese": "Sushi",
+      "korean": "Bibimbap",
+      "chinese": "Dim sum",
+      "asian": "Pad thai",
+      "bars": "Cocktail",
     },
     // Picked by hand: the lead images showed people's faces, a real café's logo, or nothing.
     files: {

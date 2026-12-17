@@ -1,6 +1,7 @@
 /**
- * One dish to know for each kind of food on Hanoi Eats, for the "Dishes to try" postcards.
- * `cuisine` matches an eatery's cuisine exactly.
+ * One dish for each kind of food on Hanoi Eats: it names the photo shown for that kind of food,
+ * and (unless `postcard: false`) makes a "Dishes to try" postcard. `cuisine` matches an
+ * eatery's cuisine exactly.
  */
 export const SIGNATURE_DISHES = [
   { cuisine: "Phở", vi: "Phở bò", en: "Beef noodle soup" },
@@ -14,7 +15,18 @@ export const SIGNATURE_DISHES = [
   { cuisine: "Sticky rice", vi: "Xôi xéo", en: "Sticky rice, mung bean" },
   { cuisine: "Beer & snacks", vi: "Bia hơi", en: "Fresh draught beer" },
   { cuisine: "Desserts", vi: "Chè", en: "Sweet soup" },
-  { cuisine: "French-Vietnamese", vi: "Bò lúc lắc", en: "Shaking beef" },
+  { cuisine: "Vietnamese", vi: "Bò lúc lắc", en: "Shaking beef" },
+  { cuisine: "Noodles", vi: "Bún riêu", en: "Crab noodle soup" },
+  { cuisine: "Grill & BBQ", vi: "Nem nướng", en: "Grilled pork skewers" },
+  { cuisine: "Tea & juice", vi: "Nước mía", en: "Sugarcane juice", postcard: false },
+  // Photos for kinds of food a visitor doesn't come to Hà Nội for: on rows, not as postcards.
+  { cuisine: "Other", vi: "Gỏi cuốn", en: "Fresh spring rolls", postcard: false },
+  { cuisine: "Western", vi: "Pizza", en: "Pizza", postcard: false },
+  { cuisine: "Japanese", vi: "Sushi", en: "Sushi", postcard: false },
+  { cuisine: "Korean", vi: "Bibimbap", en: "Bibimbap", postcard: false },
+  { cuisine: "Chinese", vi: "Dim sum", en: "Dim sum", postcard: false },
+  { cuisine: "Asian", vi: "Pad thai", en: "Pad thai", postcard: false },
+  { cuisine: "Bars", vi: "Cocktail", en: "Cocktail", postcard: false },
 ];
 
 export function signatureDish(cuisine) {

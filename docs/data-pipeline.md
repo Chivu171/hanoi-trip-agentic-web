@@ -42,8 +42,9 @@ npm run data -- --out=data/build/eateries.json     # ghi ra chỗ khác (mặc �
 npm test                                           # chạy toàn bộ test, gồm test của pipeline
 ```
 
-Hiện tại chạy với `--out=data/build/eateries.json`, vì giao diện Eats chưa đọc được dạng dữ
-liệu mới. Ngày 17/12 làm lại giao diện xong mới ghi thẳng vào trang.
+Từ 17/12 giao diện Eats đọc dạng dữ liệu mới, nên `npm run data` ghi thẳng vào
+`sites/eats/data/eateries.json` (file này có trên git). Muốn thử mà chưa đụng vào trang thì thêm
+`--out=data/build/eateries.json`.
 
 **Xem kết quả trên bản đồ:** chạy `npm run serve` rồi mở
 http://localhost:8000/scripts/data/preview.html. Trang này chấm 2.679 quán, lọc theo nhóm món,
@@ -688,7 +689,7 @@ parsed      osm 3394 · wikivoyage 51
 dropped     osm: no name 693 · osm: marked closed 1 · wikivoyage: no coordinates 15
 merged      Wikivoyage listings joined to OSM places 18 · OSM doubles folded 39
 invalid     0
-written     2679 places → data/build/eateries.json
+written     2679 places → sites/eats/data/eateries.json
 hours       read 526 · text kept but not read 9 · none 2144
 price       32 with a level · summary 35
 cuisine     Coffee 899 · Other 483 · Western 183 · Vietnamese 146 · Bars 117 · Phở 108 · …

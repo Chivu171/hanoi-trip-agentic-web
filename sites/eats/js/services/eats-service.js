@@ -1,36 +1,36 @@
 import { ok, fail, hasErrors } from "../shared/core/result.js";
-import { ContactRules } from "../shared/core/contact-rules.js";
-import { STATUS, HOLDING } from "../shared/core/request-ledger.js";
-import { OpeningHours } from "../shared/core/opening-hours.js";
+import { Calendar } from "../shared/core/calendar.js";
 import { Geo } from "../shared/core/geo.js";
 import { EateryFilter } from "../domain/eatery-filter.js";
-import { ReservationRules } from "../domain/reservation-rules.js";
 
 /**
- * Everything a guest can do on Hanoi Eats: find places to eat, see free tables, send a
- * table request, look it up, cancel it. The page calls these now; agent actions will
- * call the same methods later. Every method returns {ok, ...} or {ok: false, errors}.
+ * Everything a guest can do on Hanoi Eats: find real places to eat, read about one, and keep
+ * a trip plan of where to eat which day. The page calls these now; agent actions will call
+ * the same methods later. Every method returns {ok, ...} or {ok: false, errors}.
+ * Places are not booked here: saving to the plan sends nothing to anyone.
  */
 export class EatsService {
-  constructor({ eateries, tables, ledger }) {
+  constructor({ eateries, plan }) {
     this.eateries = eateries;
-    this.tables = tables;
-    this.ledger = ledger;
+    this.plan = plan;
   }
 
   /**
-   * Filters: see EateryFilter. Items carry whether the place is open now, whether it is open
-   * at the time asked for (`openThen`, same as openNow when no `at`), and the walk in minutes.
+   * Filters: see EateryFilter. Items carry whether the place is open now and at the time asked
+   * for (`openThen`, same as openNow when no `at`): true, false, or null when nobody knows its
+   * hours, and the walk in minutes (and km) from `near`. `limit` keeps the first so many.
    */
-  search(filters = {}) {
+  search({ limit = Infinity, ...filters } = {}) {
     const near = filters.near || Geo.LAKE;
     const items = this.eateries.where((e) => EateryFilter.matches(e, filters)).map((eatery) => ({
       id: eatery.id, eatery, location: eatery.location,
-      openNow: OpeningHours.isOpenNow(eatery.hours),
+      openNow: EateryFilter.isOpen(eatery),
       openThen: EateryFilter.isOpen(eatery, filters.at),
       walk: Geo.walkMinutes(eatery.location, near),
+      km: Geo.distanceKm(eatery.location, near),
     }));
-    return ok({ items: EateryFilter.sort(items, filters.sort, near) });
+    const sorted = EateryFilter.sort(items, filters.sort, near);
+    return ok({ total: sorted.length, items: sorted.slice(0, limit) });
   }
 
   eatery(id) {
@@ -38,48 +38,38 @@ export class EatsService {
     return eatery ? ok({ eatery }) : fail({ eateryId: `We don't know a place called "${id}".` });
   }
 
+  /** [{cuisine, count}], most places first. */
   cuisines() {
     return EateryFilter.cuisines(this.eateries.all());
   }
 
-  /** Reservation times on a date for a party: [{time, free}]. */
-  availableTimes({ eateryId, date, people }) {
+  /** The trip plan, by day. */
+  savedPlaces() {
+    return ok({ entries: this.plan.all() });
+  }
+
+  /** Days this place is saved for. */
+  savedDays(eateryId) {
+    return this.plan.daysFor(eateryId);
+  }
+
+  /** Save a place to the plan for a day, with an optional time ("19:00"). Saving again changes the time. */
+  savePlace({ eateryId, date, time = "" }) {
     const eatery = this.eateries.byId(eateryId);
-    if (!eatery) return fail({ eateryId: "Choose a place to eat." });
-    const errors = ReservationRules.check(eatery, { date, people });
+    const errors = {};
+    if (!eatery) errors.eateryId = "Choose a place to eat.";
+    if (!Calendar.isDate(date)) errors.date = "Choose a day.";
+    else if (date < Calendar.today()) errors.date = "That day has passed.";
+    if (time && !Calendar.isTime(time)) errors.time = "Write the time like 19:00.";
     if (hasErrors(errors)) return fail(errors);
-    return ok({ eatery, times: this.tables.times(eatery, date, people) });
-  }
-
-  /** Send a table request. A write: the agent must get the guest's OK first. */
-  request({ eateryId, date, time, people }, contact) {
-    const found = this.availableTimes({ eateryId, date, people });
-    const errors = { ...(found.ok ? {} : found.errors), ...ContactRules.check(contact) };
-    let table = -1;
-    if (found.ok) {
-      const slot = found.times.find((t) => t.time === time);
-      if (!slot) errors.time = "Choose one of the times shown.";
-      else if (!slot.free) errors.time = "That time just filled up. Choose another.";
-      else table = this.tables.freeTable(found.eatery, date, time, people);
-    }
-    if (hasErrors(errors)) return fail(errors);
-    const record = this.ledger.add({
-      item: { eateryId, eateryName: found.eatery.name, address: found.eatery.address, date, time, people, table },
-      contact: ContactRules.clean(contact),
+    const before = this.plan.find(eateryId, date);
+    const entry = this.plan.put({
+      eateryId, name: eatery.name, area: eatery.area, address: eatery.address, location: eatery.location, date, time,
     });
-    return ok({ request: record });
+    return ok({ entry, changed: Boolean(before) });
   }
 
-  lookUp(code, lastName) {
-    const record = this.ledger.find(code, lastName);
-    return record ? ok({ request: record }) : fail({ code: "We can't find a request with that code and last name." });
-  }
-
-  /** Cancel a pending or confirmed request. A write: the agent must get the guest's OK first. */
-  cancel(code, lastName) {
-    const found = this.lookUp(code, lastName);
-    if (!found.ok) return found;
-    if (!HOLDING.includes(found.request.status)) return fail({ code: "This request is already closed." });
-    return ok({ request: this.ledger.setStatus(found.request.code, STATUS.CANCELLED) });
+  removePlace({ eateryId, date }) {
+    return this.plan.remove(eateryId, date) ? ok({}) : fail({ eateryId: "That place isn't in your plan for that day." });
   }
 }

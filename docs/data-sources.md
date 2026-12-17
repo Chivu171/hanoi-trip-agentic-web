@@ -123,10 +123,10 @@ Trường nào không có thì để `null`; giao diện hiện "chưa có thôn
 
 ### Thay đổi kéo theo ở giao diện Eats
 
-- **Bản đồ** khoảng 2.500 ghim: gom nhóm bằng Leaflet.markercluster (MIT), zoom gần mới tách.
+- **Bản đồ**: chỉ ghim những quán đang hiện trong danh sách (30, rồi 60…), đánh số khớp với danh sách. Không dùng markercluster (17/12: đỡ thêm thư viện, danh sách và bản đồ luôn khớp nhau).
 - **Danh sách**: 30 quán đầu theo bộ lọc / khoảng cách + nút "Xem thêm".
 - **Trang chi tiết**: bỏ thực đơn và đặt bàn; thêm "Lưu vào lịch trình", giờ mở cửa, nguồn dữ
-  liệu, link "Xem trên OpenStreetMap". Ảnh món giữ làm minh hoạ theo loại món.
+  liệu, link "Mở trên Google Maps" và "Sửa trên OpenStreetMap". Ảnh món giữ làm minh hoạ theo loại món.
 - **Ghi nguồn** ở chân trang: "© OpenStreetMap contributors, ODbL" và "Wikivoyage, CC BY-SA 4.0".
 - **Agent**: `search_eateries` trả tối đa 10 quán, không đổ cả file vào LLM.
 

@@ -3,22 +3,23 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Hanoi Eats: where to eat in Hà Nội, from phở stalls to tasting menus. What to order, what it costs, when it's open, and tables to request.">
+    <meta name="description" content="Hanoi Eats: where to eat in Hà Nội, from phở stalls to rooftop bars. Real places from OpenStreetMap and Wikivoyage, with opening hours, on one map, and a plan of where to eat each day.">
     <title>Hanoi Eats · Where to eat in Hà Nội</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+    <link rel="stylesheet" href="vendor/maplibre/maplibre-gl.css">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/theme.css">
-    <script src="vendor/leaflet/leaflet.js" defer></script>
-    <script type="module" src="js/app.js"></script>
+    <script src="vendor/maplibre/maplibre-gl.js" defer></script>
+    <script type="module" src="js/app.js" onerror="document.documentElement.classList.add('app-failed')"></script>
   </head>
   <body>
-    <p class="preview-bar">Preview · these places to eat are samples while we onboard real restaurants. Requests aren't sent to anyone.</p>
+    <p class="app-failed-note" role="alert">This page didn't finish loading, so places and photos are missing. Reload it (⌘⇧R or Ctrl+Shift+R).</p>
+    <p class="preview-bar">Real places from OpenStreetMap and Wikivoyage. Places close and change their hours: check before you go.</p>
     <header class="site-header">
       <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32"><span>Hanoi <b>Eats</b></span></a>
       <nav aria-label="Main navigation">
         <a href="#browse">Where to eat</a>
-        <a href="#requests">My tables <span id="request-count" class="count-badge"></span></a>
+        <a href="#plan">My plan <span id="plan-count" class="count-badge"></span></a>
         <a href="#neighbours">Stay &amp; explore</a>
         <a class="nav-cta" href="#assistant">Ask our assistant</a>
       </nav>
@@ -29,7 +30,7 @@
       <div class="photo-hero-copy">
         <p class="hero-kicker">Street stalls · family kitchens · fine dining</p>
         <h1 id="hero-title">Eat where Hà Nội eats, <em>and know what to order.</em></h1>
-        <p class="hero-lead">Fifteen places with English menus, honest prices and opening hours, and tables you can request.</p>
+        <p id="hero-lead" class="hero-lead">Real places to eat across the city, with opening hours where they're known, on one map. Save the ones you like to a plan for each day.</p>
       </div>
       <form id="search-bar" class="pill-search" role="search" aria-label="Find a place to eat">
         <div class="pill-field">
@@ -43,15 +44,12 @@
             <select id="when-time" aria-label="Time"></select>
           </span>
         </div>
-        <div class="pill-field narrow">
-          <label for="people">People</label>
-          <select id="people"></select>
-        </div>
         <button type="submit" class="search-go">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
           <span>Search</span>
         </button>
       </form>
+      <p id="where-status" class="where-status" role="status" aria-live="polite"></p>
       <p id="hero-credit" class="hero-credit"></p>
     </section>
 
@@ -63,12 +61,12 @@
 
     <section id="browse" class="explore" aria-label="Places to eat">
       <div class="filter-strip" aria-label="Filters">
+        <label class="chip-select chip-search"><span class="visually-hidden">Search by name or street</span><input id="name-query" type="search" placeholder="Name or street, e.g. phở, Hàng Bạc" autocomplete="off"></label>
+        <label class="chip-select"><span class="visually-hidden">Kind of food</span><select id="cuisine-filter"></select></label>
         <label class="chip-check"><input id="open-now" type="checkbox"> <span id="open-label">Open now</span></label>
-        <label class="chip-check"><input id="reservable" type="checkbox"> Takes reservations</label>
         <label class="chip-check"><input id="veg-only" type="checkbox"> Vegetarian-friendly</label>
-        <div id="price-filter" class="chip-row"></div>
         <span class="strip-divider" aria-hidden="true"></span>
-        <div id="cuisine-filter" class="chip-row"></div>
+        <div id="price-filter" class="chip-row"></div>
       </div>
 
       <div class="explore-split">
@@ -77,22 +75,25 @@
             <div>
               <h2 id="results-title">Places to eat</h2>
               <p id="result-count" class="muted" aria-live="polite"></p>
+              <p id="where-note" class="where-note"></p>
             </div>
             <label class="inline-select">Sort
-              <select id="sort"><option value="near">Nearest first</option><option value="price">Cheapest first</option><option value="recommended">Our picks</option></select></label>
+              <select id="sort"><option value="picks">Guide picks first</option><option value="near">Nearest first</option><option value="price">Cheapest first</option></select></label>
           </div>
           <ul id="results" class="result-list" aria-label="Places to eat"></ul>
+          <div id="more-results" class="more-results"></div>
         </div>
-        <div class="explore-map"><div id="map" class="map" aria-label="Map of places to eat"></div></div>
+        <div class="explore-map"><div id="map" class="map" aria-label="Map of places to eat"></div>
+          <button id="near-me" class="map-near-me" type="button" aria-pressed="false">📍 Near me</button></div>
       </div>
     </section>
 
     <main>
-      <section id="requests" class="requests" aria-labelledby="requests-title">
-        <p class="eyebrow">My tables</p>
-        <h2 id="requests-title">Your table requests</h2>
-        <p class="muted">Kept on this device. Restaurants confirm here, usually within the hour.</p>
-        <div id="my-requests" class="request-grid"></div>
+      <section id="plan" class="requests" aria-labelledby="plan-title">
+        <p class="eyebrow">My plan</p>
+        <h2 id="plan-title">Where you'll eat, day by day</h2>
+        <p class="muted">Kept on this device. Nothing is booked or sent to the places.</p>
+        <div id="my-plan" class="plan-grid"></div>
       </section>
 
       <section id="neighbours" class="neighbours" aria-labelledby="neighbours-title">
@@ -113,14 +114,14 @@
       <section id="assistant" class="assistant" aria-labelledby="assistant-title">
         <div class="assistant-copy">
           <p class="eyebrow">Coming soon</p>
-          <h2 id="assistant-title">What should I order?</h2>
-          <p>Our assistant will know every menu, allergen and free table, and request tables for you once you confirm.</p>
+          <h2 id="assistant-title">Where should I eat?</h2>
+          <p>Our assistant will search every place on the map for you, by what's open when you'll be hungry, and save the ones you pick to your plan once you confirm.</p>
         </div>
         <div class="chat-preview" aria-label="Example conversation">
-          <p class="bubble me">Table for 4 on Saturday around 7pm near the Old Quarter? One of us can't eat peanuts.</p>
-          <p class="bubble bot"><b>Hanoi Eats</b>Bếp Nhà Lan is full 19:00–20:00 on Saturday; 18:30 and 20:30 are free. Skip the gỏi cuốn there: it comes with peanut sauce.</p>
-          <p class="bubble me">18:30 please.</p>
-          <div class="consent"><b>Request a table for 4 at Bếp Nhà Lan, Sat 18:30?</b> Nothing is sent until you confirm.
+          <p class="bubble me">Phở near Hoàn Kiếm Lake, open at 7 tomorrow morning?</p>
+          <p class="bubble bot"><b>Hanoi Eats</b>Phở 10 Lý Quốc Sư opens at 06:00, a short walk west of the lake, and the Wikivoyage guide likes it. Tư Lùn on Hàng Trống opens at 06:00 too.</p>
+          <p class="bubble me">The first one, 7am.</p>
+          <div class="consent"><b>Save Phở 10 Lý Quốc Sư to your plan for tomorrow, 07:00?</b> Nothing is saved until you confirm.
             <span class="consent-buttons"><span>Confirm</span><span>Cancel</span></span></div>
         </div>
       </section>
@@ -129,7 +130,7 @@
     <footer class="site-footer">
       <p><strong>Hanoi Eats</strong> is part of the Hanoi Trip network with <a data-site="stays" href="#">Hanoi Stays</a> and <a data-site="tours" href="#">Hanoi Footsteps</a>.</p>
       <p id="source-note" class="muted"></p>
-      <p class="muted">Prices in Vietnamese đồng; dollar figures are approximate. Map © OpenStreetMap contributors. Dish photos show the dish, not the places listed.</p>
+      <p class="muted">Price levels run from ₫ (cheap) to ₫₫₫₫. Map © OpenStreetMap contributors. Dish photos show the dish, not the places listed. Something wrong? Each place links to where you can fix it.</p>
       <details class="photo-credits"><summary>Photo credits</summary><ul id="photo-credits"></ul></details>
     </footer>
   </body>

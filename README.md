@@ -13,11 +13,13 @@ a trip in one chat:
 |---|---|---|
 | `sites/stays` · **Hanoi Stays** | `hanoi_stays` | Browse 12 homestays on a map, compare rooms, send a booking request |
 | `sites/tours` · **Hanoi Footsteps** | `hanoi_tours` | See 15 real sights (hours, tickets, tips) and request seats on 8 tours |
-| `sites/eats` · **Hanoi Eats** | `hanoi_eats` | Find 15 places to eat (open now, veggie, price, near you), request a table |
+| `sites/eats` · **Hanoi Eats** | `hanoi_eats` | Find among 2,679 real places to eat (by name, food, open at a time, veggie, price, near you), save them to a day-by-day plan |
 
-Homestays, tours and eateries are fictional samples for now (the data pipeline replaces them
-later). The sights are real places. Bookings are **requests**: they start `pending`, and a
-simulated host confirms them a few seconds later. Nothing is paid.
+Places to eat are real, from OpenStreetMap and Wikivoyage (`npm run data`, see
+[docs/data-pipeline.md](docs/data-pipeline.md)); they can't be booked here, only saved to a
+plan. The sights are real places. Homestays and tours are fictional samples, so they can be
+booked: bookings are **requests** that start `pending`, and a simulated host confirms them a
+few seconds later. Nothing is paid. Weather comes from Open-Meteo (`shared/js/core/weather.js`).
 
 Demo question: *"A room near the lake for 2 nights. Is there a food tour on Saturday night?
 And a vegetarian dinner on Sunday."* The Hanoi Stays agent answers with its own data, asks the
@@ -34,13 +36,13 @@ guest for consent, then loads `hanoi_tours` and `hanoi_eats` from the other site
 ## Run locally
 
 ```shell
-./scripts/serve.sh   # hub :8000, stays :8001, tours :8002, eats :8003
+npm run serve        # hub :8000, stays :8001, tours :8002, eats :8003
 npm test             # domain and service tests (node:test, Node >= 22)
 node scripts/fetch-photos.mjs tours   # sight photos (Footsteps), from Wikimedia Commons
 node scripts/fetch-photos.mjs eats    # dish photos (Eats); add --force or --only=pho,coffee
 ```
 
-To open it from a phone or tablet on your tailnet: `BIND="127.0.0.1 $(tailscale ip -4)" ./scripts/serve.sh`.
+To open it from a phone or tablet on your tailnet: `BIND="127.0.0.1 $(tailscale ip -4)" npm run serve`.
 
 Each site gets its own port, so each is its own origin, like separate domains. Use the server
 rather than opening files: browsers don't run JavaScript modules from `file://`.
@@ -59,12 +61,12 @@ changes nothing when it refuses, which is what the agents' site actions will wra
 ```
 index.html, hub.*         hub page: network map and demo storyboard
 shared/                   the one place to edit shared code; copied into each site
-  js/core/                no DOM: calendar, money, geo, opening hours, request ledger,
-                          host simulator, storage, repository, dataset loader, site list
-  js/ui/                  DOM pieces: map view (Leaflet), drawer, results list, filters,
+  js/core/                no DOM: calendar, money, geo, opening hours, weather (Open-Meteo),
+                          request ledger, host simulator, storage, repository, dataset loader, site list
+  js/ui/                  DOM pieces: map view (MapLibre GL), drawer, results list, filters,
                           contact fields, request list, …
   css/base.css            shared styles (each site adds css/theme.css)
-  vendor/leaflet/         Leaflet 1.9.4 (BSD-2)
+  vendor/maplibre/        MapLibre GL JS 5.24.2 (BSD-3); map style in js/ui/map-style.js (OpenFreeMap, no key)
 sites/<site>/             stays | tours | eats, each deployable on its own
   index.html, css/theme.css, favicon.svg
   data/*.json             {source: {name, url, license, fetchedAt, sample}, items: [...]}
@@ -76,7 +78,7 @@ sites/<site>/             stays | tours | eats, each deployable on its own
   js/shared/, vendor/, css/base.css   copies from shared/ (don't edit)
   agents/                 hocon sources → built network files (next phase)
 scripts/
-  serve.sh                serve hub + 3 sites
+  serve.mjs               serve hub + 3 sites (Node, no dependencies)
   fetch-photos.mjs        fetch free-licence photos; which ones: photo-sources.mjs
   sync-shared.sh          copy shared/ into every site
 tests/                    node:test; a test fails if a site's copy of shared/ is stale
@@ -107,5 +109,11 @@ Schedule: [docs/schedule.md](docs/schedule.md).
 - [ ] Error cases: wrong network, loops, limits, blocked domain
 - [ ] Extension: CRUSE UI or cross-site booking via `bridge/`
 - [ ] Deploy to GitHub Pages, record < 2 min video, submit on Devpost
+
+## License
+
+Code: [MIT](LICENSE). Data, text and photos keep their own licences: places to eat are ODbL
+(© OpenStreetMap contributors) with Wikivoyage text under CC BY-SA 4.0, and photos are under
+their Wikimedia Commons licences. See [NOTICE.md](NOTICE.md).
 
 Upstream: <https://github.com/cognizant-ai-labs/agentic-web>

@@ -3,35 +3,34 @@
 import { loadDataset } from "./shared/core/dataset.js";
 import { Repository } from "./shared/core/repository.js";
 import { BrowserStorage } from "./shared/core/storage.js";
-import { RequestLedger } from "./shared/core/request-ledger.js";
-import { HostSimulator } from "./shared/core/host-simulator.js";
-import { Money } from "./shared/core/money.js";
 import { linkSites } from "./shared/core/sites.js";
-import { plural } from "./shared/ui/dom.js";
+import { plural, el } from "./shared/ui/dom.js";
 import { Announcer } from "./shared/ui/announcer.js";
 import { Drawer } from "./shared/ui/drawer.js";
 import { MapView } from "./shared/ui/map-view.js";
-import { TILES } from "./shared/ui/tiles.js";
+import { MAP_STYLE } from "./shared/ui/map-style.js";
 import { ResultsView } from "./shared/ui/results-view.js";
 import { BrowseController } from "./shared/ui/browse-controller.js";
-import { RequestList } from "./shared/ui/request-list.js";
 import { sourceNote } from "./shared/ui/source-note.js";
-import { TableAvailability } from "./domain/table-availability.js";
+import { PhotoSet, photoCredit } from "./shared/ui/photos.js";
+import { renderPostcards } from "./shared/ui/postcards.js";
+import { HeroSlideshow } from "./shared/ui/hero-slideshow.js";
+import { locate } from "./shared/ui/locator.js";
+import { TripPlan } from "./domain/trip-plan.js";
+import { SIGNATURE_DISHES } from "./domain/signature-dishes.js";
 import { EatsService } from "./services/eats-service.js";
 import { EatsFilters } from "./ui/eats-filters.js";
 import { EatsSearchBar } from "./ui/eats-search-bar.js";
 import { eateryCard } from "./ui/eatery-card.js";
 import { EateryDetail } from "./ui/eatery-detail.js";
-import { describeReservation } from "./ui/reservation-text.js";
+import { PlanList } from "./ui/plan-list.js";
 import { cuisineSlug } from "./ui/eatery-art.js";
-import { SIGNATURE_DISHES } from "./domain/signature-dishes.js";
-import { PhotoSet, photoCredit } from "./shared/ui/photos.js";
-import { renderPostcards } from "./shared/ui/postcards.js";
-import { HeroSlideshow } from "./shared/ui/hero-slideshow.js";
-import { el } from "./shared/ui/dom.js";
+
+/** Places shown per page; "Show more" adds the next ones. */
+const PAGE = 30;
 
 /** The running site's service, for site-actions.js (agent step) and for debugging in the console. */
-export const App = { service: null, ledger: null };
+export const App = { service: null };
 
 async function start(doc) {
   const byId = (id) => doc.getElementById(id);
@@ -50,70 +49,87 @@ async function start(doc) {
 
   // Data and rules
   const eateries = new Repository(dataset.items);
-  const ledger = new RequestLedger({ storage: new BrowserStorage("hanoi-eats"), prefix: "HE" });
-  const tables = new TableAvailability(() => ledger.holding().map((r) => r.item));
-  const service = new EatsService({ eateries, tables, ledger });
-  new HostSimulator(ledger).start();
-  Object.assign(App, { service, ledger });
+  const plan = new TripPlan({ storage: new BrowserStorage("hanoi-eats") });
+  plan.dropPast();
+  const service = new EatsService({ eateries, plan });
+  Object.assign(App, { service });
 
-  // Page pieces. Another site can link here with ?date=&time=&people=&near=lat,lng.
+  // Page pieces. Another site can link here with ?date=&time=&near=lat,lng.
   const params = new URLSearchParams(location.search);
   const search = new EatsSearchBar({
-    form: byId("search-bar"), where: byId("where"), date: byId("when-date"), time: byId("when-time"), people: byId("people"),
-  }, params);
+    form: byId("search-bar"), where: byId("where"), date: byId("when-date"), time: byId("when-time"), status: [byId("where-status"), byId("where-note")],
+  }, params, { locate });
   const filters = new EatsFilters({
-    cuisineGroup: byId("cuisine-filter"), priceGroup: byId("price-filter"),
-    vegetarian: byId("veg-only"), open: byId("open-now"), reservable: byId("reservable"), sort: byId("sort"),
+    query: byId("name-query"), cuisine: byId("cuisine-filter"), priceGroup: byId("price-filter"),
+    vegetarian: byId("veg-only"), open: byId("open-now"), sort: byId("sort"),
   }, service.cuisines());
-  const defaults = () => ({ date: search.value().date, people: search.value().people });
+  const defaults = () => ({ date: search.value().date, time: search.value().time });
 
   const drawer = new Drawer(doc);
   const detail = new EateryDetail({ drawer, service, announcer, defaults, photos });
-  const map = new MapView(globalThis.L, byId("map"), { tiles: TILES, center: search.value().near, zoom: 15 });
+  const map = new MapView(globalThis.maplibregl, byId("map"), { ...MAP_STYLE, center: search.value().near, zoom: 15 });
   let view = { when: "now", nearName: "" };
   const results = new ResultsView(byId("results"), {
-    renderItem: (item) => eateryCard(item, { ...view, photos, onOpen: (id) => detail.open(id) }),
-    emptyText: "Nothing matches. Try fewer filters, or another time.",
+    renderItem: (item) => eateryCard(item, { ...view, photos, saved: service.savedDays(item.id).length > 0, onOpen: (id) => detail.open(id) }),
+    emptyText: "Nothing matches. Try fewer filters, another name, or another time.",
   });
   const browse = new BrowseController({
-    results, map, counter: byId("result-count"),
-    search: (criteria) => service.search(criteria).items,
-    toPin: (item) => ({ id: item.id, lat: item.location.lat, lng: item.location.lng, label: Money.compact(item.eatery.avgSpend), title: item.eatery.name }),
+    results, map, counter: byId("result-count"), pageSize: PAGE, more: byId("more-results"),
+    search: (criteria) => service.search(criteria).items.map((item, i) => ({ ...item, rank: i + 1 })),
+    toPin: (item) => ({ id: item.id, lat: item.location.lat, lng: item.location.lng, label: String(item.rank), title: item.eatery.name }),
     open: (id) => detail.open(id),
-    describeCount: (n) => plural(n, "place"),
+    describeCount: (n) => `${n.toLocaleString("en")} ${n === 1 ? "place" : "places"}`,
   });
+  let usedMe = false;
   const refresh = () => {
     const where = search.value();
+    // "Near me" means the nearest places: switch to nearest first once, when it is turned on.
+    if (where.me && !usedMe) filters.sort.value = "near";
+    usedMe = Boolean(where.me);
     const chosen = filters.value();
     const when = EatsSearchBar.describeWhen(where.at);
     view = { when: EatsSearchBar.describeWhen(where.at, { brief: true }), nearName: where.nearName };
     byId("open-label").textContent = `Open ${view.when}`;
     byId("results-title").textContent = chosen.open ? `Open ${when}, near ${where.nearName}` : `Places to eat near ${where.nearName}`;
+    map.showMe(where.me);
+    byId("near-me").setAttribute("aria-pressed", String(Boolean(where.me)));
     browse.update({ ...chosen, near: where.near, at: where.at || undefined });
   };
   search.onChange(refresh);
+  // The map's own "Near me" does what picking it under Where does, and shows the answer there too.
+  byId("near-me").addEventListener("click", () => search.findMe());
   filters.onChange(refresh);
 
-  new RequestList(byId("my-requests"), ledger, {
-    describe: describeReservation,
-    cancel: (record) => service.cancel(record.code, record.contact.lastName),
-    emptyText: "No table requests yet. Pick a restaurant that takes reservations and request a table.",
-    onChange: (records) => { byId("request-count").textContent = records.length ? String(records.length) : ""; },
-  }).start();
+  new PlanList(byId("my-plan"), {
+    service, plan, open: (id) => detail.open(id),
+    onChange: (entries) => { byId("plan-count").textContent = entries.length ? String(entries.length) : ""; },
+  }).render();
+  // A saved place gets its star in the list without losing the guest's place in it.
+  plan.onChange(() => {
+    for (const row of byId("results").querySelectorAll("[data-id]")) {
+      const item = browse.items.find((i) => i.id === row.dataset.id);
+      if (item) row.replaceChildren(results.renderItem(item));
+    }
+  });
 
   // Photos: hero, dish postcards and their credits.
   const heroPhotos = ["pho", "seafood", "bun-cha", "coffee", "banh-mi", "hotpot", "desserts"].map((id) => photos.get(id)).filter(Boolean);
   new HeroSlideshow(byId("hero-stage"), heroPhotos, { credit: byId("hero-credit") });
-  const cuisines = new Set(service.cuisines());
-  renderPostcards(byId("dish-cards"), SIGNATURE_DISHES.filter((d) => cuisines.has(d.cuisine)).map((d) => ({ id: d.cuisine, photo: photos.get(cuisineSlug(d.cuisine)), title: d.vi, subtitle: d.en })), {
+  const counts = new Map(service.cuisines().map((c) => [c.cuisine, c.count]));
+  renderPostcards(byId("dish-cards"), SIGNATURE_DISHES.filter((d) => d.postcard !== false && counts.has(d.cuisine)).map((d) => ({ id: d.cuisine, photo: photos.get(cuisineSlug(d.cuisine)), title: d.vi, subtitle: `${d.en} · ${plural(counts.get(d.cuisine), "place")}` })), {
     label: (card) => `Where to eat ${card.title}`,
     onOpen: (cuisine) => { filters.chooseCuisine(cuisine); byId("browse").scrollIntoView({ behavior: "smooth" }); },
   });
   byId("search-bar").addEventListener("submit", () => byId("browse").scrollIntoView({ behavior: "smooth" }));
   byId("photo-credits").replaceChildren(...photos.all().map((photo) => el("li", {}, `${SIGNATURE_DISHES.find((d) => cuisineSlug(d.cuisine) === photo.id)?.vi ?? photo.id}: `, photoCredit(photo))));
 
+  const total = dataset.items.length.toLocaleString("en");
+  byId("hero-lead").textContent = `${total} real places to eat and drink, from OpenStreetMap and the Wikivoyage guide, with opening hours where they're known. Save the ones you like to a plan for each day.`;
   byId("source-note").replaceChildren(sourceNote(dataset.source, "Places to eat"));
   refresh();
 }
 
-start(document);
+start(document).catch((error) => {
+  document.documentElement.classList.add("app-failed");
+  console.error("Hanoi Eats couldn't start:", error);
+});
