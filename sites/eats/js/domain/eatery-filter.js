@@ -24,10 +24,36 @@ export class EateryFilter {
     return true;
   }
 
-  /** Does the name, English name, address (or street it is near) or area contain every word of the query? */
+  /**
+   * Does every word of the query start a word of the name, English name, address (or street
+   * it is near) or area? "phe la" finds "Phê La" and "Cà Phê La Place", not every "Cà Phê" by
+   * "Hoàn Kiếm Lake" ("la" inside "lake" is no longer enough on its own: see relevance()).
+   */
   static mentions(eatery, query) {
-    const text = fold([eatery.name, eatery.nameEn, eatery.address, eatery.nearStreet, eatery.area, eatery.district].filter(Boolean).join(" "));
-    return fold(query).split(" ").every((word) => text.includes(word));
+    const words = EateryFilter.words([eatery.name, eatery.nameEn, eatery.address, eatery.nearStreet, eatery.area, eatery.district].filter(Boolean).join(" "));
+    return EateryFilter.words(query).every((q) => words.some((word) => word.startsWith(q)));
+  }
+
+  /**
+   * How well a place answers the query, for putting the place asked for first:
+   * 3 the name is the query ("Phê La"), 2 the name starts with it ("Phê La - Yên Phụ"),
+   * 1 the name or the street holds it as whole words ("Cà Phê La Place", "11 Phố Hàng Bạc"),
+   * 0 its words are only scattered ("Nhà Hang 33 Trúc Bạch" for "hang bac").
+   */
+  static relevance(eatery, query) {
+    const q = EateryFilter.words(query).join(" ");
+    if (!q) return 0;
+    const phrase = (text) => EateryFilter.words(text).join(" ");
+    const names = [eatery.name, eatery.nameEn].filter(Boolean).map(phrase);
+    if (names.includes(q)) return 3;
+    if (names.some((name) => name.startsWith(`${q} `))) return 2;
+    const places = [...names, ...[eatery.address, eatery.nearStreet].filter(Boolean).map(phrase)];
+    return places.some((text) => ` ${text} `.includes(` ${q} `)) ? 1 : 0;
+  }
+
+  /** "Phê La (Thành Thái)" → ["phe", "la", "thanh", "thai"]: folded, punctuation dropped. */
+  static words(text) {
+    return fold(text).split(/[^a-z0-9]+/).filter(Boolean);
   }
 
   /** Marked vegetarian on the map, or a vegetarian place. */
@@ -47,15 +73,18 @@ export class EateryFilter {
    * "near": by distance from a point (the lake if none). "price": cheapest first, places with
    * no known price last. "picks": places the Wikivoyage guide writes about first. Ties go by distance.
    */
-  static sort(items, sort = "near", near = Geo.LAKE) {
+  static sort(items, sort = "near", near = Geo.LAKE, query = "") {
     const distance = new Map(items.map((item) => [item.id, Geo.distanceKm(item.location, near)]));
     const byDistance = (a, b) => distance.get(a.id) - distance.get(b.id);
+    // A name asked for comes first, then the chosen order.
+    const relevance = new Map(query ? items.map((item) => [item.id, EateryFilter.relevance(item.eatery, query)]) : []);
+    const byName = (a, b) => (relevance.get(b.id) ?? 0) - (relevance.get(a.id) ?? 0);
     const first = {
       near: () => 0,
       price: (a, b) => (a.eatery.priceLevel ?? 9) - (b.eatery.priceLevel ?? 9),
       picks: (a, b) => Number(!a.eatery.summary) - Number(!b.eatery.summary),
     }[sort] ?? (() => 0);
-    return [...items].sort((a, b) => first(a, b) || byDistance(a, b));
+    return [...items].sort((a, b) => byName(a, b) || first(a, b) || byDistance(a, b));
   }
 
   /** [{cuisine, count}], most places first, "Other" last. */

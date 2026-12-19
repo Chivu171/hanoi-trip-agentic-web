@@ -394,3 +394,50 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 /* shown only when the page's script failed to load or start */
 .app-failed-note { display: none; margin: 0; padding: .7rem 1rem; background: var(--danger); color: #fff; font-weight: 700; text-align: center; }
 .app-failed .app-failed-note { display: block; }
+
+/* Live assistant (agentify-website runtime). A site turns its placeholder into the chat with
+   class "assistant live" and the #agent-app mount; colours come from --ns-* in its theme.
+   Based on the skill's templates/assistant.css. */
+.assistant.live { grid-template-columns: 1fr; }
+.assistant.live .assistant-copy { max-width: 70ch; }
+.assistant-note { font-size: .88rem; }
+#assistant-status { font-size: .88rem; font-weight: 700; color: var(--assistant-accent); }
+#agent-app {
+  --ns-font: inherit; --ns-bg: #ffffff; --ns-fg: #1f2328; --ns-border: #d0d7de;
+  --ns-panelbg: #ffffff; --ns-msgbg: #f4f1ec; --ns-muted: #59636e;
+  color: var(--ns-fg); background: #fff; padding: 12px 14px 14px; border-radius: var(--radius-lg);
+}
+#agent-app [data-ns-slot="chat"], #agent-app [data-ns-slot="agents"] { border: 1px solid var(--ns-border); border-radius: 12px; overflow: hidden; }
+.assistant-panels { display: grid; grid-template-columns: minmax(0, 1fr) 240px; gap: 12px; margin-top: 12px; }
+#agent-app.ns-composed-app [data-ns-slot="chat"] { height: 600px; }
+#agent-app .ns-chat { background: var(--ns-bg); }
+#agent-app input[type="checkbox"], #agent-app input[type="radio"] { width: auto; }
+#agent-app .ns-header { flex-wrap: wrap; }
+#agent-app .ns-settings-body label { margin: 4px 0; font-weight: 400; }
+#agent-app .ns-w-label { font-family: inherit; }
+#agent-app .ns-widget label { margin: 0; }
+#agent-app .ns-w-radio label, #agent-app .ns-w-multi label, #agent-app .ns-w-toggle { font-weight: 400; }
+#agent-app .ns-w-toggle { font-size: 13px; }
+#agent-app button { margin: 0; }
+#agent-app .ns-w-choice { color: var(--ns-fg); }
+#agent-app .ns-devtoggle:not(.on):hover, #agent-app .ns-modal-close:hover { background: transparent; }
+#agent-app .ns-w-choice:disabled:hover { background: #fafbfc; }
+#agent-app .ns-consent { background: #fffbeb; }
+#agent-app .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+#agent-app .ns-msg { overflow-wrap: break-word; }
+#agent-app .ns-consent-actions { flex-wrap: wrap; }
+#agent-app .ns-consent-actions button { white-space: nowrap; }
+body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
+body > dialog button { margin-right: 8px; }
+.assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
+.assistant-review dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 4px 16px; margin: 12px 0; }
+.assistant-review dt { font-weight: 600; }
+.assistant-review dd { margin: 0; overflow-wrap: anywhere; }
+.assistant-review details { margin: 12px 0; }
+.assistant-review pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
+@media (max-width: 760px) {
+  .assistant-panels { grid-template-columns: 1fr; }
+  .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
+  .assistant-review dd { margin-bottom: 8px; }
+}

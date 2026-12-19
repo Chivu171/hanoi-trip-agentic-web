@@ -5,12 +5,22 @@
 //   BIND="127.0.0.1 $(tailscale ip -4)" npm run serve
 // Ctrl+C stops them all.
 //
+// Agent files: the public ones (agent-manifest.json, <network>.network.json, links.json,
+// agent-mcp.json, .well-known/*) get Access-Control-Allow-Origin: *, so other agent sites can
+// read them, as the skill's serve_site.mjs does; runtime/sandbox-worker.js gets its CSP.
+//
+// The model on this machine only: config.local.json (in .gitignore, never committed), e.g.
+//   { "llm": { "base_url": "http://<home machine>:1234/v1", "model": "<model id>" } }
+// makes each site's served agent-manifest.json call that router as the site-paid default
+// (publisher_funded) and its network files ask for that model. The files on disk, and what
+// gets deployed, stay as they are. A visitor's own key still goes to byok_router.
+//
 // Why not `python3 -m http.server`: the Python that ships with macOS (3.9) queues only 5
 // waiting connections, and a page asks for dozens of files at once, so the browser sometimes
 // got a reset connection and a photo or a script went missing.
 import { createServer } from "node:http";
-import { createReadStream } from "node:fs";
-import { stat } from "node:fs/promises";
+import { createReadStream, existsSync, readFileSync } from "node:fs";
+import { readFile, stat } from "node:fs/promises";
 import { extname, join, normalize, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -28,6 +38,51 @@ const TYPES = {
   ".ico": "image/x-icon", ".txt": "text/plain; charset=utf-8", ".hocon": "text/plain; charset=utf-8",
 };
 
+const SANDBOX_CSP = "default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'";
+
+/** The local model settings from config.local.json, or null. */
+export function localLlm(file = join(root, "config.local.json")) {
+  if (!existsSync(file)) return null;
+  const llm = JSON.parse(readFileSync(file, "utf8")).llm;
+  return llm?.base_url ? llm : null;
+}
+
+/**
+ * The URL paths other sites may read, from a site's agent-manifest.json (as serve_site.mjs):
+ * the manifest, links, agent-mcp, each local network file and the two .well-known files.
+ */
+export function publicPaths(manifest) {
+  const paths = new Set(["/agent-manifest.json", "/links.json", "/agent-mcp.json"]);
+  for (const entry of manifest?.networks ?? []) {
+    if (typeof entry?.hocon === "string" && entry.hocon && !/^[a-z][a-z0-9+.-]*:/i.test(entry.hocon)) {
+      paths.add(`/${entry.hocon.replace(/^(\.\/|\/)+/, "")}`);
+    }
+  }
+  const protocol = String(manifest?.linking?.protocol ?? "").match(/^([a-z][a-z0-9-]*)-link\/v1$/);
+  if (protocol) {
+    paths.add(`/.well-known/${protocol[1]}.json`);
+    paths.add(`/.well-known/${protocol[1]}-agent.json`);
+  }
+  return paths;
+}
+
+/** A served copy of an agent file with the local model in it; other files unchanged. */
+export function withLocalLlm(urlPath, text, llm, networkPaths) {
+  if (!llm) return text;
+  if (urlPath === "/agent-manifest.json") {
+    const manifest = JSON.parse(text);
+    manifest.llm_router = { ...manifest.llm_router, base_url: llm.base_url, publisher_funded: true, mock: false };
+    if (llm.byok_router) manifest.llm_router.byok_router = llm.byok_router;
+    return JSON.stringify(manifest, null, 2);
+  }
+  if (llm.model && networkPaths.has(urlPath) && urlPath.endsWith(".network.json")) {
+    const network = JSON.parse(text);
+    network.llm_config = { ...network.llm_config, model_name: llm.model };
+    return JSON.stringify(network, null, 2);
+  }
+  return text;
+}
+
 /** The file a URL path names inside `dir`, or null if it points outside it. */
 export function fileFor(dir, urlPath) {
   const path = decodeURIComponent(urlPath.split("?")[0]);
@@ -35,7 +90,15 @@ export function fileFor(dir, urlPath) {
   return file === dir || file.startsWith(dir.endsWith(sep) ? dir : dir + sep) ? file : null;
 }
 
-function handler(dir, port) {
+async function manifestOf(dir) {
+  try {
+    return JSON.parse(await readFile(join(dir, "agent-manifest.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+function handler(dir, port, llm) {
   const base = resolve(dir);
   return async (req, res) => {
     // One line per request, so a missing photo or script shows up here: ":8003 404 /js/x.js".
@@ -56,11 +119,22 @@ function handler(dir, port) {
         file = join(file, "index.html");
         info = await stat(file);
       }
-      res.writeHead(200, {
+      const urlPath = req.url.split("?")[0];
+      const headers = {
         "content-type": TYPES[extname(file).toLowerCase()] ?? "application/octet-stream",
-        "content-length": info.size,
         "cache-control": "no-store", // always the file as it is now, while editing
-      });
+      };
+      // read on each request, so a rebuild needs no restart
+      const manifest = urlPath.endsWith(".json") ? await manifestOf(base) : null;
+      const shared = manifest ? publicPaths(manifest) : new Set();
+      if (shared.has(urlPath)) headers["access-control-allow-origin"] = "*";
+      if (urlPath === "/runtime/sandbox-worker.js") headers["content-security-policy"] = SANDBOX_CSP;
+      if (manifest && llm && shared.has(urlPath)) {
+        const body = Buffer.from(withLocalLlm(urlPath, await readFile(file, "utf8"), llm, shared));
+        res.writeHead(200, { ...headers, "content-length": body.length });
+        return res.end(req.method === "HEAD" ? undefined : body);
+      }
+      res.writeHead(200, { ...headers, "content-length": info.size });
       if (req.method === "HEAD") return res.end();
       createReadStream(file).pipe(res);
     } catch {
@@ -71,9 +145,11 @@ function handler(dir, port) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const hosts = (process.env.BIND || "127.0.0.1").split(/\s+/).filter(Boolean);
+  const llm = localLlm();
+  if (llm) console.log(`Default model (config.local.json): ${llm.model ?? "as each network says"} at ${llm.base_url}`);
   for (const host of hosts) {
     for (const { port, dir } of SITES) {
-      createServer(handler(dir, port)).listen({ port, host, backlog: 511 });
+      createServer(handler(dir, port, llm)).listen({ port, host, backlog: 511 });
     }
     const name = host === "127.0.0.1" ? "localhost" : host;
     console.log(`Hub http://${name}:8000   Stays :8001   Tours :8002   Eats :8003`);

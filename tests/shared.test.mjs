@@ -176,3 +176,11 @@ test("geo: how far from the visitor, nearest first", () => {
   assert.deepEqual(Geo.byDistance(items, me).map((i) => i.id), ["near", "far"]);
   assert.equal(items[0].id, "far", "the list given is not changed");
 });
+
+test("calendar: today and now are Hà Nội's, wherever the visitor's computer is", async () => {
+  const { Calendar } = await import("../shared/js/core/calendar.js");
+  // 18:30 UTC on 19 Dec is 01:30 on 20 Dec in Hà Nội (UTC+7)
+  assert.deepEqual(Calendar.inHanoi(new Date("2026-12-19T18:30:00Z")), { date: "2026-12-20", time: "01:30" });
+  assert.deepEqual(Calendar.inHanoi(new Date("2026-12-19T16:59:00Z")), { date: "2026-12-19", time: "23:59" });
+  assert.deepEqual(Calendar.inHanoi(new Date("2026-12-19T17:00:00Z")), { date: "2026-12-20", time: "00:00" });
+});

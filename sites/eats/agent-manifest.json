@@ -1,0 +1,86 @@
+{
+  "brand": "Hanoi Eats Assistant",
+  "networks": [
+    {
+      "name": "hanoi_eats",
+      "front_man": "eats_guide",
+      "hocon": "./hanoi_eats.network.json",
+      "description": "Find real places to eat and drink in Hà Nội by food, place and time, read their hours, and keep a plan of where to eat each day.",
+      "tags": [
+        "agentified-website",
+        "travel",
+        "food",
+        "hanoi"
+      ],
+      "sample_queries": [
+        "Where can I get phở near the Old Quarter at 7 am tomorrow?",
+        "Quán bún chả nào gần Hồ Gươm còn mở lúc 9 giờ tối nay?",
+        "Save Bún Chả Hương Liên to my plan for Christmas Eve at 19:00.",
+        "Book me a table for four at a restaurant by West Lake.",
+        "Plan a day of eating near the Old Quarter tomorrow."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Local agents and page-local actions only. Other agent sites may call this network's shared reads."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hanoi_eats",
+    "front_man": "eats_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#8e1a1c"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hanoi_eats",
+        "front_man": "eats_guide",
+        "aliases": [
+          "hanoi_eats",
+          "eats_guide"
+        ],
+        "url": "hanoi_eats"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_eateries",
+      "get_eatery",
+      "get_plan",
+      "save_to_plan",
+      "remove_from_plan",
+      "plan_food_day",
+      "save_day_to_plan",
+      "export_plan"
+    ]
+  }
+}

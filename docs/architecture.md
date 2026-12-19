@@ -8,6 +8,9 @@ Chốt ngày 15/12/2026 (giai đoạn 1). Dựa trên MVP Profile 0.3
 18/12): kiến trúc không đổi. Phần skill chỉ khác bản đọc hôm 15/12 (`be495ff`) ở 4 commit runtime;
 xem [mục 7.1](#71-phiên-bản-skill-và-runtime).
 
+**Agent Hanoi Eats đã chạy (19/12):** sơ đồ, từng lớp code, kết quả chạy thật ở
+[eats-agent.md](eats-agent.md).
+
 ## 1. Ý tưởng chính
 
 - Mỗi site là một "doanh nghiệp" có **một mạng agent**: một đội nhân viên AI, mô tả trong một
@@ -77,11 +80,18 @@ lấy trực tiếp lúc khách hỏi.
 
 | Action | Effect | Dựa trên | Chia sẻ |
 |---|---|---|---|
-| `search_eateries` | read | `search(filters)`; trả tối đa 10 quán tốt nhất | ✅ `"*"` |
-| `get_eatery` | read | `eatery(id)` | ✅ `"*"` |
-| `get_plan` | read | lịch trình đã lưu | ❌ |
-| `save_to_plan` | write | thêm quán + ngày/giờ dự định | ❌ |
-| `remove_from_plan` | write | bỏ một mục | ❌ |
+| `search_eateries` | read | `search(filters)`; trả tối đa 8 quán | ✅ `"*"` |
+| `get_eatery` | read | `eatery(id)` | ✅ `"*"` (lịch trình luôn rỗng) |
+| `get_plan` | read | hôm nay + lịch trình đã lưu | ❌ |
+| `save_to_plan` | irreversible | `savePlace`: thêm quán + ngày/giờ dự định | ❌ |
+| `remove_from_plan` | irreversible | `removePlace`: bỏ một mục | ❌ |
+| `plan_food_day` | read | `FoodDay.plan`: lịch ăn cả ngày, mỗi bữa một quán mở đúng giờ, gần quán trước | ✅ `"*"` |
+| `save_day_to_plan` | irreversible | lưu nhiều quán một ngày, một hộp xác nhận | ❌ |
+| `export_plan` | read | tải lịch trình dạng `.ics` | ❌ |
+
+Lưu/xoá để `irreversible` chứ không phải `write` (chốt 18/12): runtime chỉ hỏi xác nhận với
+`irreversible`, mà mình muốn khách thấy hộp xác nhận trước khi lịch trình đổi. Chi tiết:
+[eats-agent.md mục 3](eats-agent.md#3-action).
 
 Dữ liệu quán là dữ liệu thật, nên tool đọc của Eats cũng đạt yêu cầu "dữ liệu thật".
 
@@ -139,6 +149,10 @@ Lúc quay demo: mở DevTools cho thấy đối tác không nhận `stay_code`.
 
 Key **không bao giờ** nằm trong repo. Worker đọc key từ Cloudflare secret.
 
+**Lúc dev (từ 19/12):** `config.local.json` (gitignore) chỉ `npm run serve` sang LM Studio ở nhà
+(Gemma 4 E4B qua Tailscale, `publisher_funded: true`); BYOK là OpenRouter. File trên ổ đĩa vẫn
+ghi OpenRouter, không chứa địa chỉ máy nhà. Xem [eats-agent.md mục 5](eats-agent.md#5-model-dev-và-khi-deploy).
+
 Theo luật Devpost: giám khảo phải dùng được site **miễn phí, không cần key** đến hết kỳ chấm **19/01/2027 08:00 giờ VN**, nên trần chi tiêu của proxy phải đủ cho cả kỳ chấm. Ưu tiên Mozilla Otari (nhà tài trợ, giám khảo Mozilla.ai; nếu dùng thì nộp kèm email Otari + góp ý).
 
 ## 6. Hosting
@@ -161,17 +175,22 @@ Nếu GitHub Pages vướng thì chuyển cả 3 site sang Cloudflare Pages (3 p
 ```
 sites/<site>/
   agents/<tên>.hocon           ← mình viết
-  agent-manifest.json          ← build sinh
-  <tên>.network.json           ← build sinh
-  links.json                   ← build sinh
-  site-actions.js              ← đăng ký website_*, gọi vào services/ có sẵn
+  agent-manifest.json          ← mình viết (brand, llm_router, actions, peers)
+  links.json                   ← mình viết (tên gọi → URL mạng đối tác)
+  site-actions.js              ← đăng ký website_*, gọi vào js/agent/
+  site.js                      ← gắn khung chat, chữ hộp xác nhận
+  js/agent/                    ← lớp dịch cho agent + định nghĩa action
   bridge/bridge-actions.js     ← các action đọc chia sẻ cho site khác
+  <tên>.network.json           ← build sinh
+  agent-mcp.json, .well-known/ ← build sinh
   bridge/action-bridge.html    ← build sinh, không sửa
-  runtime/                     ← copy từ skill, không sửa
+  bridge/agent-manifest.json   ← build sinh
+  runtime/                     ← copy từ skill (`npm run runtime`), không sửa
   _headers                     ← (Cloudflare Pages)
 ```
 
-Build: `node <skill>/scripts/build_network.mjs --manifest`. Kiểm tra đối tác:
+Build: `npm run agents` (gọi `<skill>/scripts/build_network.mjs` cho mọi `sites/*/agents/*.hocon`;
+thêm `-- --check` để chỉ kiểm tra). Kiểm tra đối tác:
 `node <skill>/scripts/check_partner.mjs <URL mạng> --origin <origin của site>`.
 
 ### 7.1. Phiên bản skill và runtime
@@ -189,7 +208,7 @@ Build: `node <skill>/scripts/build_network.mjs --manifest`. Kiểm tra đối t�
   - File public của agent (`agent-manifest.json`, `*.network.json`, `links.json`) tải không kèm
     cookie; MCP không đi theo redirect. Không ảnh hưởng gì tới mình (site tĩnh, không dùng MCP).
 - Hệ quả cho thiết kế, nhất là khi chạy model nhỏ (Gemma qua LM Studio khoảng 5 s một lượt gọi tool):
-  - Action đọc trả gọn (ví dụ `search_eateries` tối đa 10 quán, chỉ các trường agent cần), để một
+  - Action đọc trả gọn (ví dụ `search_eateries` tối đa 8 quán, chỉ các trường agent cần), để một
     câu hỏi xong trong 2–3 lượt gọi tool.
   - Lời dặn agent: gọi tool ít nhất có thể rồi trả lời; không gọi lại cùng một tool với cùng tham số.
   - Đặt `max_steps` vừa đủ (khoảng 6–8), không để model lặp gọi tool tới lúc lỗi.

@@ -29,7 +29,8 @@ guest for consent, then loads `hanoi_tours` and `hanoi_eats` from the other site
 ## How it works (per the challenge MVP spec)
 
 - Each site publishes static, public files: `agent-manifest.json`, `<name>.network.json`, `links.json`, plus `runtime/`.
-- They are generated from `.hocon` sources with the `agentify-website` skill's `build_network.mjs` (Node ≥ 22). Never hand-edit them.
+- `<name>.network.json` and the files under `bridge/` and `.well-known/` are generated from `.hocon` sources with the `agentify-website` skill's `build_network.mjs` (Node ≥ 22). Never hand-edit them.
+- Hanoi Eats has its assistant working: see [docs/eats-agent.md](docs/eats-agent.md) for the diagram, the actions and a test run with a real model.
 - Site actions (`website_*`) are JS functions with JSON Schema. Write actions need the guest's confirmation.
 - No server and no API keys in the repo. Hosted on GitHub Pages over HTTPS.
 
@@ -37,12 +38,20 @@ guest for consent, then loads `hanoi_tours` and `hanoi_eats` from the other site
 
 ```shell
 npm run serve        # hub :8000, stays :8001, tours :8002, eats :8003
-npm test             # domain and service tests (node:test, Node >= 22)
+npm test             # domain, service and agent tests (node:test, Node >= 22)
+npm run runtime      # copy the agent runtime from the skill (pinned commit) into sites with agents
+npm run agents       # build agents/*.hocon into network files (add -- --check to only compare)
 node scripts/fetch-photos.mjs tours   # sight photos (Footsteps), from Wikimedia Commons
 node scripts/fetch-photos.mjs eats    # dish photos (Eats); add --force or --only=pho,coffee
 ```
 
 To open it from a phone or tablet on your tailnet: `BIND="127.0.0.1 $(tailscale ip -4)" npm run serve`.
+
+The agents need the challenge repo cloned next to this one (`../agentic-web`, or set
+`AGENTIC_WEB`). To use your own model while developing, put a gitignored `config.local.json`
+at the root: `{"llm": {"base_url": "http://<host>:1234/v1", "model": "<model id>", "byok_router": "https://openrouter.ai/api/v1"}}`.
+`npm run serve` then serves it as the sites' default model; the files on disk stay unchanged.
+Otherwise visitors enter their own OpenRouter key in the chat's ⚙ settings.
 
 Each site gets its own port, so each is its own origin, like separate domains. Use the server
 rather than opening files: browsers don't run JavaScript modules from `file://`.
@@ -76,11 +85,16 @@ sites/<site>/             stays | tours | eats, each deployable on its own
   js/ui/                  cards, detail drawer, request form, page filters
   js/app.js               composition root: builds and connects the pieces, no rules
   js/shared/, vendor/, css/base.css   copies from shared/ (don't edit)
-  agents/                 hocon sources → built network files (next phase)
+  agents/                 hocon sources → built network files (Eats so far)
+  js/agent/               what the assistant sees: a page object and the action definitions
+  site-actions.js, site.js, bridge/   register actions, mount the chat, share reads with other sites
+  runtime/                the challenge's agent runtime, copied by npm run runtime (don't edit)
 scripts/
   serve.mjs               serve hub + 3 sites (Node, no dependencies)
   fetch-photos.mjs        fetch free-licence photos; which ones: photo-sources.mjs
   sync-shared.sh          copy shared/ into every site
+  copy-runtime.sh         npm run runtime
+  build-agents.sh         npm run agents
 tests/                    node:test; a test fails if a site's copy of shared/ is stale
 docs/                     notes, schedule, spec checklist
 ```

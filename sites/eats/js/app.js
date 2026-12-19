@@ -19,18 +19,26 @@ import { locate } from "./shared/ui/locator.js";
 import { TripPlan } from "./domain/trip-plan.js";
 import { SIGNATURE_DISHES } from "./domain/signature-dishes.js";
 import { EatsService } from "./services/eats-service.js";
+import { EatsPage } from "./agent/eats-page.js";
 import { EatsFilters } from "./ui/eats-filters.js";
 import { EatsSearchBar } from "./ui/eats-search-bar.js";
 import { eateryCard } from "./ui/eatery-card.js";
 import { EateryDetail } from "./ui/eatery-detail.js";
 import { PlanList } from "./ui/plan-list.js";
+import { downloadText } from "./ui/download.js";
 import { cuisineSlug } from "./ui/eatery-art.js";
 
 /** Places shown per page; "Show more" adds the next ones. */
 const PAGE = 30;
 
-/** The running site's service, for site-actions.js (agent step) and for debugging in the console. */
-export const App = { service: null };
+/**
+ * The running site, for the assistant (site-actions.js, site.js) and for the console:
+ * `page` is the one page object the assistant works through, `ready` resolves once it exists.
+ */
+export const App = { service: null, page: null, ready: null };
+let started;
+App.ready = new Promise((resolve, reject) => { started = { resolve, reject }; });
+App.ready.catch(() => {}); // a page that fails to start says so itself
 
 async function start(doc) {
   const byId = (id) => doc.getElementById(id);
@@ -42,7 +50,7 @@ async function start(doc) {
     dataset = await loadDataset("data/eateries.json");
   } catch (error) {
     byId("results").replaceChildren(Object.assign(doc.createElement("li"), { className: "empty", textContent: error.message }));
-    return;
+    throw error;
   }
   // Dish photos are a bonus: without them the page shows coloured icons instead.
   const photos = new PhotoSet(await loadDataset("data/photos.json").then((d) => d.items, () => []));
@@ -127,9 +135,17 @@ async function start(doc) {
   byId("hero-lead").textContent = `${total} real places to eat and drink, from OpenStreetMap and the Wikivoyage guide, with opening hours where they're known. Save the ones you like to a plan for each day.`;
   byId("source-note").replaceChildren(sourceNote(dataset.source, "Places to eat"));
   refresh();
+
+  // The assistant works through the same service, plan and "Near me" as the page.
+  App.page = new EatsPage({ service, visitor: () => search.value().me ?? null, download: downloadText });
+  started.resolve(App.page);
 }
 
-start(document).catch((error) => {
-  document.documentElement.classList.add("app-failed");
-  console.error("Hanoi Eats couldn't start:", error);
-});
+// Node tests import this module for App; only a browser starts the page.
+if (typeof document !== "undefined") {
+  start(document).catch((error) => {
+    document.documentElement.classList.add("app-failed");
+    console.error("Hanoi Eats couldn't start:", error);
+    started.reject(error);
+  });
+}

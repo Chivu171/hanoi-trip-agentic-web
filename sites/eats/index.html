@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/theme.css">
     <script src="vendor/maplibre/maplibre-gl.js" defer></script>
     <script type="module" src="js/app.js" onerror="document.documentElement.classList.add('app-failed')"></script>
+    <script type="module" src="site.js"></script>
   </head>
   <body>
     <p class="app-failed-note" role="alert">This page didn't finish loading, so places and photos are missing. Reload it (⌘⇧R or Ctrl+Shift+R).</p>
@@ -111,18 +112,21 @@
         </div>
       </section>
 
-      <section id="assistant" class="assistant" aria-labelledby="assistant-title">
+      <section id="assistant" class="assistant live" aria-labelledby="assistant-heading">
         <div class="assistant-copy">
-          <p class="eyebrow">Coming soon</p>
-          <h2 id="assistant-title">Where should I eat?</h2>
-          <p>Our assistant will search every place on the map for you, by what's open when you'll be hungry, and save the ones you pick to your plan once you confirm.</p>
+          <p class="eyebrow">Ask Hanoi Eats</p>
+          <h2 id="assistant-heading">Where should I eat?</h2>
+          <p>Ask in English or Vietnamese: what you feel like, near where, and when. The assistant searches every place on the map, says which are open then and which hours nobody knows, and saves the ones you pick to your plan once you confirm.</p>
+          <p class="assistant-note">Your messages and the places it reads go to the AI provider set in the settings below. Nothing is booked, and nothing is sent to the places.</p>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
         </div>
-        <div class="chat-preview" aria-label="Example conversation">
-          <p class="bubble me">Phở near Hoàn Kiếm Lake, open at 7 tomorrow morning?</p>
-          <p class="bubble bot"><b>Hanoi Eats</b>Phở 10 Lý Quốc Sư opens at 06:00, a short walk west of the lake, and the Wikivoyage guide likes it. Tư Lùn on Hàng Trống opens at 06:00 too.</p>
-          <p class="bubble me">The first one, 7am.</p>
-          <div class="consent"><b>Save Phở 10 Lý Quốc Sư to your plan for tomorrow, 07:00?</b> Nothing is saved until you confirm.
-            <span class="consent-buttons"><span>Confirm</span><span>Cancel</span></span></div>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
         </div>
       </section>
     </main>

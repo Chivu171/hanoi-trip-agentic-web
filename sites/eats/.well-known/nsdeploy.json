@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "hanoi_eats",
+      "front_man": "eats_guide",
+      "aliases": [
+        "hanoi_eats",
+        "eats_guide"
+      ],
+      "url": "hanoi_eats"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

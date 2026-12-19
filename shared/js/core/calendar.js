@@ -9,16 +9,25 @@ export class Calendar {
   static fixedToday = null;
   static fixedNow = null;
 
+  /** The sites' time zone: a visitor planning from abroad still sees Hà Nội's day and hour. */
+  static ZONE = "Asia/Ho_Chi_Minh";
+
+  /** {date: "YYYY-MM-DD", time: "HH:MM"} in Hà Nội at `instant`. */
+  static inHanoi(instant = new Date()) {
+    const parts = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {
+      timeZone: Calendar.ZONE, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+    }).formatToParts(instant).map((p) => [p.type, p.value]));
+    return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
+  }
+
   static today() {
     if (Calendar.fixedToday) return Calendar.fixedToday;
-    const now = new Date();
-    return new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())).toISOString().slice(0, 10);
+    return Calendar.inHanoi().date;
   }
 
   static nowMinutes() {
     if (Calendar.fixedNow) return Calendar.toMinutes(Calendar.fixedNow);
-    const now = new Date();
-    return now.getHours() * 60 + now.getMinutes();
+    return Calendar.toMinutes(Calendar.inHanoi().time);
   }
 
   static isDate(value) {

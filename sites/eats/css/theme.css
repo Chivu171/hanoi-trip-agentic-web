@@ -91,8 +91,13 @@ h1, h2 { font-weight: 800; letter-spacing: -.025em; }
 .plan-entry .link-button { grid-area: name; }
 .plan-entry .muted { grid-area: area; font-size: .82rem; }
 .plan-entry .button { grid-area: remove; }
+.plan-tools { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.plan-warning { color: #9a1b1b; font-weight: 700; }
 
 /* photos: warm paper behind the dish postcards, a mustard frame on the hero */
 .postcards { background: linear-gradient(180deg, #fff 0%, #fff7ec 100%); }
 .photo-hero { --hero-position: center 55%; }
 .cat-art.large, .detail-photo { margin-bottom: 1rem; }
+
+/* the assistant's chat, in Eats red (white text on both: 7.9:1 and 9.4:1) */
+#agent-app { --ns-primary: #8e1a1c; --ns-accent: #6e1214; }

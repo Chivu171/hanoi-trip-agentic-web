@@ -169,6 +169,22 @@ test("the real data reads: a guide pick with hours, price and two sources", () =
   assert.ok(service.search({ query: "bun cha" }).items.length >= 20);
 });
 
+test("search by name: the place asked for comes first, not the nearest place that happens to match", () => {
+  const service = new EatsService({ eateries: new Repository(REAL.items), plan: new TripPlan({ storage: new MemoryStorage() }) });
+  const names = (query) => service.search({ query, limit: 6 }).items.map((i) => i.eatery.name);
+  // "phê la" once put "Cà Phê La Place" by the lake first: "phe" is in every "Cà Phê", "la" in "Lake".
+  const pheLa = names("phê la");
+  assert.ok(pheLa.slice(0, 4).every((n) => n.startsWith("Phê La")), pheLa.join(", "));
+  assert.deepEqual(names("phe la"), pheLa, "accents optional");
+  // A street: places on it first, not "Trúc Bạch" for "Bạc".
+  assert.ok(service.search({ query: "Hàng Bạc", limit: 6 }).items.every((i) => /Hàng Bạc/.test(`${i.eatery.address} ${i.eatery.nearStreet}`)));
+  // Each word starts a word: "la" no longer matches inside "Lake" on its own.
+  const lakeOnly = place("lake-only", { name: "Cà Phê Hồ", area: "Hoàn Kiếm Lake" });
+  assert.equal(EateryFilter.mentions(lakeOnly, "phe la"), true, "\"la\" still starts \"lake\"");
+  assert.equal(EateryFilter.relevance(lakeOnly, "phe la"), 0, "but it ranks last");
+  assert.equal(EateryFilter.mentions(place("cafe", { name: "Cafe Giảng" }), "phe"), false, "\"phe\" inside \"cafe\" is not a word");
+});
+
 test("search bar: where you'll be, and how a time is said", async () => {
   const { EatsSearchBar } = await import("../sites/eats/js/ui/eats-search-bar.js");
   const { LANDMARKS, landmark } = await import("../sites/eats/js/domain/landmarks.js");
