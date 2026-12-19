@@ -4,6 +4,10 @@ Chốt ngày 15/12/2026 (giai đoạn 1). Dựa trên MVP Profile 0.3
 (`docs/worldwide_agentic_web_mvp_spec.md` trong repo cuộc thi) và
 `skills/agentify-website/references/*`. Nguồn dữ liệu: xem [data-sources.md](data-sources.md).
 
+**Soát lại 19/12** với repo cuộc thi mới nhất (`cognizant-ai-labs/agentic-web` commit `b33d11b`,
+18/12): kiến trúc không đổi. Phần skill chỉ khác bản đọc hôm 15/12 (`be495ff`) ở 4 commit runtime;
+xem [mục 7.1](#71-phiên-bản-skill-và-runtime).
+
 ## 1. Ý tưởng chính
 
 - Mỗi site là một "doanh nghiệp" có **một mạng agent**: một đội nhân viên AI, mô tả trong một
@@ -170,6 +174,30 @@ sites/<site>/
 Build: `node <skill>/scripts/build_network.mjs --manifest`. Kiểm tra đối tác:
 `node <skill>/scripts/check_partner.mjs <URL mạng> --origin <origin của site>`.
 
+### 7.1. Phiên bản skill và runtime
+
+- Repo cuộc thi clone ở `~/Documents/GitHub/agentic-web` (ngoài repo này). `<skill>` ở trên là
+  `~/Documents/GitHub/agentic-web/skills/agentify-website`.
+- Đang dùng commit **`b33d11b`** (18/12/2026). `runtime/` của từng site copy từ đúng commit này.
+  Trước khi nộp (03–05/01) `git pull` một lần; runtime có sửa thì copy lại và chạy lại test, không
+  sửa tay `runtime/`.
+- Khác bản 15/12 (`be495ff`), chỉ ở runtime:
+  - **Mỗi lần gọi model bị dừng ở mốc 90 giây của tin nhắn** (`DeadlineClock`), kể cả trong mạng
+    đối tác. Thời gian khách mở hộp xác nhận hoặc thẻ hỏi đồng ý không bị tính. Hết giờ thì khách
+    đọc câu "did not finish within the 90 seconds" chứ không phải câu trả lời rỗng.
+  - **Agent gọi tool ở mọi bước cho tới hết `max_steps` thì báo lỗi**, không trả câu rỗng như trước.
+  - File public của agent (`agent-manifest.json`, `*.network.json`, `links.json`) tải không kèm
+    cookie; MCP không đi theo redirect. Không ảnh hưởng gì tới mình (site tĩnh, không dùng MCP).
+- Hệ quả cho thiết kế, nhất là khi chạy model nhỏ (Gemma qua LM Studio khoảng 5 s một lượt gọi tool):
+  - Action đọc trả gọn (ví dụ `search_eateries` tối đa 10 quán, chỉ các trường agent cần), để một
+    câu hỏi xong trong 2–3 lượt gọi tool.
+  - Lời dặn agent: gọi tool ít nhất có thể rồi trả lời; không gọi lại cùng một tool với cùng tham số.
+  - Đặt `max_steps` vừa đủ (khoảng 6–8), không để model lặp gọi tool tới lúc lỗi.
+  - Câu demo có gọi đối tác (Stays → Eats) phải đo thời gian thật; quá 60 s thì đổi model nhanh hơn.
+- `EVERY_SITE` trong `templates/bridge/bridge-actions.js` chính là `["*"]`. Các action đọc đánh
+  dấu ✅ `"*"` ở mục 3 là dữ liệu trang đã công khai, nên dùng `EVERY_SITE`. Action ghi không bao
+  giờ chia sẻ cho mọi site; của mình đều không chia sẻ.
+
 ## 8. Lỗi phải báo rõ (checklist mục 6)
 
 | Trường hợp | Cách tạo để quay demo | Kỳ vọng |
@@ -201,6 +229,6 @@ mạng thật.
 
 - [ ] Phần mở rộng: CRUSE (form/bảng trong chat) hay đặt tour xuyên site qua `bridge/`. Quyết
   ở giai đoạn 4.
-- [ ] Đọc trang luật trên Devpost.
+- [x] Đọc trang luật trên Devpost (16/12, tóm tắt ở [challenge-overview.md](challenge-overview.md)).
 - [x] Chạy example `guesthouse_agentified` (15/12, Gemma 4 E4B qua LM Studio): chạy được cả site action lẫn mượn agent đối tác. Model nhỏ tính sai ngày tương đối, nên action đọc của mình phải trả kèm ngày hôm nay và nhận ngày dạng `YYYY-MM-DD`, không để model tự cộng ngày.
 - [ ] Chọn model cuối cùng sau khi đo (giai đoạn 3).

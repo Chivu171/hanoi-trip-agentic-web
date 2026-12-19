@@ -144,17 +144,48 @@ Mạng agent du lịch Hà Nội gồm **3 site của 3 "doanh nghiệp" khác n
 4. Hiện form/bảng lịch trình bằng CRUSE
 5. Quay tab DevTools: key không sang site tour + thử các trường hợp lỗi
 
-### Câu hỏi còn mở
-- [ ] Model mặc định (cần proxy giữ key, ví dụ Cloudflare Worker + giới hạn lượt) hay chỉ BYOK?
-- [ ] Chọn 1 phần mở rộng nào: CRUSE hay cross-site booking?
-- [ ] Chưa đọc trang luật trên Devpost (đọc xem có quy định gì thêm không)
+### Câu hỏi còn mở (đã chốt)
+- [x] Model: có cả hai. Mặc định site trả tiền qua proxy Cloudflare Worker (giám khảo dùng miễn phí, không cần key), và BYOK cho khách tự nhập key. Xem [architecture.md](architecture.md) mục 5.
+- [x] Phần mở rộng: CRUSE (16/12).
+- [x] Đã đọc trang luật Devpost (15–16/12), tóm tắt ở mục 4 phía trên.
 
 ### Lộ trình
-| Thời gian | Việc |
-|---|---|
-| 09–10/12 | Chạy example pizza_agentified, hiểu cấu trúc file, chốt phạm vi MVP |
-| 11–13/12 | Thiết kế mạng agent, dựng 3 site tĩnh |
-| 14–17/12 | Viết network + site actions, nối 3 site |
-| 18–20/12 | Deploy GitHub Pages, chạy `check_partner`, sửa lỗi |
-| 21–27/12 | Viết mô tả, chụp ảnh, quay video |
-| **≤ 05/01** | **Nộp bài** (để dư thời gian trước deadline 11/01) |
+Lịch chi tiết và việc từng ngày: [schedule.md](schedule.md). Mục tiêu nộp ≤ 05/01, deadline 11/01.
+
+## 6. 🥊 Đối thủ và điểm khác biệt (soát 19/12/2026)
+
+Nguồn: `docs/agentic_websites.md` trong repo cuộc thi (commit `b33d11b`, 18/12), danh bạ các site
+đã theo Open Agentic Web, khoảng 190 dòng. Phần lớn là bài của các đội đang thi. Soát lại trước khi
+viết bài nộp (03/01).
+
+### Cùng mảng du lịch
+| Site | Làm gì | Giống / khác mình |
+|---|---|---|
+| **Trip Relay** (`pham-canh.github.io/trip-relay`) | 2 site du lịch ở 2 origin: đặt vé máy bay, rồi trợ lý hãng bay hỏi khách sạn sau thẻ đồng ý ghi rõ origin và yêu cầu | Rất giống phần mượn chéo của mình. Có vẻ cũng là đội Việt Nam |
+| **TripSteward Concierge** (`pnrs.is-a.dev/tripsteward`) | Trợ lý du lịch: đặt phòng khách sạn (HarborView, dữ liệu mẫu), soát lịch bay, lịch trình, ngân sách | Một trợ lý làm hết, khách sạn hư cấu |
+| **FlightRights** | Tư vấn bồi thường chuyến bay, chạy hoàn toàn trong trình duyệt | Khác mảng, không cạnh tranh trực tiếp |
+| **Hitokoto** (`promptbiblejp.github.io/hitokoto`) | Sổ câu tiếng Nhật cho khách du lịch, gia sư chỉ dùng câu đã kiểm | Khác mảng; ứng viên để mượn chéo |
+
+### Xu hướng chung
+- Nhiều đội làm **bảo mật và độ tin cậy**: ký và kiểm manifest, tường lửa sly_data, cổng xác
+  nhận trước khi ghi, chấm độ đúng spec, kiểm tra đối tác trước khi gọi. Giám khảo sẽ để ý mảng
+  này, nên video phải cho thấy rõ: hộp xác nhận trước khi đặt hoặc lưu, mã đặt chỗ không lọt vào
+  model (sly_data), thẻ hỏi đồng ý trước khi gọi site khác.
+- Nhiều site ghi "callable by peers": chia sẻ action đọc qua bridge cho đội khác gọi.
+
+### Điểm khác biệt của mình (dùng khi viết bài nộp và quay video)
+1. **Dữ liệu thật, có nguồn:** 2.321 quán ăn thật (OpenStreetMap + Wikivoyage, đã soát bỏ quán
+   chưa xác nhận, chuẩn hoá địa chỉ), 15 điểm tham quan thật, thời tiết thật (Open-Meteo). Các bài
+   du lịch khác dùng khách sạn, chuyến bay hư cấu.
+2. **Một thành phố cụ thể:** Hà Nội, tên phố tiếng Việt, giờ mở cửa, khoảng cách đi bộ từ vị trí
+   thật của khách ("Near me").
+3. **Ba site, ba origin, mượn chéo nhiều chiều:** Stays → Eats, Stays → Footsteps, Footsteps → Eats,
+   Eats → Footsteps, không chỉ một chiều giữa hai site.
+4. **Trung thực về dữ liệu:** thiếu thì agent nói "chưa rõ", không đoán giờ mở cửa; quán thật thì
+   không giả vờ đặt bàn mà "lưu vào lịch trình".
+
+### Việc nên làm
+- Sau khi deploy (giai đoạn 5): gửi PR thêm 3 site vào `docs/agentic_websites.md` để đội khác tìm
+  thấy và gọi được.
+- Nếu còn thời gian: cho một agent gọi mạng của một đội khác (ví dụ Hitokoto), để chứng minh tính
+  "open web" thật, không chỉ giữa các site của mình.
