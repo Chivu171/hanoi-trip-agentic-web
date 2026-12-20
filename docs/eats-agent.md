@@ -313,6 +313,17 @@ Lỗi tìm ra khi chạy và đã sửa:
   (Stays → Eats) phải cộng thêm thời gian, nên giai đoạn 3–4 phải đo lại; chậm quá thì đổi model.
 - **Chưa test OpenRouter (BYOK).** Cần key thật nhập ở ⚙.
 
+### 6b. Đóng vai khách (20/12)
+
+16 câu hỏi kiểu khách thật: 14 ổn. Ba chỗ đã sửa:
+
+- Ngày được truyền nguyên văn lời khách ("thứ 6", "24/12"), không còn hỏi năm (`shared/js/core/day-words.js`).
+- Hai quán trùng tên: lời từ chối ghi tên và địa chỉ từng quán, nên model kể ra và hỏi khách chọn.
+- `locate` đọc được "Quảng An (gần Lotus Pond House)" và tên 12 homestay mẫu của Stays.
+
+Còn lại: "trưa nay" chưa tính giờ mở cửa theo 12h; "nên thử món gì" thì model kể theo hiểu biết của nó.
+Bảng đầy đủ ở [stays-agent.md mục 5b](stays-agent.md).
+
 ## 7. Test tự động
 
 `tests/eats-agent.test.mjs` có 12 test. Chúng chạy runtime thật của site với một model giả trả
@@ -340,7 +351,7 @@ LLM:
 - Chữ trong hộp xác nhận, lời chào, `needsKey`.
 - File public không chứa địa chỉ riêng; `serve.mjs` đổi model đúng.
 
-Tổng `npm test`: 99 test, đều qua. Một lần gọi model gửi 15.063 ký tự (lời dặn + mô tả 8 tool).
+Tổng `npm test`: 99 test, đều qua (20/12: 112, tính cả Stays). Một lần gọi model gửi 15.063 ký tự (lời dặn + mô tả 8 tool).
 
 ## 8. Lệnh
 

@@ -9,7 +9,8 @@ Chốt ngày 15/12/2026 (giai đoạn 1). Dựa trên MVP Profile 0.3
 xem [mục 7.1](#71-phiên-bản-skill-và-runtime).
 
 **Agent Hanoi Eats đã chạy (19/12):** sơ đồ, từng lớp code, kết quả chạy thật ở
-[eats-agent.md](eats-agent.md).
+[eats-agent.md](eats-agent.md). **Agent Hanoi Stays (20/12)**, 2 agent và gọi sang Eats:
+[stays-agent.md](stays-agent.md).
 
 ## 1. Ý tưởng chính
 
@@ -51,14 +52,19 @@ khách (localStorage), xoá được. Đây vẫn là thao tác ghi thật trên
 
 ### Hanoi Stays (`StayService`)
 
+Làm 20/12, chi tiết ở [stays-agent.md](stays-agent.md).
+
 | Action | Effect | Dựa trên | Agent | Chia sẻ |
 |---|---|---|---|---|
-| `search_stays` | read | `search(criteria)` | desk | ✅ `"*"` (chỉ dữ liệu trang đã công khai) |
-| `get_listing` | read | `listing(id)`, `roomOptions` | desk, bookings | ✅ `"*"` |
-| `quote_stay` | read | `quote(stay)` | desk, bookings | ✅ `"*"` |
-| `look_up_booking` | read | `lookUp(code, lastName)` | desk, bookings | ❌ của riêng khách |
-| `request_booking` | irreversible | `request(stay, contact)` | bookings | ❌ (mở rộng: cửa sổ ghi cho Footsteps) |
-| `cancel_booking` | irreversible | `cancel(code, lastName)` | bookings | ❌ |
+| `search_stays` | read | `search(criteria)`, `roomOptions` | desk | ✅ `"*"` (chỉ dữ liệu trang đã công khai) |
+| `get_homestay` | read | `listings.byId`, `roomOptions` | desk | ✅ `"*"` |
+| `quote_stay` | read | `quote(stay)` | desk | ✅ `"*"` |
+| `get_my_requests` | read | `ledger.all()` (không mã, không tên) | desk | ❌ của riêng khách |
+| `request_booking` | irreversible | `request(stay, contact)`; tên, email khách gõ trong hộp xác nhận | bookings | ❌ |
+| `cancel_booking` | irreversible | `cancel(code, lastName)`, tìm đơn theo tên homestay | bookings | ❌ |
+
+Đổi so với bản đầu: `look_up_booking (code, lastName)` thay bằng `get_my_requests`, vì đơn nằm
+trong trình duyệt của khách, không cần bắt khách nhớ mã. `get_listing` đổi tên thành `get_homestay`.
 
 ### Hanoi Footsteps (`PlaceService`, `TourService`)
 
@@ -131,7 +137,7 @@ Dữ liệu quán là dữ liệu thật, nên tool đọc của Eats cũng đ�
 
 | Trường | Đi đâu | Lý do |
 |---|---|---|
-| `stay_code` | Chỉ trong mạng `hanoi_stays` | Mã đặt phòng của khách |
+| `stay_code` | Chỉ trong mạng `hanoi_stays`: `request_booking` ghi, `allow.to_upstream` hiện cho khách ở ô "Private to you", không có `to_downstream` | Mã đặt phòng của khách. Model không đọc được (đã làm 20/12) |
 | `tour_code` | Stays ↔ Footsteps, chỉ khi dùng phần mở rộng đặt tour từ Stays | Để huỷ tour từ chat Stays |
 | (mọi trường khác) | Không đi đâu | Mặc định là chặn |
 

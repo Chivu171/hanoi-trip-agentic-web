@@ -299,6 +299,8 @@ test("eats agent: a place is named, not looked up by id; several matches come ba
   assert.equal(two.ok, false);
   assert.equal(two.field, "place");
   assert.deepEqual(two.choices.map((c) => c.where).sort(), ["24 Phố Lê Văn Hưu", "38 Hàng Buồm"]);
+  assert.match(two.reason, /24 Phố Lê Văn Hưu.*; .*|38 Hàng Buồm.*; .*/, "the reason lists them for a small model");
+  assert.match(two.reason, /List them all/);
   assert.equal(page.checkSave({ place: "Bún Chả Hương Liên, Lê Văn Hưu", date: "2026-12-24" }).where, "24 Phố Lê Văn Hưu");
   // A name alone works when one place has it.
   assert.equal(page.eatery("Phở 24").name, "Phở 24");
@@ -332,6 +334,13 @@ test("eats agent: near anywhere: a district, a street, an address, a point or a 
   assert.deepEqual(page.locate("21.0365, 105.8342").point, { lat: 21.0365, lng: 105.8342 });
   assert.equal(page.locate("10.77,106.70").reason, "That point is outside Hà Nội.");
   assert.match(page.locate("Phở 24, Trần Kim Xuyến").name, /^Phở 24 /);
+  // A place wrapped in words, as a model sends it: the street inside still counts.
+  assert.match(page.locate("Quảng An (gần Lotus Pond House)").name, /Quảng An/);
+  assert.match(page.locate("gần Hàng Gai, Hoàn Kiếm").name, /Hàng Gai/);
+  // Hanoi Stays may send its homestay's name instead of its street.
+  assert.match(page.locate("quán bún chả ngon gần Silk Street Loft").name, /Silk Street Loft .*Hàng Gai/);
+  assert.match(page.locate("Lotus Pond").name, /Quảng An/);
+  assert.equal(page.locate("Silk Road Hotel").ok, false, "a homestay we don't have is refused, not guessed");
   // Hanoi Stays will send its homestay's street: the bridge takes it too.
   assert.equal(page.foodDay({ date: "2026-12-11", nearPlace: "Hàng Bè" }).ok, true);
 });
@@ -382,7 +391,9 @@ test("eats agent: a food day: each meal a place of its kind, open then, near the
   assert.equal(page.foodDay({ date: "2025-03-02" }).date, "2027-03-02", "already past this year: next year's");
   assert.equal(page.foodDay({ date: "20/12/2026" }).date, "2026-12-20", "written the Vietnamese way");
   assert.equal(page.foodDay({ date: "20/12" }).date, "2026-12-20");
-  assert.match(page.exportPlan({ date: "next Friday" }).reason, /^Write the day as today, tomorrow or YYYY-MM-DD\. Today is/);
+  assert.equal(page.foodDay({ date: "thứ 6" }).date, "2026-12-11", "a weekday: the next one (10 Dec is a Thursday)");
+  assert.equal(page.foodDay({ date: "Thursday" }).date, "2026-12-10", "today, when today is that day");
+  assert.match(page.exportPlan({ date: "someday" }).reason, /^Write the day as today, tomorrow or YYYY-MM-DD\. Today is/);
 });
 
 test("eats agent: a whole day is saved after one yes, all or nothing", async () => {

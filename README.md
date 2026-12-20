@@ -31,6 +31,7 @@ guest for consent, then loads `hanoi_tours` and `hanoi_eats` from the other site
 - Each site publishes static, public files: `agent-manifest.json`, `<name>.network.json`, `links.json`, plus `runtime/`.
 - `<name>.network.json` and the files under `bridge/` and `.well-known/` are generated from `.hocon` sources with the `agentify-website` skill's `build_network.mjs` (Node ≥ 22). Never hand-edit them.
 - Hanoi Eats has its assistant working: see [docs/eats-agent.md](docs/eats-agent.md) for the diagram, the actions and a test run with a real model.
+- Hanoi Stays has a two-agent assistant (`stays_desk` + `stays_bookings`) that books with the guest's confirmation and asks Hanoi Eats with their consent: see [docs/stays-agent.md](docs/stays-agent.md). The guest types their name and email in the confirmation dialog, never in the chat, and the booking code reaches only them (`sly_data`).
 - Site actions (`website_*`) are JS functions with JSON Schema. Write actions need the guest's confirmation.
 - No server and no API keys in the repo. Hosted on GitHub Pages over HTTPS.
 
@@ -117,9 +118,9 @@ Schedule: [docs/schedule.md](docs/schedule.md).
 - [x] UI for the three sites + hub: aggregators with map, filters, details, booking requests (no agents yet)
 - [ ] Run the upstream example `marrow_point_pizza_agentified` locally
 - [ ] Data pipeline: real context data (sights, weather, holidays) with provenance
-- [ ] Hanoi Stays + `hanoi_stays` network (≥ 2 agents, real-data tool)
+- [x] Hanoi Stays + `hanoi_stays` network (≥ 2 agents) — 20/12
 - [ ] Hanoi Footsteps + `hanoi_tours` network on a second origin (then `hanoi_eats`)
-- [ ] Cross-site borrow with consent; prove the key isn't leaked (DevTools Network)
+- [ ] Cross-site borrow with consent (Stays → Eats works locally, 20/12); prove the key isn't leaked (DevTools Network)
 - [ ] Error cases: wrong network, loops, limits, blocked domain
 - [ ] Extension: CRUSE UI or cross-site booking via `bridge/`
 - [ ] Deploy to GitHub Pages, record < 2 min video, submit on Devpost

@@ -1,5 +1,7 @@
 import { Calendar } from "../shared/core/calendar.js";
+import { dayOf } from "../shared/core/day-words.js";
 import { Geo } from "../shared/core/geo.js";
+import { stayPlaceIn } from "../shared/core/stay-places.js";
 import { OpeningHours } from "../shared/core/opening-hours.js";
 import { EateryFilter } from "../domain/eatery-filter.js";
 import { EateryLinks } from "../domain/eatery-links.js";
@@ -333,6 +335,21 @@ export class EatsPage {
    * ("Hàng Bè", "12 Hàng Bè": the middle of the places listed on it).
    */
   locate(text) {
+    const first = this.locateOnce(text);
+    if (first.ok) return first;
+    // Another site's assistant may wrap the place in words: "Quảng An (gần Lotus Pond House)",
+    // "khu vực Hàng Gai, Hoàn Kiếm". Try the plain parts, and keep the first refusal if none works.
+    const parts = String(text ?? "").replace(/[()]/g, ",").split(/[,;]/)
+      .map((part) => part.trim().replace(/^(gần|near|khu vực|quanh|around|the area of|area)\s+/i, "").trim())
+      .filter((part) => part && part !== String(text).trim());
+    for (const part of parts) {
+      const found = this.locateOnce(part);
+      if (found.ok) return found;
+    }
+    return first;
+  }
+
+  locateOnce(text) {
     const said = String(text ?? "").trim();
     if (!said) return refuse({ nearPlace: "Say where: a place to eat, a street, a district or lat,lng." });
     const coords = /^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/.exec(said);
@@ -344,6 +361,8 @@ export class EatsPage {
     }
     const district = this.district(said);
     if (district) return district;
+    const stay = stayPlaceIn(said);
+    if (stay) return { ok: true, point: stay.point, name: `${stay.name} (a Hanoi Stays homestay on ${stay.street})` };
     const isAddress = /^(số\s*)?\d/i.test(said);
     const street = this.street(said);
     if (isAddress && street) return street;
@@ -394,9 +413,12 @@ function pick(eateries, text, none) {
   const best = Math.max(...eateries.map((eatery) => EateryFilter.relevance(eatery, text)));
   const top = eateries.filter((eatery) => EateryFilter.relevance(eatery, text) === best);
   if (top.length === 1) return { ok: true, eatery: top[0] };
+  const choices = top.slice(0, 8).map((eatery) => ({ id: eatery.id, name: eatery.name, where: EateryLinks.where(eatery) ?? eatery.area }));
+  // The list goes in the reason too: a small model reads the reason back and skips `choices`.
+  const list = choices.map((choice) => `${choice.name} (${choice.where})`).join("; ");
   return {
-    ...refuse({ place: `${top.length} places match "${text}". Ask the visitor which one, naming where each is; then call again with its name and street, or its id.` }),
-    choices: top.slice(0, 8).map((eatery) => ({ id: eatery.id, name: eatery.name, where: EateryLinks.where(eatery) ?? eatery.area })),
+    ...refuse({ place: `${top.length} places match "${text}": ${list}. List them all and ask the visitor which one; then call again with its name and street, or its id.` }),
+    choices,
   };
 }
 
@@ -409,34 +431,6 @@ function refuse(errors) {
   const fields = Object.keys(errors);
   const today = errors.date ? ` Today is ${Calendar.today()} (${Calendar.format(Calendar.today())}).` : "";
   return { ok: false, reason: `${Object.values(errors).join(" ")}${today}`, field: fields[0], errors };
-}
-
-/** Words a visitor uses for a day, as the assistant may pass them on. */
-const DAY_WORDS = new Map([
-  ["today", 0], ["tonight", 0], ["hom nay", 0], ["toi nay", 0],
-  ["tomorrow", 1], ["ngay mai", 1], ["mai", 1], ["toi mai", 1],
-  ["day after tomorrow", 2], ["ngay kia", 2],
-]);
-
-/**
- * "tomorrow" → 2026-12-20 (Hà Nội's today plus one); "20/12/2026" → 2026-12-20, and
- * "20/12" → the 20 December to come. A date in a year gone by → the same
- * day next to come: a small model guesses the year ("24 December" → 2023-12-24), and nobody
- * plans a meal in a past year; the result and the dialog show the day it became.
- * Anything else ("", a date this year) as it is.
- */
-function dayOf(date) {
-  const offset = DAY_WORDS.get(EateryFilter.words(date ?? "").join(" "));
-  if (offset !== undefined) return Calendar.addDays(Calendar.today(), offset);
-  const today = Calendar.today();
-  // "20/12/2026" or "20/12", as Vietnamese write a day.
-  const dmy = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(String(date ?? "").trim());
-  if (dmy) date = `${dmy[3] ?? "0000"}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date ?? "")) || date.slice(0, 4) >= today.slice(0, 4)) return date;
-  const thisYear = `${today.slice(0, 4)}${date.slice(4)}`;
-  const nextYear = `${Number(today.slice(0, 4)) + 1}${date.slice(4)}`;
-  const next = thisYear >= today ? thisYear : nextYear;
-  return Calendar.isDate(next) ? next : date;
 }
 
 /** The middle of some points: the median of each coordinate, so one stray place moves it little. */

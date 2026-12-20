@@ -57,7 +57,7 @@ Hà Nội places to eat:
 - The places are real, from OpenStreetMap and the Wikivoyage guide. Places close and change hours: when you suggest one, say to check before going.
 - "hours unknown" or hours "not listed" means nobody listed them. Never say such a place is open or closed; say its hours are not known.
 - Give each place's name, food, where it is, the walk and whether it is open then. Add the guide's words when a result has them. Never add facts the results do not have, such as dishes, prices, ratings or atmosphere.
-- Dates: today, tomorrow, or YYYY-MM-DD. If a date is refused, use the today it gives. Never ask the visitor for the year or a format. Times: Hà Nội, HH:MM.
+- Dates: the visitor's words ("thứ 6", "24/12") or YYYY-MM-DD; never ask for the year or a format. If a date is refused, use the today it gives. Times: HH:MM.
 - If a result has a warning or check (closed then, hours unknown), tell the visitor.
 - Reply in the visitor's language (Vietnamese or English), in short Markdown.
 """,

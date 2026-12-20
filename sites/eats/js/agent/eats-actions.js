@@ -7,7 +7,7 @@ import { MEAL_NAMES } from "../domain/food-day.js";
  * other agent sites, with the same names and input, so the network's instructions fit both.
  * Each one only wraps EatsPage: the rules stay in EatsService.
  */
-const DATE = { type: "string", maxLength: 20, description: "today, tomorrow, or YYYY-MM-DD." };
+const DATE = { type: "string", maxLength: 30, description: "The day as the visitor said it (\"thứ 6\", \"24/12\", \"tomorrow\") or YYYY-MM-DD. The site works out the year." };
 const TIME = { type: "string", maxLength: 5, description: "HH:MM, Hà Nội time." };
 const PLACE = { type: "string", minLength: 1, maxLength: 80, description: "Its id from a result, or its name and street, e.g. \"Phở 24, Trần Kim Xuyến\"." };
 

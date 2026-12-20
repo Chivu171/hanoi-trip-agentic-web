@@ -26,9 +26,17 @@ import { StayFilters } from "./ui/stay-filters.js";
 import { listingCard } from "./ui/listing-card.js";
 import { ListingDetail } from "./ui/listing-detail.js";
 import { describeStayRequest } from "./ui/stay-request-text.js";
+import { StaysPage } from "./agent/stays-page.js";
 
-/** The running site's service, for site-actions.js (agent step) and for debugging in the console. */
-export const App = { service: null, ledger: null };
+/**
+ * The running site, for site-actions.js and site.js (the assistant) and for debugging in the
+ * console. `page` is the one page object the assistant works through, `ready` resolves once
+ * it exists.
+ */
+export const App = { service: null, ledger: null, page: null, ready: null };
+let started;
+App.ready = new Promise((resolve, reject) => { started = { resolve, reject }; });
+App.ready.catch(() => {}); // a page that fails to start says so itself
 
 async function start(doc) {
   const byId = (id) => doc.getElementById(id);
@@ -40,6 +48,7 @@ async function start(doc) {
     dataset = await loadDataset("data/homestays.json");
   } catch (error) {
     byId("results").replaceChildren(Object.assign(doc.createElement("li"), { className: "empty", textContent: error.message }));
+    started.reject(error);
     return;
   }
 
@@ -95,9 +104,17 @@ async function start(doc) {
 
   byId("source-note").replaceChildren(sourceNote(dataset.source, "Homestays"));
   refresh();
+
+  // The assistant works through the same service and requests as the page.
+  App.page = new StaysPage({ service });
+  started.resolve(App.page);
 }
 
-start(document).catch((error) => {
-  document.documentElement.classList.add("app-failed");
-  console.error("The page couldn't start:", error);
-});
+// Node tests import this module for App; only a browser starts the page.
+if (typeof document !== "undefined") {
+  start(document).catch((error) => {
+    document.documentElement.classList.add("app-failed");
+    console.error("The page couldn't start:", error);
+    started.reject(error);
+  });
+}

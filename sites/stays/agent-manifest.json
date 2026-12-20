@@ -1,0 +1,86 @@
+{
+  "brand": "Hanoi Stays Assistant",
+  "networks": [
+    {
+      "name": "hanoi_stays",
+      "front_man": "stays_desk",
+      "hocon": "./hanoi_stays.network.json",
+      "description": "Find family-run homestays in Hà Nội with a room free for your dates, compare prices, and send or cancel a booking request.",
+      "tags": [
+        "agentified-website",
+        "travel",
+        "homestay",
+        "hanoi"
+      ],
+      "sample_queries": [
+        "A room for two near Hoàn Kiếm Lake for 2 nights from Friday. What would it cost?",
+        "Phòng cho 4 người ở phố cổ từ 24/12 đến 27/12, có bữa sáng?",
+        "Book the Courtyard Double at Lantern Lane House for 2 guests, 2 nights from next Monday.",
+        "Is there a good place for phở near Old Well Courtyard tomorrow morning?",
+        "Can I pay by card now and get an airport taxi?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [
+    "http://127.0.0.1:8003"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls the partner sites in allowed_peers (Hanoi Eats) after the visitor agrees on a card. Other agent sites may call this network's shared reads."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hanoi_stays",
+    "front_man": "stays_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0a3f86"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hanoi_stays",
+        "front_man": "stays_desk",
+        "aliases": [
+          "hanoi_stays",
+          "stays_desk"
+        ],
+        "url": "hanoi_stays"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_stays",
+      "get_homestay",
+      "quote_stay",
+      "get_my_requests",
+      "request_booking",
+      "cancel_booking"
+    ]
+  }
+}

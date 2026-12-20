@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "hanoi_stays",
+      "front_man": "stays_desk",
+      "aliases": [
+        "hanoi_stays",
+        "stays_desk"
+      ],
+      "url": "hanoi_stays"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/theme.css">
     <script src="vendor/maplibre/maplibre-gl.js" defer></script>
     <script type="module" src="js/app.js" onerror="document.documentElement.classList.add('app-failed')"></script>
+    <script type="module" src="site.js"></script>
   </head>
   <body>
     <p class="app-failed-note" role="alert">This page didn't finish loading, so homestays and photos are missing. Reload it (⌘⇧R or Ctrl+Shift+R).</p>
@@ -91,20 +92,21 @@
         </div>
       </section>
 
-      <section id="assistant" class="assistant" aria-labelledby="assistant-title">
+      <section id="assistant" class="assistant live" aria-labelledby="assistant-heading">
         <div class="assistant-copy">
-          <p class="eyebrow">Coming soon</p>
-          <h2 id="assistant-title">Plan the whole stay in one chat</h2>
-          <p>Our assistant will find rooms and send requests for you. With your OK it can also ask the
-            Hanoi Footsteps and Hanoi Eats assistants, right here in your browser. Your contact details stay with us.</p>
-          <!-- The agent runtime mounts here in the agent step. -->
+          <p class="eyebrow">Ask Hanoi Stays</p>
+          <h2 id="assistant-heading">Plan the whole stay in one chat</h2>
+          <p>Ask in English or Vietnamese: when you arrive, for how many nights and how many of you. The assistant finds homestays with a free room, prices the whole stay and sends a booking request once you confirm. With your OK it can also ask the Hanoi Eats assistant where to eat nearby, right here in your browser.</p>
+          <p class="assistant-note">Your messages and the homestays it reads go to the AI provider set in the settings below. Your name and email you type in the booking window: they go to the host, never to the assistant or to Hanoi Eats.</p>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
         </div>
-        <div class="chat-preview" aria-label="Example conversation">
-          <p class="bubble me">A quiet room near the lake for 2 nights this weekend. Is there a food tour on Saturday night?</p>
-          <p class="bubble bot"><b>Hanoi Stays</b>Old Well Courtyard has a step-free Fig Tree Room, 1.400.000 ₫ for both nights, 7 minutes from the lake.</p>
-          <div class="consent"><b>Ask Hanoi Footsteps about tours?</b> Only your question goes to their assistant, not your details.
-            <span class="consent-buttons"><span>Allow</span><span>Not now</span></span></div>
-          <p class="bubble bot"><b>Hanoi Footsteps · via Hanoi Stays</b>The Old Quarter Street Food Night runs Saturday at 18:00. Want me to request 2 seats?</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
         </div>
       </section>
     </main>
