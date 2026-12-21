@@ -2,6 +2,7 @@ import { Calendar } from "../shared/core/calendar.js";
 import { dayOf } from "../shared/core/day-words.js";
 import { Geo } from "../shared/core/geo.js";
 import { stayPlaceIn } from "../shared/core/stay-places.js";
+import { sightPlaceIn } from "../shared/core/sight-places.js";
 import { OpeningHours } from "../shared/core/opening-hours.js";
 import { EateryFilter } from "../domain/eatery-filter.js";
 import { EateryLinks } from "../domain/eatery-links.js";
@@ -363,6 +364,9 @@ export class EatsPage {
     if (district) return district;
     const stay = stayPlaceIn(said);
     if (stay) return { ok: true, point: stay.point, name: `${stay.name} (a Hanoi Stays homestay on ${stay.street})` };
+    // The Footsteps assistant asks "lunch near Văn Miếu": the 15 sights are known by name too.
+    const sight = sightPlaceIn(said);
+    if (sight) return { ok: true, point: sight.point, name: `${sight.name} (a sight on ${sight.street})` };
     const isAddress = /^(số\s*)?\d/i.test(said);
     const street = this.street(said);
     if (isAddress && street) return street;

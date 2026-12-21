@@ -451,3 +451,17 @@ test("eats agent: the plan goes to the phone's calendar as an .ics file", async 
   await bridge.registerActions({ register: (d) => definitions.push(d) }, ITEMS);
   assert.ok(!definitions.some((d) => d.name === "export_plan"));
 });
+
+test("eats agent: Hanoi Footsteps' sights are known by name, English or Vietnamese, accents or not", () => {
+  const page = freshPage();
+  // "Temple of Literature" was already an area in Eats' data; its Vietnamese name was not.
+  assert.match(page.locate("Temple of Literature").name, /^Temple of Literature/);
+  assert.match(page.locate("ăn trưa gần Văn Miếu").name, /^Temple of Literature \(a sight on Quốc Tử Giám\)/);
+  assert.match(page.locate("gan lang bac").name, /^Hồ Chí Minh Mausoleum/);
+  assert.match(page.locate("Hỏa Lò Prison (Hỏa Lò)").name, /^Hỏa Lò Prison/);
+  const lunch = page.searchEateries({ nearPlace: "Temple of Literature" });
+  assert.ok(lunch.places.length > 0 && lunch.places.every((p) => /min walk|km/.test(p.distance)));
+  // A homestay or a street still wins where it is named.
+  assert.match(page.locate("Silk Street Loft").name, /Silk Street Loft/);
+  assert.match(page.locate("Hàng Bè").name, /Hàng Bè \(street\)/);
+});

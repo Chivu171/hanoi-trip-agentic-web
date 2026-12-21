@@ -57,7 +57,8 @@ export function dayOf(date) {
   const all = words(date);
   const key = all.filter((w) => !FILLERS.has(w)).join(" ");
   const today = Calendar.today();
-  const offset = OFFSETS.get(all.join(" "));
+  // "sáng mai", "tối nay", "tomorrow morning": the part of the day changes nothing.
+  const offset = OFFSETS.get(all.join(" ")) ?? OFFSETS.get(key) ?? OFFSETS.get(all.filter((w) => !["morning", "afternoon", "evening", "night"].includes(w)).join(" "));
   if (offset !== undefined) return Calendar.addDays(today, offset);
   if (WEEKDAYS.has(key)) return Calendar.nextWeekday(WEEKDAYS.get(key), today);
   // "thứ 2 tuần sau", "monday next week": that day in the week after this one (weeks start on Monday).
@@ -104,6 +105,28 @@ function monthDay(tokens) {
   }
   if (!month || days.length !== 1 || month > 12 || days[0] < 1 || days[0] > 31) return null;
   return `${year}-${String(month).padStart(2, "0")}-${String(days[0]).padStart(2, "0")}`;
+}
+
+/**
+ * A span of days a visitor named: "this week" / "tuần này" → today to Sunday; "weekend" /
+ * "cuối tuần" → the next Saturday and Sunday; "next week" / "tuần sau" → Monday to Sunday.
+ * Anything else → null (one day: use dayOf).
+ */
+export function spanOf(text) {
+  const key = words(text).filter((w) => !["this", "the", "coming", "nay", "o"].includes(w)).join(" ");
+  const today = Calendar.today();
+  if (["week", "tuan", "tuan nay", "trong tuan"].includes(key)) {
+    return { from: today, until: Calendar.addDays(today, (7 - Calendar.weekday(today)) % 7) };
+  }
+  if (["weekend", "cuoi tuan"].includes(key)) {
+    const saturday = Calendar.nextWeekday(6, today);
+    return Calendar.weekday(today) === 0 ? { from: today, until: today } : { from: saturday, until: Calendar.addDays(saturday, 1) };
+  }
+  if (["next week", "tuan sau", "tuan toi"].includes(key)) {
+    const monday = Calendar.addDays(today, ((8 - Calendar.weekday(today)) % 7) || 7);
+    return { from: monday, until: Calendar.addDays(monday, 6) };
+  }
+  return null;
 }
 
 /** "Today is 2026-12-10 (Thu, 10 Dec 2026).", added to a refused date so the model can work it out again. */

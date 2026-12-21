@@ -6,7 +6,7 @@ import { ContactRules } from "../shared/core/contact-rules.js";
 import { HOLDING } from "../shared/core/request-ledger.js";
 import { hasErrors } from "../shared/core/result.js";
 import { siteUrl } from "../shared/core/sites.js";
-import { dayOf, words, todayLine } from "../shared/core/day-words.js";
+import { dayOf, spanOf, words, todayLine } from "../shared/core/day-words.js";
 import { SIGHT_PLACES, sightNames, sightPlaceIn } from "../shared/core/sight-places.js";
 import { STAY_PLACES, stayPlaceIn } from "../shared/core/stay-places.js";
 import { WeatherService } from "../shared/core/weather.js";
@@ -104,7 +104,8 @@ export class FootstepsPage {
     if (from) items = Geo.byDistance(items, from.point);
     const places = items.slice(0, PLACE_LIMIT).map((place) => ({
       name: place.name, nameVi: place.nameVi, category: place.category,
-      hours: hoursOn(place, day.date),
+      // The day in the hours too: a small model once said "closed today" for a Monday.
+      hours: `${Calendar.short(day.date)}: ${hoursOn(place, day.date)}`,
       ...(isToday ? { openNow: OpeningHours.isOpenNow(place.hours) } : {}),
       ticket: ticketOf(place),
       ...(from ? { walk: Geo.howFar(place.location, from.point, from.name) } : { toLake: Geo.fromLake(place.location) }),
@@ -150,10 +151,9 @@ export class FootstepsPage {
    * Criteria: {date, until, people, category}. One day named → that day; none → a week.
    */
   searchTours({ date = "today", until = "", people = 1, category = "" } = {}) {
-    const from = this.dayOf(date, "date");
-    if (!from.ok) return from;
-    const last = until ? this.dayOf(until, "until") : { ok: true, date: date === "today" || !date ? Calendar.addDays(from.date, WEEK - 1) : from.date };
-    if (!last.ok) return last;
+    const span = this.span(date, until, { days: WEEK });
+    if (!span.ok) return span;
+    const { from, last } = span;
     const count = Number(people) || 1;
     const errors = { ...TourRules.checkRange(from.date, last.date), ...TourRules.checkPeople(count) };
     if (hasErrors(errors)) return refuse(errors, this.operatorsLine(errors));
@@ -169,6 +169,9 @@ export class FootstepsPage {
         name: tour.name, category: tour.category, start: tour.start, hours: tour.hours,
         pricePerPerson: Money.vnd(tour.price), totalFor: `${count} × ${Money.vnd(tour.price)} = ${Money.vnd(tour.price * count)}`,
         departures: departures.map((d) => `${Calendar.short(d.date)}: ${seatsText(d.seatsLeft, count)}`),
+        ...(tour.diets.length > 1 ? { diets: tour.diets } : {}),
+        // A departure too full for the group: the next days with room, so the visitor has a choice.
+        ...(departures.some((d) => d.seatsLeft < count) ? { otherDaysWithRoom: this.nextDepartures(tour, Calendar.addDays(last.date, 1), count).slice(0, 2).join("; ") || "none in the next two weeks" } : {}),
       });
     }
     return {
@@ -211,10 +214,9 @@ export class FootstepsPage {
    * alone; the other still answers.
    */
   async weatherOn({ date = "today", until = "" } = {}) {
-    const from = this.dayOf(date, "date", { forecast: true });
-    if (!from.ok) return from;
-    const last = until ? this.dayOf(until, "until", { forecast: true }) : from;
-    if (!last.ok) return last;
+    const span = this.span(date, until, { days: 1, forecast: true });
+    if (!span.ok) return span;
+    const { from, last } = span;
     const forecast = await this.weather.forecast({ date: from.date, until: last.date });
     if (!forecast.ok && (forecast.errors.date || forecast.errors.until)) return refuse(forecast.errors);
     const airDays = AirQualityService.within(from.date, last.date);
@@ -230,6 +232,7 @@ export class FootstepsPage {
         return {
           date: dayText(date),
           ...(w ? { weather: WeatherService.describe(w).replace(/^[^:]*: /, ""), rainMm: w.rainMm, sunrise: w.sunrise, sunset: w.sunset } : {}),
+          ...(w ? this.sunTours(date, w) : {}),
           air: a?.usAqi != null ? { usAqi: a.usAqi, level: a.level, pm25: a.pm25 === null ? null : `${a.pm25} µg/m³`, worstHour: a.worstHour, advice: a.advice } : "no air-quality forecast for that day (it reaches 7 days)",
         };
       }),
@@ -237,6 +240,22 @@ export class FootstepsPage {
       ...(air && !air.ok ? { airError: Object.values(air.errors).join(" ") } : {}),
       source: "Weather and air: Open-Meteo.com (CC BY 4.0); air quality from Copernicus CAMS forecasts.",
     };
+  }
+
+  /**
+   * The tours out at sunrise or sunset that day, with their times, so "will the dawn tour see
+   * the sunrise?" is answered by one call (a small model asked the weather and stopped there).
+   */
+  sunTours(date, day) {
+    const out = [];
+    for (const tour of this.tours.tours.all().filter((t) => TourSchedule.runsOn(t, date))) {
+      const start = Calendar.toMinutes(tour.start);
+      const end = start + tour.hours * 60;
+      const at = (time) => time && start <= Calendar.toMinutes(time) && Calendar.toMinutes(time) <= end;
+      if (at(day.sunrise)) out.push(`${tour.name}: ${tour.start}–${Calendar.toTime(end)}, sunrise ${day.sunrise} is during it`);
+      else if (at(day.sunset)) out.push(`${tour.name}: ${tour.start}–${Calendar.toTime(end)}, sunset ${day.sunset} is during it`);
+    }
+    return out.length ? { toursAtSunriseOrSunset: out } : {};
   }
 
   /** This browser's tour requests, newest first: no codes, no contact details. */
@@ -428,12 +447,30 @@ export class FootstepsPage {
   // ---- helpers ----
 
   /**
+   * The days a question covers: a span the visitor named in either field ("this week",
+   * "cuối tuần", "next week"), or from `date` to `until`. With neither named, `days` days from
+   * the first (a tour search looks a week ahead from today, a forecast is one day).
+   */
+  span(date, until, { days, forecast = false }) {
+    const named = spanOf(date) ?? spanOf(until);
+    if (named) return { ok: true, from: { date: named.from }, last: { date: named.until } };
+    const from = this.dayOf(date, "date", { forecast });
+    if (!from.ok) return from;
+    if (until) {
+      const last = this.dayOf(until, "until", { forecast });
+      return last.ok ? { ok: true, from, last } : last;
+    }
+    const open = !date || date === "today";
+    return { ok: true, from, last: { date: open ? Calendar.addDays(from.date, days - 1) : from.date } };
+  }
+
+  /**
    * A day the visitor named, checked: from today on, and within what the site can answer
    * (tours: 90 days; forecasts: the services check their own reach).
    */
   dayOf(text, field, { forecast = false } = {}) {
     const date = dayOf(text || "today");
-    if (!Calendar.isDate(date)) return refuse({ [field]: `"${text}" is not a day the site understands. Pass the visitor's words, like "thứ 6", "25/12" or "tomorrow".` });
+    if (!Calendar.isDate(date)) return refuse({ [field]: `"${text}" is not a day the site understands. Pass the visitor's words, like "thứ 6", "25/12", "tomorrow", "this weekend" or "this week".` });
     if (date < Calendar.today()) return refuse({ [field]: `${Calendar.format(date)} has passed.` });
     if (!forecast && Calendar.daysBetween(Calendar.today(), date) > 365) return refuse({ [field]: "That is more than a year ahead." });
     return { ok: true, date };

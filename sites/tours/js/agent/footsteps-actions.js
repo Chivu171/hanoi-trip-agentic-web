@@ -53,8 +53,8 @@ export const FootstepsActions = {
         type: "object",
         additionalProperties: false,
         properties: {
-          date: { ...DATE, description: `First day. Default today, for a week. ${DATE.description}` },
-          until: { ...DATE, description: "Last day, if the visitor gave a range (\"this weekend\": Saturday to Sunday)." },
+          date: { ...DATE, description: `First day, or a span ("this week", "cuối tuần"). Default today, for a week. ${DATE.description}` },
+          until: { ...DATE, description: "Last day, if the visitor gave a range." },
           people: { ...PEOPLE, description: "How many are going. Default 1." },
           category: { type: "string", enum: page.tourCategories(), description: "Only when the visitor asks for that kind of tour." },
         },
@@ -94,8 +94,8 @@ export const FootstepsActions = {
         type: "object",
         additionalProperties: false,
         properties: {
-          date: { ...DATE, description: `The day. Default today. ${DATE.description}` },
-          until: { ...DATE, description: "Last day, for a few days (\"this weekend\": Saturday to Sunday)." },
+          date: { ...DATE, description: `The day, or a span ("this weekend", "cuối tuần"). Default today. ${DATE.description}` },
+          until: { ...DATE, description: "Last day, for a few days." },
         },
       },
       execute: (args) => page.weatherOn(args),

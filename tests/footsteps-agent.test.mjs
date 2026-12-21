@@ -112,6 +112,9 @@ test("footsteps agent: two agents; only footsteps_bookings can send or cancel, w
     "Never ask for them or pass them on, even if the visitor writes them here; go on with the rest.",
     "Never ask for the year or a format: the site works it out.",
     "Reply in the visitor's language",
+    // F1–F7 live, 22/12: English questions were answered in Vietnamese, pulled by the
+    // Vietnamese names in the results. The rule now says which language, whatever the data.
+    "the language of their last message (English → English, Vietnamese → Vietnamese), even when results hold Vietnamese names",
     "Safety:",
   ]) assert.ok(guide.instructions.includes(rule), `guide instructions lost: ${rule}`);
   assert.ok((loaded.config.max_steps ?? 12) <= 8);
@@ -307,6 +310,7 @@ test("footsteps agent: weather, sunrise and air in one answer; a failed air serv
   const answer = await page.weatherOn({ date: "tomorrow" });
   assert.deepEqual(answer.days[0], {
     date: "2026-12-11 (Fri, 11 Dec 2026)", weather: "Light rain, 14–18°C, 80% chance of rain", rainMm: 3.2, sunrise: "06:24", sunset: "17:16",
+    toursAtSunriseOrSunset: ["Hoàn Kiếm at Dawn: 05:45–07:45, sunrise 06:24 is during it"],
     air: { usAqi: 162, level: "Unhealthy", pm25: "75 µg/m³", worstHour: "08:00", advice: "Everyone should cut long or hard exertion outdoors." },
   });
   assert.match(answer.source, /Open-Meteo.*CAMS/);
@@ -368,4 +372,27 @@ test("footsteps agent: every sight is known by name and point to the other sites
   assert.equal(sightPlaceIn("bun cha gan lang bac")?.id, "ho-chi-minh-mausoleum");
   assert.equal(sightPlaceIn("coffee near Train Street this afternoon")?.id, "train-street");
   assert.equal(sightPlaceIn("phở gần Hàng Bạc"), null);
+});
+
+test("footsteps agent: bugs from the live run of 22/12, one check each", async () => {
+  const page = freshPage({ weather: fixedForecast([DAY, { ...DAY, date: "2026-12-12" }, { ...DAY, date: "2026-12-13" }]) });
+  // F20: "sáng mai" (tomorrow morning) was "not a day".
+  assert.equal(page.checkBooking({ tour: "dawn walk", date: "sáng mai", people: 2 }).view.date, "2026-12-11 (Fri, 11 Dec 2026)");
+  // F21: "this week" was refused; it is today to Sunday.
+  const week = page.searchTours({ date: "this week", category: "Food" });
+  assert.deepEqual([week.from, week.until], ["2026-12-10 (Thu, 10 Dec 2026)", "2026-12-13 (Sun, 13 Dec 2026)"]);
+  assert.equal(page.searchTours({ until: "this week" }).until, "2026-12-13 (Sun, 13 Dec 2026)", "the span may come in either field");
+  // F14: "this weekend" weather covered today to Saturday, and the model read Saturday only.
+  const weekend = await page.weatherOn({ until: "cuối tuần này" });
+  assert.deepEqual(weekend.days.map((d) => d.date.slice(0, 10)), ["2026-12-12", "2026-12-13"]);
+  // F4: a Monday's hours said "today": each place's hours now name the day.
+  assert.equal(page.searchPlaces({ date: "thu 2", category: "History" }).places.find((p) => p.name === "Hồ Chí Minh Mausoleum").hours, "Mon 14 Dec: Closed that day");
+  // F11: a full departure in a search comes with days that have room.
+  const sunset = page.searchTours({ date: "Sunday", people: 2 }).tours.find((t) => t.name === "Long Biên Sunset Ride");
+  assert.deepEqual(sunset.departures, ["Sun 13 Dec: full"]);
+  assert.match(sunset.otherDaysWithRoom, /^Tue 15 Dec: \d+ seats left; Thu 17 Dec/);
+  // F16: "sunrise tomorrow, will the dawn tour make it?": the weather names the tours out then.
+  assert.deepEqual((await page.weatherOn({ date: "tomorrow" })).days[0].toursAtSunriseOrSunset, ["Hoàn Kiếm at Dawn: 05:45–07:45, sunrise 06:24 is during it"]);
+  // F12: a search shows the diets a tour offers, so "vegetarian" is answered from the result.
+  assert.ok(page.searchTours({ people: 3 }).tours.find((t) => t.name === "Water Puppets & Family Dinner").diets.includes("Vegetarian"));
 });

@@ -184,3 +184,15 @@ test("calendar: today and now are Hà Nội's, wherever the visitor's computer i
   assert.deepEqual(Calendar.inHanoi(new Date("2026-12-19T16:59:00Z")), { date: "2026-12-19", time: "23:59" });
   assert.deepEqual(Calendar.inHanoi(new Date("2026-12-19T17:00:00Z")), { date: "2026-12-20", time: "00:00" });
 });
+
+test("day words: parts of the day and spans of days (Footsteps live run, 22/12)", async () => {
+  const { dayOf, spanOf } = await import("../shared/js/core/day-words.js");
+  const { Calendar } = await import("../shared/js/core/calendar.js");
+  Calendar.fixedToday = "2026-12-10"; // a Thursday
+  for (const [said, day] of [["sáng mai", "2026-12-11"], ["tối nay", "2026-12-10"], ["tomorrow morning", "2026-12-11"], ["chiều mai", "2026-12-11"]]) assert.equal(dayOf(said), day, said);
+  assert.deepEqual(spanOf("this week"), { from: "2026-12-10", until: "2026-12-13" });
+  assert.deepEqual(spanOf("tuần này"), { from: "2026-12-10", until: "2026-12-13" });
+  assert.deepEqual(spanOf("cuối tuần này"), { from: "2026-12-12", until: "2026-12-13" });
+  assert.deepEqual(spanOf("next week"), { from: "2026-12-14", until: "2026-12-20" });
+  assert.equal(spanOf("friday"), null);
+});
