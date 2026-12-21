@@ -1,0 +1,493 @@
+{
+ "note": "The 15 sights of Hanoi Footsteps. Names, category, minutes, summary and tips are our own writing. Facts come from the sources by scripts/data/sights.mjs; 'official' holds hours and tickets read on each sight's own website (facts only, with the page and the day we read it); 'handWritten' is used only when no source has the fact, and the sight is then marked unverified.",
+ "sights": [
+  {
+   "id": "hoan-kiem-lake",
+   "wikidata": "Q1151254",
+   "name": "Hoàn Kiếm Lake",
+   "nameVi": "Hồ Hoàn Kiếm",
+   "category": "Lakes & views",
+   "address": "Hoàn Kiếm",
+   "minutes": 60,
+   "summary": "The heart of Hà Nội: tai chi at dawn, the Turtle Tower on its islet, and a car-free walking street at weekends.",
+   "tips": [
+    "Come at 6 am for tai chi and dancing groups.",
+    "Friday to Sunday evenings the streets around the lake close to traffic."
+   ],
+   "openSpace": true,
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "00:00",
+       "24:00"
+      ]
+     ]
+    },
+    "ticket": 0,
+    "location": {
+     "lat": 21.0287,
+     "lng": 105.8524
+    }
+   }
+  },
+  {
+   "id": "ngoc-son-temple",
+   "wikidata": "Q3517494",
+   "name": "Ngọc Sơn Temple & Thê Húc Bridge",
+   "nameVi": "Đền Ngọc Sơn",
+   "category": "Temples & pagodas",
+   "address": "Đinh Tiên Hoàng, Hoàn Kiếm",
+   "minutes": 40,
+   "summary": "A temple on an island in Hoàn Kiếm Lake, reached by the red Thê Húc bridge. Home to a preserved giant turtle.",
+   "tips": [
+    "The red bridge is best photographed from the lake's north shore."
+   ],
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "07:00",
+       "18:00"
+      ]
+     ]
+    },
+    "ticket": 50000,
+    "location": {
+     "lat": 21.0307,
+     "lng": 105.8525
+    }
+   },
+   "skip": {
+    "osm-hours": "OSM says Mo-Fr only (closed at weekends), which no other source says; the temple is busiest at weekends. Kept out until checked."
+   }
+  },
+  {
+   "id": "temple-of-literature",
+   "wikidata": "Q1202019",
+   "name": "Temple of Literature",
+   "nameVi": "Văn Miếu – Quốc Tử Giám",
+   "category": "History",
+   "address": "58 Quốc Tử Giám, Đống Đa",
+   "minutes": 75,
+   "summary": "Vietnam's first university, founded in 1070: five courtyards, stone steles of scholars and quiet gardens.",
+   "tips": [
+    "Arrive at opening time to beat tour groups.",
+    "Students in graduation gowns visit in spring for photos."
+   ],
+   "official": {
+    "hours": "Mo-Su 08:00-17:00",
+    "ticket": 70000,
+    "ticketText": "70,000 ₫; 35,000 ₫ for students; free under 16",
+    "url": "https://vanmieu.gov.vn",
+    "pageDate": null,
+    "checkedAt": "2026-12-21"
+   },
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "08:00",
+       "17:00"
+      ]
+     ]
+    },
+    "ticket": 70000,
+    "location": {
+     "lat": 21.0275,
+     "lng": 105.8355
+    }
+   }
+  },
+  {
+   "id": "hoa-lo-prison",
+   "wikidata": "Q1359941",
+   "name": "Hỏa Lò Prison",
+   "nameVi": "Di tích Nhà tù Hỏa Lò",
+   "category": "History",
+   "address": "1 Hỏa Lò, Hoàn Kiếm",
+   "minutes": 60,
+   "summary": "The French colonial prison later called the 'Hanoi Hilton'. A sobering, well-presented museum.",
+   "tips": [
+    "The audio guide is worth it.",
+    "Some evenings there is a night tour; check at the gate."
+   ],
+   "official": {
+    "hours": "Mo-Su 08:00-17:00",
+    "ticket": 50000,
+    "ticketText": "50,000 ₫ (from 1 Jan 2024); half price for students and 60+; free under 16",
+    "url": "https://hoalo.vn/Home/Ve",
+    "pageDate": "2023-12-31",
+    "checkedAt": "2026-12-21"
+   },
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "08:00",
+       "17:00"
+      ]
+     ]
+    },
+    "ticket": 50000,
+    "location": {
+     "lat": 21.0254,
+     "lng": 105.8466
+    }
+   }
+  },
+  {
+   "id": "ho-chi-minh-mausoleum",
+   "wikidata": "Q874234",
+   "name": "Hồ Chí Minh Mausoleum",
+   "nameVi": "Lăng Chủ tịch Hồ Chí Minh",
+   "category": "History",
+   "address": "Ba Đình Square, Ba Đình",
+   "minutes": 90,
+   "summary": "The granite mausoleum on Ba Đình Square. Mornings only, with a strict, respectful queue.",
+   "tips": [
+    "Closed Mondays and Fridays, and for maintenance for a few weeks most autumns.",
+    "No bags, cameras or phones in use inside."
+   ],
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "07:30",
+       "10:30"
+      ]
+     ],
+     "byWeekday": {
+      "1": [],
+      "5": []
+     }
+    },
+    "ticket": 0,
+    "location": {
+     "lat": 21.0368,
+     "lng": 105.8346
+    }
+   }
+  },
+  {
+   "id": "one-pillar-pagoda",
+   "wikidata": "Q1186292",
+   "name": "One Pillar Pagoda",
+   "nameVi": "Chùa Một Cột",
+   "category": "Temples & pagodas",
+   "address": "Chùa Một Cột, Ba Đình",
+   "minutes": 20,
+   "summary": "A tiny wooden pagoda on a single stone pillar, shaped like a lotus rising from a pond.",
+   "tips": [
+    "Combine with the mausoleum and the Presidential Palace grounds next door."
+   ],
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "07:00",
+       "17:30"
+      ]
+     ]
+    },
+    "ticket": 0,
+    "location": {
+     "lat": 21.0359,
+     "lng": 105.8336
+    }
+   }
+  },
+  {
+   "id": "imperial-citadel",
+   "wikidata": "Q4568216",
+   "name": "Imperial Citadel of Thăng Long",
+   "nameVi": "Hoàng thành Thăng Long",
+   "category": "History",
+   "address": "19C Hoàng Diệu, Ba Đình",
+   "minutes": 90,
+   "summary": "A UNESCO site: a thousand years of royal palaces, excavated foundations and wartime command bunkers.",
+   "tips": [
+    "Don't miss the D67 bunker under the old French building."
+   ],
+   "official": {
+    "hours": "Mo-Su 08:00-17:00",
+    "ticket": 100000,
+    "ticketText": "100,000 ₫ (from 1 Jan 2025); 50,000 ₫ for students and 60+; free under 16",
+    "url": "https://hoangthanhthanglong.vn/gia-ve-tham-quan-hoang-thanh-thang-long/",
+    "pageDate": "2025-01-02",
+    "checkedAt": "2026-12-21"
+   },
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "08:00",
+       "17:00"
+      ]
+     ],
+     "byWeekday": {
+      "1": []
+     }
+    },
+    "ticket": 70000,
+    "location": {
+     "lat": 21.0353,
+     "lng": 105.8402
+    }
+   }
+  },
+  {
+   "id": "long-bien-bridge",
+   "wikidata": "Q2670019",
+   "name": "Long Biên Bridge",
+   "nameVi": "Cầu Long Biên",
+   "category": "Lakes & views",
+   "address": "Long Biên",
+   "minutes": 45,
+   "summary": "A 1902 iron bridge over the Red River. Walk out at sunset among scooters, trains and banana fields below.",
+   "tips": [
+    "Walk on the pedestrian edge; trains pass in the middle.",
+    "Sunset is around 17:15 in December."
+   ],
+   "openSpace": true,
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "00:00",
+       "24:00"
+      ]
+     ]
+    },
+    "ticket": 0,
+    "location": {
+     "lat": 21.0428,
+     "lng": 105.859
+    }
+   }
+  },
+  {
+   "id": "dong-xuan-market",
+   "wikidata": "Q1094375",
+   "name": "Đồng Xuân Market",
+   "nameVi": "Chợ Đồng Xuân",
+   "category": "Markets & streets",
+   "address": "Đồng Xuân, Hoàn Kiếm",
+   "minutes": 60,
+   "summary": "Hà Nội's biggest covered market: fabrics, dried goods and a busy food court at the back.",
+   "tips": [
+    "The food stalls around the back are best before noon."
+   ],
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "06:00",
+       "18:00"
+      ]
+     ]
+    },
+    "ticket": 0,
+    "location": {
+     "lat": 21.0383,
+     "lng": 105.8494
+    }
+   }
+  },
+  {
+   "id": "st-josephs-cathedral",
+   "wikidata": "Q1923783",
+   "name": "St Joseph's Cathedral",
+   "nameVi": "Nhà thờ Lớn Hà Nội",
+   "category": "Temples & pagodas",
+   "address": "Nhà Chung, Hoàn Kiếm",
+   "minutes": 30,
+   "summary": "A neo-Gothic cathedral from 1886, surrounded by cafés where locals sip lemon tea on tiny stools.",
+   "tips": [
+    "Have a trà chanh (iced lemon tea) on the square after."
+   ],
+   "wikivoyage": "St. Joseph's Cathedral",
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "08:00",
+       "11:00"
+      ],
+      [
+       "14:00",
+       "17:00"
+      ]
+     ]
+    },
+    "ticket": 0,
+    "location": {
+     "lat": 21.0287,
+     "lng": 105.8489
+    }
+   }
+  },
+  {
+   "id": "tran-quoc-pagoda",
+   "wikidata": "Q864770",
+   "name": "Trấn Quốc Pagoda",
+   "nameVi": "Chùa Trấn Quốc",
+   "category": "Temples & pagodas",
+   "address": "Thanh Niên, Tây Hồ",
+   "minutes": 30,
+   "summary": "Hà Nội's oldest pagoda, on a small island in West Lake, with a slender red stupa.",
+   "tips": [
+    "Walk the Thanh Niên causeway at sunset afterwards."
+   ],
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "08:00",
+       "16:00"
+      ]
+     ]
+    },
+    "ticket": 0,
+    "location": {
+     "lat": 21.0479,
+     "lng": 105.8368
+    }
+   }
+  },
+  {
+   "id": "museum-of-ethnology",
+   "wikidata": "Q1048345",
+   "name": "Vietnam Museum of Ethnology",
+   "nameVi": "Bảo tàng Dân tộc học Việt Nam",
+   "category": "Museums",
+   "address": "Nguyễn Văn Huyên, Cầu Giấy",
+   "minutes": 150,
+   "summary": "Vietnam's 54 ethnic groups, with full-size traditional houses to walk through in the garden.",
+   "tips": [
+    "It's 25 minutes by taxi from the Old Quarter: go in the afternoon and stay till closing."
+   ],
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "08:30",
+       "17:30"
+      ]
+     ],
+     "byWeekday": {
+      "1": []
+     }
+    },
+    "ticket": 40000,
+    "location": {
+     "lat": 21.0405,
+     "lng": 105.7987
+    }
+   }
+  },
+  {
+   "id": "water-puppet-theatre",
+   "wikidata": "Q123262312",
+   "name": "Thăng Long Water Puppet Theatre",
+   "nameVi": "Nhà hát Múa rối Thăng Long",
+   "category": "Shows",
+   "address": "57B Đinh Tiên Hoàng, Hoàn Kiếm",
+   "minutes": 60,
+   "summary": "Water puppetry, a thousand-year-old art: puppeteers hidden behind a screen work the puppets across a pool.",
+   "tips": [
+    "Shows sell out in high season; buy at the box office in the morning."
+   ],
+   "wikivoyage": "Thăng Long Water Puppet Theatre",
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "15:00",
+       "21:00"
+      ]
+     ]
+    },
+    "ticket": 150000,
+    "location": {
+     "lat": 21.0318,
+     "lng": 105.8531
+    }
+   }
+  },
+  {
+   "id": "weekend-night-market",
+   "wikidata": null,
+   "name": "Old Quarter Night Market",
+   "nameVi": "Chợ đêm phố cổ",
+   "category": "Markets & streets",
+   "address": "Hàng Đào → Đồng Xuân",
+   "minutes": 60,
+   "summary": "On Friday to Sunday evenings Hàng Đào street becomes a long market of clothes, crafts and snacks.",
+   "tips": [
+    "Watch your phone in the crowds."
+   ],
+   "handWritten": {
+    "hours": {
+     "default": [],
+     "byWeekday": {
+      "5": [
+       [
+        "18:00",
+        "24:00"
+       ]
+      ],
+      "6": [
+       [
+        "18:00",
+        "24:00"
+       ]
+      ],
+      "0": [
+       [
+        "18:00",
+        "24:00"
+       ]
+      ]
+     }
+    },
+    "ticket": 0,
+    "location": {
+     "lat": 21.036,
+     "lng": 105.8507
+    }
+   }
+  },
+  {
+   "id": "train-street",
+   "wikidata": "Q85788921",
+   "name": "Train Street",
+   "nameVi": "Phố đường tàu",
+   "category": "Markets & streets",
+   "address": "Between Lê Duẩn and Phùng Hưng",
+   "minutes": 45,
+   "summary": "Houses a metre from the railway line, where trains squeeze past cafés a few times a day.",
+   "tips": [
+    "Police sometimes close the cafés for safety: respect the barriers.",
+    "Ask a café for the day's train times."
+   ],
+   "wikivoyage": "Train Street",
+   "openSpace": true,
+   "handWritten": {
+    "hours": {
+     "default": [
+      [
+       "00:00",
+       "24:00"
+      ]
+     ]
+    },
+    "ticket": 0,
+    "location": {
+     "lat": 21.0322,
+     "lng": 105.8445
+    }
+   }
+  }
+ ]
+}

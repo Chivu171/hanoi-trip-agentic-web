@@ -29,7 +29,8 @@ test("places filter by category, opening day and price", () => {
   const { places } = makeServices();
   const monday = places.search({ openOn: "2026-12-14" }).items.map((i) => i.id);
   assert.ok(!monday.includes("ho-chi-minh-mausoleum"), "mausoleum closed Mondays");
-  assert.ok(!monday.includes("imperial-citadel"), "citadel closed Mondays");
+  // The citadel's own website (read 21/12/2026): open every day, Mondays too.
+  assert.ok(monday.includes("imperial-citadel"), "citadel open Mondays");
   assert.ok(monday.includes("temple-of-literature"));
   const free = places.search({ freeOnly: true }).items;
   assert.ok(free.length > 0 && free.every((i) => i.place.ticket === 0));
@@ -101,6 +102,6 @@ test("a place open all day says so, not 00:00–00:00", async () => {
   const { PlaceService } = await import("../sites/tours/js/services/place-service.js");
   const { dataset } = await import("./helpers.mjs");
   const service = new PlaceService({ places: new Repository(dataset("sites/tours/data/places.json").items) });
-  const lake = service.search({}).items.find((i) => i.place.hours.default?.[0]?.join() === "00:00,24:00");
+  const lake = service.search({}).items.find((i) => i.place.id === "hoan-kiem-lake");
   assert.equal(lake.hoursText, "Open 24 hours");
 });

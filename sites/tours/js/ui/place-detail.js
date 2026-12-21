@@ -22,7 +22,8 @@ export class PlaceDetail {
     if (!found.ok) return;
     const { place, tours } = found;
     const today = Calendar.weekday(Calendar.today());
-    this.drawer.open(place.name,
+    // The drawer appends every child as given: leave out the ones a place does not have.
+    this.drawer.open(place.name, ...[
       this.picture(place),
       el("p", { class: "kicker" }, `${place.category} · ${place.address} · ${Geo.fromLake(place.location)}`),
       el("p", { class: "lead" }, place.summary),
@@ -32,7 +33,9 @@ export class PlaceDetail {
         place.dress ? el("li", {}, el("strong", {}, "Dress "), place.dress) : null),
       el("h3", { class: "section-title" }, "Opening hours"),
       el("ul", { class: "week-hours" }, OpeningHours.week(place.hours, { nextDay: true }).map((d) => el("li", { class: d.weekday === today ? "today" : "" }, el("span", {}, d.day), el("span", {}, d.text)))),
-      place.verified ? null : el("p", { class: "note" }, "Hours and prices are being checked against official sources. Confirm at the gate."),
+      place.ticketText ? el("p", { class: "muted" }, place.ticketText) : null,
+      sourcesLine(place),
+      place.verified ? null : el("p", { class: "note" }, "Part of this is still our own note, not yet checked against a source. Confirm at the gate."),
       place.tips?.length ? el("h3", { class: "section-title" }, "Good to know") : null,
       place.tips?.length ? el("ul", { class: "tips" }, place.tips.map((tip) => el("li", {}, tip))) : null,
       el("div", { class: "detail-actions" }, directionsLink(place.location)),
@@ -44,7 +47,8 @@ export class PlaceDetail {
       el("h3", { class: "section-title" }, "Nearby on Hanoi Trip"),
       el("div", { class: "next-steps" },
         el("a", { class: "button ghost", href: tripUrl("eats", { near: `${place.location.lat},${place.location.lng}` }, "browse") }, `Places to eat nearby · ${SITES.eats.name}`),
-        el("a", { class: "button ghost", href: tripUrl("stays", {}, "browse") }, `Places to stay · ${SITES.stays.name}`)));
+        el("a", { class: "button ghost", href: tripUrl("stays", {}, "browse") }, `Places to stay · ${SITES.stays.name}`)),
+    ].filter(Boolean));
   }
 
   picture(place) {
@@ -53,4 +57,26 @@ export class PlaceDetail {
       ? photoFigure(photo, { alt: place.name, className: "detail-photo", credit: true, eager: true })
       : categoryArt(place.category, place.nameVi, { large: true });
   }
+}
+
+const FROM = { official: "the place's own website", OpenStreetMap: "OpenStreetMap", Wikivoyage: "Wikivoyage", "public place": "a public place, open to all" };
+
+/** "Hours and ticket: the place's own website, read Mon, 21 Dec 2026", linked to the page it came from. */
+function sourcesLine(place) {
+  if (!place.checked) return null;
+  const groups = [];
+  for (const field of ["hours", "ticket"]) {
+    const from = place.checked[field];
+    if (!FROM[from]) continue;
+    const url = place.sources?.find((s) => s.fields.includes(field))?.url ?? null;
+    const same = groups.find((g) => g.from === from && g.url === url);
+    if (same) same.fields.push(field); else groups.push({ from, url, fields: [field] });
+  }
+  if (!groups.length) return null;
+  const parts = groups.map(({ from, url, fields }) => {
+    const label = fields.length === 2 ? "Hours and ticket" : fields[0] === "hours" ? "Hours" : "Ticket";
+    const read = from === "official" && place.checkedAt ? `, read ${Calendar.format(place.checkedAt)}` : "";
+    return [`${label}: `, url ? el("a", { href: url, rel: "noopener" }, FROM[from]) : FROM[from], read];
+  });
+  return el("p", { class: "muted sources" }, "Source · ", ...parts.flatMap((part, i) => (i ? [" · ", ...part] : part)));
 }

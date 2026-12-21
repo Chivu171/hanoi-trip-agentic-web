@@ -51,12 +51,12 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
 - ✅ `scripts/data/`: nguồn OSM + Wikivoyage + ranh giới quận, chuẩn hoá giờ/giá/loại món/khu vực, ghép trùng, kiểm tra schema (`npm run data`)
 - ✅ Test cho từng bước (26 test mới, tổng 60; 17/12 lên 78) + báo cáo mỗi lần chạy
 - ✅ Chạy thật 16/12: 2.679 quán, 0 lỗi schema; 17/12 ghi vào `sites/eats/data/eateries.json`
-- ✅ Doc chi tiết có sơ đồ: [data-pipeline.md](data-pipeline.md); trang xem thử `scripts/data/preview.html`
+- ✅ Doc chi tiết có sơ đồ: [data-pipeline-eats.md](data-pipeline-eats.md); trang xem thử `scripts/data/preview.html`
 - ✅ **17/12, theo thứ tự ưu tiên** (việc 4 dời về 22/12):
   1. ✅ Giao diện Eats cho dữ liệu thật: 2.679 quán; ô tìm theo tên/phố (không dấu cũng được), chọn loại món kèm số quán, giá ₫–₫₫₫₫, mặc định "Guide picks first" (quán Wikivoyage lên trước); "Show more" 30 quán/lần, bản đồ chỉ ghim quán đang hiện, đánh số khớp danh sách (thay cho gom nhóm ghim). Chi tiết mới: lời Wikivoyage có ghi nguồn, trường thiếu hiện "Not listed yet", giờ qua nửa đêm ghi "(next day)", "Open in Google Maps", "Fix it on OpenStreetMap", nguồn + giấy phép từng quán. "Save to my plan" (ngày + giờ tuỳ chọn, lưu trên máy) thay đặt bàn; mục "My plan" theo ngày. Bỏ People, đặt bàn, ledger; ảnh bìa ghi số quán thật. Sửa luôn lỗi ảnh bưu thiếp bị kéo dài (thuộc tính `height` đè `aspect-ratio`) ở cả 3 site
   2. ✅ `LICENSE` (MIT, để GitHub nhận đúng) + `NOTICE.md`: `eateries.json` ODbL 1.0, chữ Wikivoyage CC BY-SA 4.0, ảnh theo từng ảnh, dữ liệu viết tay CC0, Leaflet BSD-2
   3. ✅ Service thời tiết `shared/js/core/weather.js`: Open-Meteo theo ngày (hôm nay → +15 ngày), mã WMO → chữ, cache 30 phút, lỗi trả về câu dễ hiểu; test với câu trả lời thật đã lưu (`tests/fixtures/`). Giai đoạn 4 chỉ cần bọc thành `get_weather`
-  4. ⬜ Pipeline 15 điểm tham quan Footsteps: chưa làm, giữ ở sáng 22/12
+  4. ✅ Pipeline 15 điểm tham quan Footsteps: xong sớm 21/12 (`npm run data:sights`, [data-pipeline-footsteps.md](data-pipeline-footsteps.md))
   5. ✅ (thêm) Bản đồ cả 3 site: Leaflet + ô ảnh OSM → **MapLibre GL JS 5.24.2 + OpenFreeMap** (vector, không key; kiểu nền `positron`, đổi ở `shared/js/ui/map-style.js`). Tên đường hiện tiếng Việt cho khớp biển và địa chỉ; ghim màu theo site, ghim đang chọn đậm và to hơn; cuộn trang không bị bản đồ "bắt" (ctrl/⌘ + cuộn mới zoom). Leaflet chỉ còn ở trang xem thử dữ liệu
   6. ✅ (thêm) Sửa lỗi "thiếu ảnh": (a) server thử `python3 -m http.server` (Python 3.9 của macOS) chỉ cho 5 kết nối chờ nên trình duyệt hay bị ngắt khi tải nhiều file cùng lúc → thay bằng `scripts/serve.mjs` (Node, không thư viện); (b) 1.123/2.679 quán thuộc 10 nhóm món mới chưa có ảnh → thêm 10 ảnh Wikimedia Commons (bún riêu, nem nướng, nước mía, gỏi cuốn, pizza, sushi, bibimbap, dim sum, pad thai, cocktail), giờ quán nào cũng có ảnh
   7. ✅ (thêm) "📍 Near me" ở Eats (ô Where + nút trên bản đồ): hỏi vị trí từ trình duyệt (không gửi đi đâu), chấm xanh "You" trên bản đồ, đi bộ tính từ vị trí thật, tự chuyển "Nearest first"; bị chặn / ở ngoài Hà Nội thì báo rõ và giữ mốc cũ. Code dùng chung (`shared/js/ui/locator.js`, `MapView.showMe`) để Stays/Footsteps gắn sau
@@ -83,7 +83,7 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
   6. ⬜ Còn: hỏi Eats mất ~65 s (thử model nhanh hơn); đổi URL Eats sang https trước khi deploy
 
 **Giai đoạn 4–7** ⬜ (xem bảng trên)
-- ⬜ (22/12, giai đoạn 4) Pipeline 15 điểm tham quan Footsteps, nếu 17/12 chưa làm
+- ✅ (21/12, kéo lên sớm) Pipeline 15 điểm tham quan Footsteps: Wikidata + OSM + Wikivoyage + trang chính thức; 8/15 điểm xác minh đủ
 - ⬜ (30/12, giai đoạn 6) Chỉnh giao diện nhẹ: khung chat, chỗ xấu
 - ⬜ (31/12 – 02/01, giai đoạn 6) CRUSE
 
@@ -143,4 +143,4 @@ Không làm trước hạn nộp, vì tốn nhiều ngày mà điểm cộng tro
 - 10/12: làm lại thành 3 site tổng hợp: **Hanoi Stays** (12 homestay trên bản đồ), **Hanoi Footsteps** (15 điểm tham quan thật + 8 tour), **Hanoi Eats** (15 quán). Có lọc, bản đồ, trang chi tiết, gửi yêu cầu đặt (chờ xác nhận), huỷ, link chéo giữa các site. Code tách module nhỏ theo SOLID (`domain/`, `services/`, `ui/`, `shared/`).
 - 10/12: giao diện v2. Cả 3 site dùng chung layout A (thanh tìm kiếm, chip lọc, danh sách + bản đồ lớn); màu riêng: Eats đỏ, Stays xanh biển, Footsteps ngọc + vàng. Footsteps và Eats có ảnh đầu trang tự đổi + bưu thiếp, ảnh từ Wikimedia Commons có ghi công (`scripts/fetch-photos.mjs`). 34 test. Đã lên `main`, tag `uiux-main-v1`.
 - 15/12: chốt kiến trúc và nguồn dữ liệu ([architecture.md](architecture.md), [data-sources.md](data-sources.md)); dựng example của cuộc thi trên Mac; nối LM Studio trên máy Windows qua Tailscale.
-- 16/12: data pipeline cho Hanoi Eats (`npm run data`), xem [data-pipeline.md](data-pipeline.md). OSM 3.394 địa điểm + Wikivoyage 51 bài → **2.679 quán** (bỏ 693 không tên, 15 bài Wikivoyage không toạ độ, 1 quán đã đóng); ghép 18 bài Wikivoyage vào quán OSM và gộp 39 bản ghi OSM trùng; đọc được giờ của 526 quán; quán nào cũng có khu vực. Luật gộp được siết sau khi soát dữ liệu thật (chi nhánh, chuỗi, khác số nhà, khác loại quán). Overpass hay quá tải (502, hoặc trả 200 kèm trang lỗi) nên pipeline tự gọi lại, đổi máy chủ và giữ bản gốc 7 ngày. Ranh giới quận lấy bản historic vì từ 01/07/2025 không còn cấp quận.
+- 16/12: data pipeline cho Hanoi Eats (`npm run data`), xem [data-pipeline-eats.md](data-pipeline-eats.md). OSM 3.394 địa điểm + Wikivoyage 51 bài → **2.679 quán** (bỏ 693 không tên, 15 bài Wikivoyage không toạ độ, 1 quán đã đóng); ghép 18 bài Wikivoyage vào quán OSM và gộp 39 bản ghi OSM trùng; đọc được giờ của 526 quán; quán nào cũng có khu vực. Luật gộp được siết sau khi soát dữ liệu thật (chi nhánh, chuỗi, khác số nhà, khác loại quán). Overpass hay quá tải (502, hoặc trả 200 kèm trang lỗi) nên pipeline tự gọi lại, đổi máy chủ và giữ bản gốc 7 ngày. Ranh giới quận lấy bản historic vì từ 01/07/2025 không còn cấp quận.

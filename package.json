@@ -11,6 +11,7 @@
     "serve": "node scripts/serve.mjs",
     "sync": "./scripts/sync-shared.sh",
     "data": "node scripts/data/run.mjs",
+    "data:sights": "node scripts/data/sights.mjs",
     "agents": "./scripts/build-agents.sh",
     "runtime": "./scripts/copy-runtime.sh"
   }

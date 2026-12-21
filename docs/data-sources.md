@@ -17,7 +17,7 @@ Chốt ngày 15/12/2026 (giai đoạn 1). Kiến trúc agent: xem [architecture.
 | **Wikivoyage** (en, trang "Hanoi", mục Eat/Drink) | Mô tả quán, khoảng giá | CC BY-SA 4.0 | Lúc build, qua API MediaWiki | Ít quán nhưng viết cho khách du lịch |
 | **Open-Meteo** | Thời tiết theo ngày | CC BY 4.0, không cần key | **Gọi trực tiếp lúc khách hỏi** (`get_weather`) | Không qua pipeline |
 | **Wikimedia Commons** | Ảnh điểm tham quan, ảnh món | CC0 / CC BY / CC BY-SA / PD | `scripts/fetch-photos.mjs` (đã có) | Ghi tác giả từng ảnh |
-| Wikidata / OSM | Toạ độ, giờ mở cửa điểm tham quan của Footsteps | CC0 / ODbL | Pipeline (nếu còn thời gian) | 15 điểm hiện có là nhập tay |
+| Wikidata / OSM / Wikivoyage + trang chính thức | Toạ độ, giờ mở cửa, giá vé 15 điểm tham quan của Footsteps | CC0 / ODbL / CC BY-SA; trang chính thức: chỉ lấy sự kiện | `npm run data:sights` (21/12) | 8/15 điểm xác minh đủ; xem [data-pipeline-footsteps.md](data-pipeline-footsteps.md) |
 
 ### Không dùng
 
@@ -67,7 +67,7 @@ Chốt ngày 15/12/2026 (giai đoạn 1). Kiến trúc agent: xem [architecture.
 
 ## 4. Pipeline cho Hanoi Eats
 
-> Bản chốt ngày 15/12, cập nhật luật gộp 16/12. **Mô tả chi tiết từng bước, có sơ đồ và ví dụ thật: [data-pipeline.md](data-pipeline.md).**
+> Bản chốt ngày 15/12, cập nhật luật gộp 16/12. **Mô tả chi tiết từng bước, có sơ đồ và ví dụ thật: [data-pipeline-eats.md](data-pipeline-eats.md).**
 
 ```
 Lấy về → Lưu bản gốc → Đọc → Chuẩn hoá → Lọc → Ghép trùng → Kiểm tra → Ghi nguồn → Xuất file
@@ -168,7 +168,7 @@ data/build/              ← chạy thử với --out=data/build/eateries.json (
 - **Test** (`tests/data-steps.test.mjs`, `tests/data-sources.test.mjs`): dữ liệu mẫu cố định cho từng bước, ví dụ chuỗi giờ OSM →
   giờ từng ngày; ghép trùng "Little Hanoi" chỉ ghép đúng quán Hàng Bè.
 - **Báo cáo** mỗi lần chạy: số đọc được, số bị bỏ theo lý do, số gộp, số lỗi schema, độ phủ giờ / giá,
-  và so với lần trước (+ quán mới, − quán biến mất, quán đổi giờ). Báo cáo thật: [data-pipeline.md §10](data-pipeline.md#10-báo-cáo-mỗi-lần-chạy).
+  và so với lần trước (+ quán mới, − quán biến mất, quán đổi giờ). Báo cáo thật: [data-pipeline-eats.md §10](data-pipeline-eats.md#10-báo-cáo-mỗi-lần-chạy).
 - **Chạy định kỳ**: GitHub Action mỗi tuần chạy `npm run data`; nếu dữ liệu đổi thì **mở Pull
   Request** kèm báo cáo, mình xem rồi duyệt. Không tự đẩy lên `main`.
 

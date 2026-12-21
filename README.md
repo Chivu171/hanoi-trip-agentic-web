@@ -16,8 +16,10 @@ a trip in one chat:
 | `sites/eats` · **Hanoi Eats** | `hanoi_eats` | Find among 2,321 real places to eat (by name, food, open at a time, veggie, price, near you), save them to a day-by-day plan |
 
 Places to eat are real, from OpenStreetMap and Wikivoyage (`npm run data`, see
-[docs/data-pipeline.md](docs/data-pipeline.md)); they can't be booked here, only saved to a
-plan. The sights are real places. Homestays and tours are fictional samples, so they can be
+[docs/data-pipeline-eats.md](docs/data-pipeline-eats.md)); they can't be booked here, only saved to a
+plan. The sights are real places, their hours, tickets and locations from Wikidata, OpenStreetMap,
+Wikivoyage and each sight's own website, every fact naming its source (`npm run data:sights`, see
+[docs/data-pipeline-footsteps.md](docs/data-pipeline-footsteps.md)). Homestays and tours are fictional samples, so they can be
 booked: bookings are **requests** that start `pending`, and a simulated host confirms them a
 few seconds later. Nothing is paid. Weather comes from Open-Meteo (`shared/js/core/weather.js`).
 
@@ -39,6 +41,9 @@ guest for consent, then loads `hanoi_tours` and `hanoi_eats` from the other site
 
 ```shell
 npm run serve        # hub :8000, stays :8001, tours :8002, eats :8003
+LOCAL_LLM=off npm run serve   # as deployed: ignore config.local.json, visitors bring a key in ⚙
+npm run data         # Eats: places to eat from OpenStreetMap and Wikivoyage
+npm run data:sights  # Footsteps: the 15 sights' facts from Wikidata, OSM, Wikivoyage, official sites
 npm test             # domain, service and agent tests (node:test, Node >= 22)
 npm run runtime      # copy the agent runtime from the skill (pinned commit) into sites with agents
 npm run agents       # build agents/*.hocon into network files (add -- --check to only compare)

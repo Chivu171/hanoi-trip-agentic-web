@@ -872,5 +872,6 @@ Sửa luật gộp thì thêm test cho ca vừa gặp, rồi chạy lại pipeli
 - Thêm file LICENSE: code MIT, dữ liệu ODbL.
 - Nếu còn thời gian:
   - GitHub Action chạy hằng tuần, có thay đổi thì mở Pull Request kèm báo cáo, không tự đẩy lên `main`;
-  - pipeline tương tự cho điểm tham quan của Footsteps (Wikidata + OSM);
+  - ~~pipeline tương tự cho điểm tham quan của Footsteps (Wikidata + OSM)~~: xong 21/12, xem [data-pipeline-footsteps.md](data-pipeline-footsteps.md);
   - ngày lễ Việt Nam.
+

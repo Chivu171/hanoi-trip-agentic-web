@@ -9,10 +9,9 @@
  *   npm run data -- --out=data/build/eateries.json
  *
  * Steps: fetch → keep raw copy (data/raw/) → parse → filter → merge doubles → normalize →
- * validate → write { source, items } and print a report. See docs/data-pipeline.md.
+ * validate → write { source, items } and print a report. See docs/data-pipeline-eats.md.
  */
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -25,10 +24,9 @@ import { dedupe } from "./steps/merge.mjs";
 import { areaLocator } from "./steps/area.mjs";
 import { normalize } from "./steps/normalize.mjs";
 import { validate } from "./steps/validate.mjs";
+import { raw as rawCopy, today } from "./lib/raw.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
-const RAW_DIR = join(ROOT, "data/raw");
-const MAX_AGE_DAYS = 7;
 const SOURCES = { osm, wikivoyage };
 
 function options(argv) {
@@ -42,39 +40,9 @@ function options(argv) {
 }
 
 const log = (...args) => console.log(...args);
-const today = () => new Date().toISOString().slice(0, 10);
 
-/** The newest data/raw/<name>-YYYY-MM-DD.json → { file, date, ageDays } or null. */
-async function newestRaw(name) {
-  if (!existsSync(RAW_DIR)) return null;
-  const files = (await readdir(RAW_DIR)).filter((f) => new RegExp(`^${name}-\\d{4}-\\d{2}-\\d{2}\\.json$`).test(f)).sort();
-  if (!files.length) return null;
-  const file = files.at(-1);
-  const date = file.slice(name.length + 1, -5);
-  return { file: join(RAW_DIR, file), date, ageDays: (Date.now() - Date.parse(date)) / 86400000 };
-}
-
-/** Raw text for a source: a recent copy, else a fresh fetch (saved), else an old copy. */
 async function raw(source, opts) {
-  const cached = await newestRaw(source.name);
-  if (cached && (opts.offline || (!opts.fresh && cached.ageDays < MAX_AGE_DAYS))) {
-    log(`· ${source.name}: raw copy from ${cached.date}`);
-    return { text: await readFile(cached.file, "utf8"), date: cached.date };
-  }
-  if (opts.offline) throw new Error(`${source.name}: no raw copy in data/raw and --offline was given`);
-  log(`· ${source.name}: fetching…`);
-  try {
-    const text = await source.fetch({ log });
-    await mkdir(RAW_DIR, { recursive: true });
-    const file = join(RAW_DIR, `${source.name}-${today()}.json`);
-    await writeFile(file, text);
-    log(`  saved ${relative(ROOT, file)} (${(text.length / 1024).toFixed(0)} KB)`);
-    return { text, date: today() };
-  } catch (error) {
-    if (!cached) throw error;
-    log(`  fetch failed, using the copy from ${cached.date}: ${error.message.split("\n")[0]}`);
-    return { text: await readFile(cached.file, "utf8"), date: cached.date };
-  }
+  return rawCopy(source, { ...opts, log });
 }
 
 async function previousItems(file) {
