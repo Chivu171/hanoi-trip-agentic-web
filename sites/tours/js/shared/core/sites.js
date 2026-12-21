@@ -4,7 +4,7 @@
  */
 export const SITES = {
   stays: { name: "Hanoi Stays", what: "Homestays across Hà Nội, on a map", network: "hanoi_stays", port: 8001, deployed: "" },
-  tours: { name: "Hanoi Footsteps", what: "Places worth seeing and tours to book", network: "hanoi_tours", port: 8002, deployed: "" },
+  tours: { name: "Hanoi Footsteps", what: "Places worth seeing and tours to book", network: "hanoi_footsteps", port: 8002, deployed: "" },
   eats: { name: "Hanoi Eats", what: "Where to eat: street food to sit-down dinners", network: "hanoi_eats", port: 8003, deployed: "" },
 };
 

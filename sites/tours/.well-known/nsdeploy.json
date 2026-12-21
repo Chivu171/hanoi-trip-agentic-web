@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "hanoi_footsteps",
+      "front_man": "footsteps_guide",
+      "aliases": [
+        "hanoi_footsteps",
+        "footsteps_guide"
+      ],
+      "url": "hanoi_footsteps"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

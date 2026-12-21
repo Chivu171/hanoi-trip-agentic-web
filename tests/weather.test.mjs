@@ -24,7 +24,7 @@ test("weather: a real Open-Meteo answer becomes one plain day per date", async (
   assert.ok(result.ok);
   assert.equal(result.source, WEATHER_SOURCE);
   assert.equal(result.days.length, 4);
-  assert.deepEqual(result.days[0], { date: "2026-12-17", code: 51, summary: "Light drizzle", wet: true, tempMin: 12.9, tempMax: 16.7, rainChance: 87, rainMm: 1.2 });
+  assert.deepEqual(result.days[0], { date: "2026-12-17", code: 51, summary: "Light drizzle", wet: true, tempMin: 12.9, tempMax: 16.7, rainChance: 87, rainMm: 1.2, sunrise: null, sunset: null });
   assert.equal(result.days[3].summary, "Overcast");
   assert.equal(result.days[3].wet, false);
   assert.equal(WeatherService.describe(result.days[0]), "Thu 17 Dec: Light drizzle, 13–17°C, 87% chance of rain");
@@ -74,4 +74,14 @@ test("weather: missing values are null, unknown codes say so", () => {
   assert.equal(WeatherService.describe(day), "Sat 12 Dec: Unknown");
   assert.equal(WMO[95], "Thunderstorm");
   assert.deepEqual(WeatherService.parse({}), []);
+});
+
+test("weather: sunrise and sunset come as Hà Nội clock times", async () => {
+  // A real answer for 22–25 Dec 2026 with sunrise and sunset, saved on 22 Dec.
+  const fetchFn = fakeFetch(dataset("tests/fixtures/open-meteo-hanoi-sun.json"));
+  const result = await new WeatherService({ fetchFn }).forecast({ date: "2026-12-22", until: "2026-12-25" });
+  assert.deepEqual(result.days.map((d) => [d.date, d.sunrise, d.sunset]), [
+    ["2026-12-22", "06:29", "17:20"], ["2026-12-23", "06:30", "17:21"], ["2026-12-24", "06:30", "17:21"], ["2026-12-25", "06:31", "17:22"],
+  ]);
+  assert.equal(new URL(fetchFn.urls[0]).searchParams.get("daily").split(",").slice(-2).join(), "sunrise,sunset");
 });

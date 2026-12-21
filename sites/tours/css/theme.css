@@ -59,3 +59,13 @@ h1, h2 { font-weight: 700; letter-spacing: -.02em; }
 .departure strong { font-size: .9rem; }
 .departure:hover { border-color: var(--accent); }
 .departure:disabled { opacity: .4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+/* the assistant's chat, in Footsteps green (white text on both) */
+#agent-app { --ns-primary: #0f5a4b; --ns-accent: #072b24; }
+/* the guest's details inside the booking dialog: typed there, never in the chat */
+.assistant-contact { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 6px 12px; align-items: center; margin: 12px 0; padding: 12px; border: 1px solid #d0d7de; border-radius: 10px; }
+.assistant-contact legend { font-weight: 700; padding: 0 4px; }
+.assistant-contact input, .assistant-contact textarea { width: 100%; font: inherit; padding: 6px 8px; border: 1px solid #8c959f; border-radius: 6px; }
+.assistant-contact .field-error { grid-column: 2; }
+.assistant-contact .field-error:empty { display: none; }
+@media (max-width: 560px) { .assistant-contact { grid-template-columns: 1fr; } .assistant-contact .field-error { grid-column: 1; } }

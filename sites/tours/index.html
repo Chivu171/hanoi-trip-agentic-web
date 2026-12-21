@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/theme.css">
     <script src="vendor/maplibre/maplibre-gl.js" defer></script>
     <script type="module" src="js/app.js" onerror="document.documentElement.classList.add('app-failed')"></script>
+    <script type="module" src="site.js"></script>
   </head>
   <body>
     <p class="app-failed-note" role="alert">This page didn't finish loading, so places, tours and photos are missing. Reload it (⌘⇧R or Ctrl+Shift+R).</p>
@@ -99,24 +100,26 @@
           </a>
           <a class="partner eats" data-site="eats" href="#">
             <span class="partner-icon" aria-hidden="true">🍜</span>
-            <span><strong>Hanoi Eats</strong><span>Where locals eat, what to order and how much it costs. Reserve a table.</span></span>
+            <span><strong>Hanoi Eats</strong><span>Where locals eat, what to order and how much it costs, with opening hours.</span></span>
           </a>
         </div>
       </section>
 
-      <section id="assistant" class="assistant" aria-labelledby="assistant-title">
+      <section id="assistant" class="assistant live" aria-labelledby="assistant-title">
         <div class="assistant-copy">
-          <p class="eyebrow">Coming soon</p>
+          <p class="eyebrow">Ask Hanoi Footsteps</p>
           <h2 id="assistant-title">Your guide, before the tour starts</h2>
-          <p>Our assistant will plan a day around opening hours, find tours with seats and request them for you.
-            Other sites' assistants can borrow it too, with the visitor's OK.</p>
+          <p>Ask in English or Vietnamese: which sights are open on your day and what tickets cost, which tours still have seats, and what the weather, sunrise and air will be. The assistant sends a tour request once you confirm in the booking window.</p>
+          <p class="assistant-note">Your messages and the sights and tours it reads go to the AI provider set in the settings below. Your name and email you type in the booking window: they go to the operator, never to the assistant.</p>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
         </div>
-        <div class="chat-preview" aria-label="Example conversation">
-          <p class="bubble me">I have Monday free. What can I see, and can I do the mausoleum?</p>
-          <p class="bubble bot"><b>Hanoi Footsteps</b>The mausoleum and the Imperial Citadel are closed on Mondays. The Temple of Literature (08:00–17:00) and Hỏa Lò Prison are open: they're 15 minutes apart.</p>
-          <p class="bubble me">Great. Lunch near the Temple of Literature?</p>
-          <div class="consent"><b>Ask Hanoi Eats?</b> Only your question goes to their assistant, not your details.
-            <span class="consent-buttons"><span>Allow</span><span>Not now</span></span></div>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
         </div>
       </section>
     </main>
@@ -126,6 +129,7 @@
       <p id="source-note" class="muted"></p>
       <details class="photo-credits"><summary>Photo credits</summary><ul id="photo-credits"></ul></details>
       <p class="muted">Prices in Vietnamese đồng; dollar figures are approximate. Map © OpenStreetMap contributors.</p>
+      <p class="muted">The assistant's weather, sunrise and air quality: <a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a> (CC BY 4.0); air quality from <a href="https://atmosphere.copernicus.eu/">Copernicus Atmosphere Monitoring Service</a> (CAMS) forecasts.</p>
     </footer>
   </body>
 </html>

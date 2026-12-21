@@ -32,9 +32,19 @@ import { PhotoSet, photoCredit } from "./shared/ui/photos.js";
 import { renderPostcards } from "./shared/ui/postcards.js";
 import { HeroSlideshow } from "./shared/ui/hero-slideshow.js";
 import { el } from "./shared/ui/dom.js";
+import { WeatherService } from "./shared/core/weather.js";
+import { AirQualityService } from "./shared/core/air-quality.js";
+import { FootstepsPage } from "./agent/footsteps-page.js";
 
-/** The running site's services, for site-actions.js (agent step) and for debugging in the console. */
-export const App = { places: null, tours: null, ledger: null };
+/**
+ * The running site, for site-actions.js and site.js (the assistant) and for debugging in the
+ * console. `page` is the one page object the assistant works through, `ready` resolves once
+ * it exists.
+ */
+export const App = { places: null, tours: null, ledger: null, page: null, ready: null };
+let started;
+App.ready = new Promise((resolve, reject) => { started = { resolve, reject }; });
+App.ready.catch(() => {}); // a page that fails to start says so itself
 
 async function start(doc) {
   const byId = (id) => doc.getElementById(id);
@@ -47,6 +57,7 @@ async function start(doc) {
     [placeData, tourData] = await Promise.all([loadDataset("data/places.json"), loadDataset("data/tours.json")]);
   } catch (error) {
     byId("results").replaceChildren(Object.assign(doc.createElement("li"), { className: "empty", textContent: error.message }));
+    started.reject(error);
     return;
   }
   // Photos are a bonus: without them the page shows patterns instead.
@@ -61,6 +72,9 @@ async function start(doc) {
   const tourService = new TourService({ tours, places, seats, ledger });
   new HostSimulator(ledger).start();
   Object.assign(App, { places: placeService, tours: tourService, ledger });
+  // The assistant works through the same services and requests as the page.
+  App.page = new FootstepsPage({ places: placeService, tours: tourService, weather: new WeatherService(), air: new AirQualityService() });
+  started.resolve(App.page);
 
   // Filters, details and modes
   let me = null; // the visitor's point once they press Near me
@@ -119,7 +133,11 @@ async function start(doc) {
   refresh();
 }
 
-start(document).catch((error) => {
-  document.documentElement.classList.add("app-failed");
-  console.error("The page couldn't start:", error);
-});
+// Node tests import this module for App; only a browser starts the page.
+if (typeof document !== "undefined") {
+  start(document).catch((error) => {
+    started.reject(error);
+    document.documentElement.classList.add("app-failed");
+    console.error("The page couldn't start:", error);
+  });
+}

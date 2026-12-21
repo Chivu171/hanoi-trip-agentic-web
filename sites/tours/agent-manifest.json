@@ -1,0 +1,87 @@
+{
+  "brand": "Hanoi Footsteps Assistant",
+  "networks": [
+    {
+      "name": "hanoi_footsteps",
+      "front_man": "footsteps_guide",
+      "hocon": "./hanoi_footsteps.network.json",
+      "description": "See Hà Nội sights with their hours and tickets on your day, find small-group tours with free seats, check the weather, sunrise and air, and request or cancel a tour.",
+      "tags": [
+        "agentified-website",
+        "travel",
+        "sightseeing",
+        "tours",
+        "hanoi"
+      ],
+      "sample_queries": [
+        "Văn Miếu thứ 6 này mở cửa mấy giờ, vé bao nhiêu?",
+        "Which tours have seats on Saturday for 2 people?",
+        "Will it rain tomorrow, and how is the air for a walk round the lake?",
+        "Book The 36 Streets on Foot tomorrow for 2 people.",
+        "Can I visit the Ho Chi Minh Mausoleum on Friday?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://openrouter.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no partner site yet. Other agent sites may call this network shared reads (sights, tours, weather)."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hanoi_footsteps",
+    "front_man": "footsteps_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0f5a4b"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hanoi_footsteps",
+        "front_man": "footsteps_guide",
+        "aliases": [
+          "hanoi_footsteps",
+          "footsteps_guide"
+        ],
+        "url": "hanoi_footsteps"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "search_places",
+      "get_place",
+      "search_tours",
+      "get_tour",
+      "get_weather",
+      "get_my_tour_requests",
+      "request_tour_booking",
+      "cancel_tour_booking"
+    ]
+  }
+}

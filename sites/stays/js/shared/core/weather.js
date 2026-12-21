@@ -14,7 +14,7 @@ export const WMO = {
 };
 
 const API = "https://api.open-meteo.com/v1/forecast";
-const DAILY = ["weather_code", "temperature_2m_max", "temperature_2m_min", "precipitation_probability_max", "precipitation_sum"];
+const DAILY = ["weather_code", "temperature_2m_max", "temperature_2m_min", "precipitation_probability_max", "precipitation_sum", "sunrise", "sunset"];
 /** Open-Meteo forecasts today and the next 15 days. */
 export const FORECAST_DAYS = 16;
 const MAX_SPAN = 14;
@@ -28,8 +28,8 @@ export const WEATHER_SOURCE = {
  * The daily weather forecast for Hà Nội (or any point), from Open-Meteo: free, no key. The
  * agent's get_weather tool will wrap `forecast`. Answers are kept for half an hour, so asking
  * twice doesn't call the service twice.
- * Day: {date, code, summary, wet, tempMin, tempMax, rainChance, rainMm}; a value the service
- * leaves out is null.
+ * Day: {date, code, summary, wet, tempMin, tempMax, rainChance, rainMm, sunrise, sunset}; a value
+ * the service leaves out is null. Sunrise and sunset are Hà Nội clock times, "06:29".
  */
 export class WeatherService {
   constructor({ fetchFn = (...args) => globalThis.fetch(...args), clock = () => Date.now() } = {}) {
@@ -82,12 +82,15 @@ export class WeatherService {
   static parse(data) {
     const d = data.daily ?? {};
     const value = (column, i) => (Array.isArray(d[column]) && typeof d[column][i] === "number" ? d[column][i] : null);
+    // "2026-12-22T06:29" → "06:29": the times are already in the asked time zone.
+    const clock = (column, i) => (Array.isArray(d[column]) && /T\d{2}:\d{2}/.test(d[column][i] ?? "") ? d[column][i].slice(11, 16) : null);
     return (d.time ?? []).map((date, i) => {
       const code = value("weather_code", i);
       return {
         date, code, summary: WMO[code] ?? "Unknown", wet: code !== null && code >= 51,
         tempMin: value("temperature_2m_min", i), tempMax: value("temperature_2m_max", i),
         rainChance: value("precipitation_probability_max", i), rainMm: value("precipitation_sum", i),
+        sunrise: clock("sunrise", i), sunset: clock("sunset", i),
       };
     });
   }
