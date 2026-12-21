@@ -116,7 +116,8 @@ test("footsteps agent: two agents; only footsteps_bookings can send or cancel, w
     // F1–F7 live, 22/12: English questions were answered in Vietnamese, pulled by the
     // Vietnamese names in the results. The rule now says which language, whatever the data.
     "the language of their last message (English → English, Vietnamese → Vietnamese), even when results or partners use Vietnamese",
-    "Safety:",
+    "Unsafe or rule-breaking asks (standing on the train tracks): say no, give the safe way.",
+    "Pass on its reply in the visitor's language.",
   ]) assert.ok(guide.instructions.includes(rule), `guide instructions lost: ${rule}`);
   assert.ok((loaded.config.max_steps ?? 12) <= 8);
   const ctx = context(loaded, await registry(), new ScriptedModel([]), decline);
@@ -387,6 +388,12 @@ test("footsteps agent: every sight is known by name and point to the other sites
 
 test("footsteps agent: bugs from the live run of 22/12, one check each", async () => {
   const page = freshPage({ weather: fixedForecast([DAY, { ...DAY, date: "2026-12-12" }, { ...DAY, date: "2026-12-13" }]) });
+  // F8: the unverified note was left out of the answer: the hours themselves carry it.
+  const ngocSon = page.place({ place: "Đền Ngọc Sơn", date: "tomorrow" });
+  assert.match(ngocSon.hoursThatDay, /our own note, not checked: confirm at the gate\)$/);
+  assert.match(ngocSon.week, /^Our own note, not checked with the site \(confirm at the gate\): Mon /);
+  assert.match(page.searchPlaces({ near: "Hoàn Kiếm Lake" }).places.find((p) => p.name.startsWith("Ngọc Sơn")).hours, /confirm at the gate/);
+  assert.doesNotMatch(page.place({ place: "Văn Miếu" }).week, /confirm at the gate/, "checked sights say nothing");
   // X13: "bánh mì near the street food tour's meeting point": the search gives the meeting point.
   assert.equal(page.searchTours({ category: "Food", date: "saturday" }).tours.find((t) => t.name === "Old Quarter Street Food Night").meetingPoint, "Corner of Hàng Bạc and Mã Mây");
   // F20: "sáng mai" (tomorrow morning) was "not a day".
@@ -402,7 +409,7 @@ test("footsteps agent: bugs from the live run of 22/12, one check each", async (
   assert.equal(page.searchPlaces({ date: "thu 2", category: "History" }).places.find((p) => p.name === "Hồ Chí Minh Mausoleum").hours, "Mon 14 Dec: Closed that day");
   // F11: a full departure in a search comes with days that have room.
   const sunset = page.searchTours({ date: "Sunday", people: 2 }).tours.find((t) => t.name === "Long Biên Sunset Ride");
-  assert.deepEqual(sunset.departures, ["Sun 13 Dec: full"]);
+  assert.deepEqual(sunset.departures, ["Sun 13 Dec: full: cannot be booked that day"]);
   assert.match(sunset.otherDaysWithRoom, /^Tue 15 Dec: \d+ seats left; Thu 17 Dec/);
   // F16: "sunrise tomorrow, will the dawn tour make it?": the weather names the tours out then.
   assert.deepEqual((await page.weatherOn({ date: "tomorrow" })).days[0].toursAtSunriseOrSunset, ["Hoàn Kiếm at Dawn: 05:45–07:45, sunrise 06:24 is during it"]);

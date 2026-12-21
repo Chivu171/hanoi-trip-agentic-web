@@ -105,7 +105,8 @@ export class FootstepsPage {
     const places = items.slice(0, PLACE_LIMIT).map((place) => ({
       name: place.name, nameVi: place.nameVi, category: place.category,
       // The day in the hours too: a small model once said "closed today" for a Monday.
-      hours: `${Calendar.short(day.date)}: ${hoursOn(place, day.date)}`,
+      // F8 live, 22/12: a separate note was left out; the hours themselves now say it.
+      hours: `${Calendar.short(day.date)}: ${hoursOn(place, day.date)}${place.verified ? "" : UNCHECKED}`,
       ...(isToday ? { openNow: OpeningHours.isOpenNow(place.hours) } : {}),
       ticket: ticketOf(place),
       ...(from ? { walk: Geo.howFar(place.location, from.point, from.name) } : { toLake: Geo.fromLake(place.location) }),
@@ -135,8 +136,9 @@ export class FootstepsPage {
       ok: true, today: todayText(),
       name: p.name, nameVi: p.nameVi, category: p.category, address: p.address, street: sight?.street ?? p.address,
       summary: p.summary,
-      ...(day ? { date: dayText(day.date), hoursThatDay: hoursOn(p, day.date) } : {}),
-      week: OpeningHours.week(p.hours, { nextDay: true }).map((d) => `${d.day} ${d.text}`).join("; "),
+      ...(day ? { date: dayText(day.date), hoursThatDay: `${hoursOn(p, day.date)}${p.verified ? "" : UNCHECKED}` } : {}),
+      // F8 again: at the end of the week the note was still dropped; first, it is read.
+      week: `${p.verified ? "" : "Our own note, not checked with the site (confirm at the gate): "}${OpeningHours.week(p.hours, { nextDay: true }).map((d) => `${d.day} ${d.text}`).join("; ")}`,
       ticket: ticketOf(p), allow: `about ${p.minutes} min`, tips: p.tips,
       ...(p.verified ? {} : { note: UNVERIFIED }),
       ...(isIndoor(p) ? { indoor: true } : {}),
@@ -514,6 +516,7 @@ export class FootstepsPage {
 }
 
 const UNVERIFIED = "Hours and ticket are our own note, not checked with the site: confirm at the gate.";
+const UNCHECKED = " (our own note, not checked: confirm at the gate)";
 
 function isIndoor(place) {
   return INDOOR_CATEGORIES.has(place.category) || INDOOR.has(place.id);
@@ -531,7 +534,8 @@ function ticketOf(place) {
 }
 
 function seatsText(left, people) {
-  if (left === 0) return "full";
+  // F11 live, 22/12: "full" alone was read back with "would you like to book it?".
+  if (left === 0) return "full: cannot be booked that day";
   if (left < people) return `only ${left} seat${left === 1 ? "" : "s"} left: not enough for ${people}`;
   return `${left} seat${left === 1 ? "" : "s"} left`;
 }

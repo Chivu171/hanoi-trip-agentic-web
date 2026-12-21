@@ -70,14 +70,19 @@ trong trình duyệt của khách, không cần bắt khách nhớ mã. `get_lis
 
 | Action | Effect | Dựa trên | Agent | Chia sẻ |
 |---|---|---|---|---|
-| `search_places` | read | `PlaceService.search` | guide | ✅ `"*"` |
-| `get_place` | read | `PlaceService.place` | guide | ✅ `"*"` |
-| `search_tours` | read | `TourService.search` | guide, bookings | ✅ `"*"` |
-| `quote_tour` | read | `TourService.quote` | guide, bookings | ✅ `"*"` |
-| `get_weather` | read | Open-Meteo (gọi thẳng, không key) | guide | ✅ `"*"` |
-| `look_up_tour_booking` | read | `lookUp` | guide, bookings | ❌ |
+| `search_places` | read | `PlaceService` qua `FootstepsPage` | guide | ✅ `"*"` |
+| `get_place` | read | `PlaceService` qua `FootstepsPage` | guide | ✅ `"*"` |
+| `search_tours` | read | `TourService.departures` | guide | ✅ `"*"` |
+| `get_tour` (gộp `quote_tour`) | read | `TourService.quote` | guide | ✅ `"*"` |
+| `get_weather` | read | Open-Meteo: thời tiết + mặt trời mọc/lặn + chất lượng không khí (CAMS) | guide | ✅ `"*"` |
+| `get_my_tour_requests` | read | sổ yêu cầu trong trình duyệt | guide | ❌ |
 | `request_tour_booking` | irreversible | `request(request, contact)` | bookings | ❌ (mở rộng: cửa sổ ghi cho Stays) |
-| `cancel_tour_booking` | irreversible | `cancel` | bookings | ❌ |
+| `cancel_tour_booking` | irreversible | `cancel` (theo tên tour + ngày) | bookings | ❌ |
+
+Đổi so với bản đầu (22/12, xem [footsteps-agent.md](footsteps-agent.md)): `quote_tour` gộp vào
+`get_tour`, `look_up_tour_booking (code, lastName)` thay bằng `get_my_tour_requests` như Stays,
+và không khí + mặt trời nằm chung trong `get_weather` (bớt tool cho model 4B, giữ dưới ngân sách
+16.000 ký tự mỗi lần gọi).
 
 `get_weather` là **tool dữ liệu thật** mà checklist yêu cầu: thời tiết từng ngày ở Hà Nội,
 lấy trực tiếp lúc khách hỏi.
@@ -126,8 +131,11 @@ Dữ liệu quán là dữ liệu thật, nên tool đọc của Eats cũng đ�
 
 - **Stays → Footsteps, Stays → Eats, Footsteps → Eats, Eats → Footsteps.** Eats và Footsteps gọi
   Stays khi khách hỏi chỗ ở.
-- Mỗi site có `links.json` (tên gọi → URL mạng của đối tác) và `allowed_peers` trong
+- Mỗi site có `links.json` liệt kê **mạng của chính site đó** (theo template của skill). Đối tác
+  khai ở `tools` (URL mạng), `link_labels` (tên trên thẻ) của `.hocon` và `allowed_peers` trong
   `agent-manifest.json`, với `peer_policy.mode = "closed"`: chỉ gọi những domain đã khai.
+  (Sửa 22/12: bản đầu ghi `links.json` là "tên gọi → URL đối tác".) Đã chạy: Stays → Eats (20/12),
+  Footsteps → Eats và Stays → Footsteps (22/12).
 - Giới hạn của runtime cho mỗi tin nhắn: 4 lần gọi đối tác, 1 lần mỗi mạng, 24 lần gọi agent,
   90 giây, lồng tối đa 5 tầng. Mình không đổi các giới hạn này.
 - Đối tác chỉ nhận được **nội dung yêu cầu** (tối đa khoảng 140 ký tự hiện trên thẻ), không nhận
@@ -182,7 +190,7 @@ Nếu GitHub Pages vướng thì chuyển cả 3 site sang Cloudflare Pages (3 p
 sites/<site>/
   agents/<tên>.hocon           ← mình viết
   agent-manifest.json          ← mình viết (brand, llm_router, actions, peers)
-  links.json                   ← mình viết (tên gọi → URL mạng đối tác)
+  links.json                   ← mình viết (mạng của chính site)
   site-actions.js              ← đăng ký website_*, gọi vào js/agent/
   site.js                      ← gắn khung chat, chữ hộp xác nhận
   js/agent/                    ← lớp dịch cho agent + định nghĩa action

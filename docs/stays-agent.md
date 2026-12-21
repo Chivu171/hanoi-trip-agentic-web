@@ -279,4 +279,4 @@ Còn lại (giới hạn của model 4B, không phải lỗi code):
   `allowed_peers`, rồi `npm run agents`.
 - `SITES.*.deployed` trong `shared/js/core/sites.js`: link sang Eats và Footsteps trong kết quả
   của agent lấy từ đây.
-- Khi Footsteps có agent: thêm partner thứ hai cho `stays_desk`, như cách làm với Eats.
+- ✅ (22/12) Partner thứ hai `http://127.0.0.1:8002/hanoi_footsteps` cho `stays_desk`: điểm tham quan, tour, thời tiết gần homestay ([footsteps-agent.md](footsteps-agent.md) mục 7). Trước deploy cũng đổi sang URL https.
