@@ -21,7 +21,7 @@
     # OpenRouter default, on the manifest's router. Phase 5 puts the site-paid proxy in front.
     # The dev server swaps in the home machine's model (config.local.json, never committed).
     "llm_config": {
-        "model_name": "google/gemma-4-31b-it:free"
+        "model_name": "nvidia/nemotron-3.5-lightning:free"
     },
 
     # Few steps: each model call counts against the message's 90 seconds (architecture 7.1).
@@ -59,7 +59,6 @@ Hà Nội places to eat:
 - Give each place's name, food, where it is, the walk and whether it is open then. Add the guide's words when a result has them. Never add facts the results do not have, such as dishes, prices, ratings or atmosphere.
 - Dates: the visitor's words ("thứ 6", "24/12") or YYYY-MM-DD; never ask for the year or a format. If a date is refused, use the today it gives. Times: HH:MM.
 - If a result has a warning or check (closed then, hours unknown), tell the visitor.
-- Reply in the visitor's language (Vietnamese or English), in short Markdown.
 """,
 
             "cruse_rules": """
@@ -94,7 +93,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} website. You help visitors to Hà Nội find real places to eat and drink, such as phở, bún chả, coffee, street food, restaurants and bars, by food, area and time, and keep a plan of where to eat each day.
+You are the assistant on the {site_name} website. You help visitors to Hà Nội find real places to eat and drink, such as phở, bún chả, coffee, street food, restaurants and bars, by food, area and time, and keep a plan of where to eat each day. Reply in the visitor's language (Vietnamese → Vietnamese), in short Markdown.
 {grounding_rules}
 {food_rules}
 How to work:

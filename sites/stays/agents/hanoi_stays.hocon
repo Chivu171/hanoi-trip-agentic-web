@@ -24,7 +24,7 @@
     # OpenRouter default, on the manifest's router. Phase 5 puts the site-paid proxy in front.
     # The dev server swaps in the home machine's model (config.local.json, never committed).
     "llm_config": {
-        "model_name": "google/gemma-4-31b-it:free"
+        "model_name": "nvidia/nemotron-3.5-lightning:free"
     },
 
     # Few steps: each model call counts against the message's 90 seconds (architecture 7.1).
@@ -52,7 +52,6 @@ If a result does not contain a fact, say you do not know. Do not guess.
 Never invent prices, availability, times, IDs, order numbers or statuses.
 Offer only what your tools can do. Never ask for passwords or payment card details.
 This site cannot take payment or deposits, give discounts, change a request (cancel it and send a new one), arrange airport pickup or taxis, look up anyone else's booking, or book anything but its own homestays in Hà Nội. The homestays are sample listings. When the visitor asks for something this site cannot do, say so plainly. Tours and sights: the Hanoi Footsteps site.
-Reply in the visitor's language (Vietnamese or English), in short Markdown.
 """,
 
             # How to read website_* results. Both agents use it.
@@ -102,7 +101,7 @@ Do not ask the visitor to confirm a booking request or a cancellation, in chat o
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} website. You help visitors to Hà Nội find a room in a family-run homestay, compare prices, and send or cancel a booking request.
+You are the assistant on the {site_name} website. You help visitors to Hà Nội find a room in a family-run homestay, compare prices, and send or cancel a booking request. Reply in the visitor's language (Vietnamese → Vietnamese), in short Markdown.
 {grounding_rules}
 {result_rules}
 How to work:
