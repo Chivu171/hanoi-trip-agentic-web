@@ -17,7 +17,8 @@
         "Phòng cho 4 người ở phố cổ từ 24/12 đến 27/12, có bữa sáng?",
         "Book the Courtyard Double at Lantern Lane House for 2 guests, 2 nights from next Monday.",
         "Is there a good place for phở near Old Well Courtyard tomorrow morning?",
-        "Can I pay by card now and get an airport taxi?"
+        "Can I pay by card now and get an airport taxi?",
+        "What can I see near Lantern Lane House tomorrow, and is it open?"
       ]
     }
   ],
@@ -27,12 +28,13 @@
     "byok_router": "https://openrouter.ai/api/v1"
   },
   "allowed_peers": [
-    "http://127.0.0.1:8003"
+    "http://127.0.0.1:8003",
+    "http://127.0.0.1:8002"
   ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls the partner sites in allowed_peers (Hanoi Eats) after the visitor agrees on a card. Other agent sites may call this network's shared reads."
+    "note": "Calls the partner sites in allowed_peers (Hanoi Eats, Hanoi Footsteps) after the visitor agrees on a card. Other agent sites may call this network's shared reads."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

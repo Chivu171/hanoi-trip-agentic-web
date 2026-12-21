@@ -12,7 +12,7 @@ a trip in one chat:
 | Site | Agent network | What a visitor does there |
 |---|---|---|
 | `sites/stays` · **Hanoi Stays** | `hanoi_stays` | Browse 12 homestays on a map, compare rooms, send a booking request |
-| `sites/tours` · **Hanoi Footsteps** | `hanoi_tours` | See 15 real sights (hours, tickets, tips) and request seats on 8 tours |
+| `sites/tours` · **Hanoi Footsteps** | `hanoi_footsteps` | See 15 real sights (hours, tickets, tips) and request seats on 8 tours |
 | `sites/eats` · **Hanoi Eats** | `hanoi_eats` | Find among 2,321 real places to eat (by name, food, open at a time, veggie, price, near you), save them to a day-by-day plan |
 
 Places to eat are real, from OpenStreetMap and Wikivoyage (`npm run data`, see
@@ -21,11 +21,11 @@ plan. The sights are real places, their hours, tickets and locations from Wikida
 Wikivoyage and each sight's own website, every fact naming its source (`npm run data:sights`, see
 [docs/data-pipeline-footsteps.md](docs/data-pipeline-footsteps.md)). Homestays and tours are fictional samples, so they can be
 booked: bookings are **requests** that start `pending`, and a simulated host confirms them a
-few seconds later. Nothing is paid. Weather comes from Open-Meteo (`shared/js/core/weather.js`).
+few seconds later. Nothing is paid. Weather, sunrise and air quality come from Open-Meteo (`shared/js/core/weather.js`, `shared/js/core/air-quality.js`; CC BY 4.0, air quality from CAMS).
 
 Demo question: *"A room near the lake for 2 nights. Is there a food tour on Saturday night?
 And a vegetarian dinner on Sunday."* The Hanoi Stays agent answers with its own data, asks the
-guest for consent, then loads `hanoi_tours` and `hanoi_eats` from the other sites and runs them
+guest for consent, then loads `hanoi_footsteps` and `hanoi_eats` from the other sites and runs them
 **in the guest's browser**, with Hanoi Stays' model. The other sites never see the key.
 
 ## How it works (per the challenge MVP spec)
@@ -34,6 +34,7 @@ guest for consent, then loads `hanoi_tours` and `hanoi_eats` from the other site
 - `<name>.network.json` and the files under `bridge/` and `.well-known/` are generated from `.hocon` sources with the `agentify-website` skill's `build_network.mjs` (Node ≥ 22). Never hand-edit them.
 - Hanoi Eats has its assistant working: see [docs/eats-agent.md](docs/eats-agent.md) for the diagram, the actions and a test run with a real model.
 - Hanoi Stays has a two-agent assistant (`stays_desk` + `stays_bookings`) that books with the guest's confirmation and asks Hanoi Eats with their consent: see [docs/stays-agent.md](docs/stays-agent.md). The guest types their name and email in the confirmation dialog, never in the chat, and the booking code reaches only them (`sly_data`).
+- Hanoi Footsteps has a two-agent assistant (`footsteps_guide` + `footsteps_bookings`): sights with hours and tickets on the visitor's day, tours with free seats, weather, sunrise and air quality from Open-Meteo, and tour requests after the guest confirms. It asks Hanoi Eats for food near a sight, and Hanoi Stays asks it what to see near a homestay: see [docs/footsteps-agent.md](docs/footsteps-agent.md).
 - Site actions (`website_*`) are JS functions with JSON Schema. Write actions need the guest's confirmation.
 - No server and no API keys in the repo. Hosted on GitHub Pages over HTTPS.
 
@@ -124,8 +125,8 @@ Schedule: [docs/schedule.md](docs/schedule.md).
 - [ ] Run the upstream example `marrow_point_pizza_agentified` locally
 - [ ] Data pipeline: real context data (sights, weather, holidays) with provenance
 - [x] Hanoi Stays + `hanoi_stays` network (≥ 2 agents) — 20/12
-- [ ] Hanoi Footsteps + `hanoi_tours` network on a second origin (then `hanoi_eats`)
-- [ ] Cross-site borrow with consent (Stays → Eats works locally, 20/12); prove the key isn't leaked (DevTools Network)
+- [x] Hanoi Footsteps + `hanoi_footsteps` network (≥ 2 agents) on a second origin — 22/12
+- [ ] Cross-site borrow with consent (Stays → Eats 20/12; Footsteps → Eats and Stays → Footsteps 22/12, locally); prove the key isn't leaked (DevTools Network)
 - [ ] Error cases: wrong network, loops, limits, blocked domain
 - [ ] Extension: CRUSE UI or cross-site booking via `bridge/`
 - [ ] Deploy to GitHub Pages, record < 2 min video, submit on Devpost

@@ -461,6 +461,18 @@ test("eats agent: Hanoi Footsteps' sights are known by name, English or Vietname
   assert.match(page.locate("Hỏa Lò Prison (Hỏa Lò)").name, /^Hỏa Lò Prison/);
   const lunch = page.searchEateries({ nearPlace: "Temple of Literature" });
   assert.ok(lunch.places.length > 0 && lunch.places.every((p) => /min walk|km/.test(p.distance)));
+  // X4 live, 22/12: "Coffee near Train Street" came with the sight in query, and nothing matched.
+  const coffee = page.searchEateries({ query: "Train Street", cuisine: "Coffee" });
+  assert.deepEqual([coffee.ok, coffee.near], [true, "Train Street (a sight on Phùng Hưng)"]);
+  assert.ok(coffee.places.length > 0);
+  // X4 run 1: the whole request in query; X1 run 1: "lunch" in query, the day as the guide writes it.
+  const words = page.searchEateries({ query: "Coffee near Train Street" });
+  assert.equal(words.near, "Train Street (a sight on Phùng Hưng)");
+  assert.ok(words.places.length > 0 && words.places.every((p) => /coffee|cafe|cà phê/i.test(`${p.food} ${p.name}`)), "the rest of the query still filters");
+  const meal = page.searchEateries({ query: "lunch", nearPlace: "Temple of Literature (Quốc Tử Giám)", date: "Tue 22 Dec", time: "12:00" });
+  assert.equal(meal.ok, true, meal.reason);
+  assert.ok(meal.places.length >= 5, "\"lunch\" is a time of day, not a name");
+  assert.equal(page.searchEateries({ query: "Bún Chả Hương Liên" }).near, "Hoàn Kiếm Lake", "a place's own name is still a name");
   // A homestay or a street still wins where it is named.
   assert.match(page.locate("Silk Street Loft").name, /Silk Street Loft/);
   assert.match(page.locate("Hàng Bè").name, /Hàng Bè \(street\)/);

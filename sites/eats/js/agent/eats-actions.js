@@ -11,7 +11,7 @@ const DATE = { type: "string", maxLength: 30, description: "The visitor's words,
 const TIME = { type: "string", maxLength: 5, description: "HH:MM, Hà Nội time." };
 const PLACE = { type: "string", minLength: 1, maxLength: 80, description: "Its id from a result, or its name and street, e.g. \"Phở 24, Trần Kim Xuyến\"." };
 
-const NEAR_PLACE = { type: "string", maxLength: 80, description: "Instead of near, measure from: a place to eat (name and street, or id), a street or address (\"Hàng Bè\"), a district (\"Cầu Giấy\") or \"lat,lng\"." };
+const NEAR_PLACE = { type: "string", maxLength: 80, description: "Instead of near, measure from: a place to eat (name and street, or id), a sight (\"Train Street\", \"Văn Miếu\"), a homestay, a street or address (\"Hàng Bè\"), a district (\"Cầu Giấy\") or \"lat,lng\"." };
 const NEAR = { type: "string", enum: NEAR_CHOICES, description: "A landmark to measure from: lake (Hoàn Kiếm Lake, default), old-quarter, french-quarter, temple-of-literature, mausoleum (Ba Đình), west-lake, or me (only if the visitor turned on Near me)." };
 
 export const EatsActions = {

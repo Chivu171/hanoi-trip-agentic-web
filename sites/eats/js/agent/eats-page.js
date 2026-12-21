@@ -1,8 +1,8 @@
 import { Calendar } from "../shared/core/calendar.js";
-import { dayOf } from "../shared/core/day-words.js";
+import { dayOf, words } from "../shared/core/day-words.js";
 import { Geo } from "../shared/core/geo.js";
 import { stayPlaceIn } from "../shared/core/stay-places.js";
-import { sightPlaceIn } from "../shared/core/sight-places.js";
+import { sightPlaceIn, sightNames } from "../shared/core/sight-places.js";
 import { OpeningHours } from "../shared/core/opening-hours.js";
 import { EateryFilter } from "../domain/eatery-filter.js";
 import { EateryLinks } from "../domain/eatery-links.js";
@@ -15,6 +15,10 @@ export const SEARCH_LIMIT = 8;
 
 /** Farther than this from Hoàn Kiếm Lake is not Hà Nội any more (as the page's Near me). */
 const HANOI_RADIUS_KM = 40;
+
+/** Words around a sight's name in a query that name no food: "lunch near the …", "ăn trưa gần …". */
+const NOT_FOOD = new Set(["near", "gan", "quanh", "around", "by", "the", "at", "a", "for", "to", "in", "of", "place", "places", "food", "eat",
+  "eating", "lunch", "dinner", "breakfast", "an", "trua", "sang", "toi", "quan", "cho", "o", "dau", "today", "tonight", "tomorrow"]);
 
 /** "near": a landmark id, or "me" for where the visitor is when they turned on "Near me". */
 export const NEAR_CHOICES = [...LANDMARKS.map((l) => l.id), "me"];
@@ -65,6 +69,17 @@ export class EatsPage {
    */
   searchEateries({ query = "", cuisine = "", near = "lake", nearPlace = "", date = "", time = "", openOnly = false, vegetarian = false, sort = "near" } = {}) {
     date = dayOf(date);
+    // "Coffee near Train Street" from the Footsteps assistant: a small model may put the sight
+    // in query, where no place to eat is called that. The sight is where to measure from, and
+    // what is left ("coffee") is the query; meal words alone ("lunch near …") ask for anything.
+    const sight = !nearPlace && sightPlaceIn(query);
+    if (sight) {
+      const named = sightNames(sight).filter((name) => ` ${words(query).join(" ")} `.includes(` ${name} `)).sort((a, b) => b.length - a.length)[0] ?? "";
+      const rest = words(query).filter((w) => !named.split(" ").includes(w) && !NOT_FOOD.has(w));
+      [nearPlace, query] = [sight.name, rest.join(" ")];
+    }
+    // "lunch" alone names no place to eat: it is the time of day (time and date say when).
+    if (words(query).every((w) => NOT_FOOD.has(w))) query = "";
     const where = nearPlace ? this.locate(nearPlace) : this.where(near);
     if (!where.ok) return where;
     if (date && !Calendar.isDate(date)) return refuse({ date: "Write the day like 2026-12-24." });

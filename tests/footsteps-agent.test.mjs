@@ -30,6 +30,7 @@ await pinClock([Calendar]); // Thursday 10 Dec 2026, 09:30
 const SITE = new URL("../sites/tours/", import.meta.url);
 const BASE = "http://localhost:8002";
 const NETWORK = "hanoi_footsteps";
+const EATS = "http://127.0.0.1:8003/hanoi_eats";
 const PLACES = dataset("sites/tours/data/places.json").items;
 const TOURS = dataset("sites/tours/data/tours.json").items;
 /** Most characters one model call may send (system prompt + tool definitions), as the skill's test. */
@@ -114,7 +115,7 @@ test("footsteps agent: two agents; only footsteps_bookings can send or cancel, w
     "Reply in the visitor's language",
     // F1–F7 live, 22/12: English questions were answered in Vietnamese, pulled by the
     // Vietnamese names in the results. The rule now says which language, whatever the data.
-    "the language of their last message (English → English, Vietnamese → Vietnamese), even when results hold Vietnamese names",
+    "the language of their last message (English → English, Vietnamese → Vietnamese), even when results or partners use Vietnamese",
     "Safety:",
   ]) assert.ok(guide.instructions.includes(rule), `guide instructions lost: ${rule}`);
   assert.ok((loaded.config.max_steps ?? 12) <= 8);
@@ -137,6 +138,16 @@ test("footsteps agent: the tour code is private: kept for the chat, never sent t
   assert.equal(guide.allow.to_downstream, undefined);
   assert.equal(loaded.manifest.peer_policy.mode, "closed");
   assert.deepEqual(otherPeers(loaded.manifest.allowed_peers), [], "only this machine's dev sites until deploy");
+  // Step 2: Hanoi Eats is the one partner, named on the consent card.
+  assert.ok(guide.tools.includes(EATS));
+  assert.equal(loaded.config.link_labels[EATS], "Hanoi Eats");
+  assert.deepEqual(loaded.manifest.allowed_peers, [new URL(EATS).origin]);
+  const ctx = context(loaded, await registry(), new ScriptedModel([]), decline);
+  const remote = (await tools(loaded, ctx)).get("hanoi_eats");
+  assert.deepEqual([remote.kind, remote.url, remote.label], ["remote", EATS, "Hanoi Eats"]);
+  for (const rule of ["THEN in the same turn ask hanoi_eats, in the visitor's language, with the food, place, street, day and time (breakfast 07:00, lunch 12:00, dinner 19:00 if not said)", "Never ask the visitor for a time first.", "Never put names, emails, phone numbers or booking codes in a request."]) {
+    assert.ok(guide.instructions.includes(rule), `guide instructions lost: ${rule}`);
+  }
 });
 
 /** allowed_peers that are not this machine's dev servers. */

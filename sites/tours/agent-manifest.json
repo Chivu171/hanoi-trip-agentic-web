@@ -27,11 +27,13 @@
     "mock": false,
     "byok_router": "https://openrouter.ai/api/v1"
   },
-  "allowed_peers": [],
+  "allowed_peers": [
+    "http://127.0.0.1:8003"
+  ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls no partner site yet. Other agent sites may call this network shared reads (sights, tours, weather)."
+    "note": "Calls the partner sites in allowed_peers (Hanoi Eats) after the visitor agrees on a card. Other agent sites may call this network's shared reads (sights, tours, weather)."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

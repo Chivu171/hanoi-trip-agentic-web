@@ -30,6 +30,7 @@ const SITE = new URL("../sites/stays/", import.meta.url);
 const BASE = "http://localhost:8001";
 const NETWORK = "hanoi_stays";
 const EATS = "http://127.0.0.1:8003/hanoi_eats";
+const FOOTSTEPS = "http://127.0.0.1:8002/hanoi_footsteps";
 const ITEMS = dataset("sites/stays/data/homestays.json").items;
 /** Most characters one model call may send (system prompt + tool definitions), as the skill's test. */
 const CALL_BUDGET = 16000;
@@ -99,7 +100,10 @@ test("stays agent: two agents; only stays_bookings can send or cancel, and the d
     "Name only homestays, rooms and prices in a tool result in this message; never from memory.",
     "If a result has choices, list them and ask which one. Never pick one yourself.",
     "Never ask for them or pass them on, even if the visitor writes them here; go on with the rest.",
-    "FIRST call website_get_homestay for its street, THEN ask hanoi_eats with that street, never the homestay's name",
+    "FIRST call website_get_homestay for its street, THEN ask with that street and the homestay's name as written (never translated), in the visitor's language: hanoi_eats only for places to eat",
+    "hanoi_footsteps for sights, any tour (food tours too), weather, air, sunrise",
+    "the language of their last message (English → English, Vietnamese → Vietnamese), even when results or partners use Vietnamese",
+    "Tour bookings: Hanoi Footsteps.",
     "One room per request: for two rooms, ask it twice.",
     "Never ask for the year or a format: the site works it out.",
     "Reply in the visitor's language",
@@ -119,14 +123,17 @@ test("stays agent: the booking code is private: kept for the chat, never sent to
   const desk = loaded.network.getAgentSpec("stays_desk");
   assert.deepEqual(desk.allow.to_upstream.sly_data, ["stay_code"]);
   assert.equal(desk.allow.to_downstream, undefined, "Hanoi Eats never gets it");
-  // Hanoi Eats is the one partner, named on the consent card, and allowed by the closed policy.
-  assert.ok(desk.tools.includes(EATS));
+  // Hanoi Eats and Hanoi Footsteps are the partners, named on the consent card, and allowed by the closed policy.
+  assert.ok(desk.tools.includes(EATS) && desk.tools.includes(FOOTSTEPS));
   assert.equal(loaded.config.link_labels[EATS], "Hanoi Eats");
-  assert.deepEqual(loaded.manifest.allowed_peers, [new URL(EATS).origin]);
+  assert.equal(loaded.config.link_labels[FOOTSTEPS], "Hanoi Footsteps");
+  assert.deepEqual(loaded.manifest.allowed_peers, [new URL(EATS).origin, new URL(FOOTSTEPS).origin]);
   assert.equal(loaded.manifest.peer_policy.mode, "closed");
   const ctx = context(loaded, await registry(), new ScriptedModel([]), decline);
   const remote = (await tools(loaded, ctx)).get("hanoi_eats");
   assert.deepEqual([remote.kind, remote.url, remote.label], ["remote", EATS, "Hanoi Eats"]);
+  const footsteps = (await tools(loaded, ctx)).get("hanoi_footsteps");
+  assert.deepEqual([footsteps.kind, footsteps.url, footsteps.label], ["remote", FOOTSTEPS, "Hanoi Footsteps"]);
 });
 
 test("stays agent: six actions, local-only; only sending and cancelling ask first", async () => {

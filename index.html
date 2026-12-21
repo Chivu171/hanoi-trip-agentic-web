@@ -46,7 +46,7 @@
           <path id="e-tf" d="M760 165 C 790 200, 790 220, 760 245" class="edge thin"/>
           <path id="e-llm" d="M200 270 L 200 395" class="edge key"/>
 
-          <g class="edge-label"><rect x="398" y="98" width="164" height="28" rx="14"/><text x="480" y="117">borrow hanoi_tours ✓ consent</text></g>
+          <g class="edge-label"><rect x="386" y="98" width="188" height="28" rx="14"/><text x="480" y="117">borrow hanoi_footsteps ✓ consent</text></g>
           <g class="edge-label"><rect x="398" y="288" width="164" height="28" rx="14"/><text x="480" y="307">borrow hanoi_eats ✓ consent</text></g>
           <g class="edge-label key"><rect x="214" y="358" width="208" height="28" rx="14"/><text x="318" y="377">model calls + key go only here</text></g>
 
@@ -68,7 +68,7 @@
             <circle cx="740" cy="110" r="60" fill="url(#g-tours)"/>
             <text x="740" y="102" class="node-title small">Hanoi Footsteps</text>
             <text x="740" y="122" class="node-sub">Sights &amp; tours</text>
-            <text x="740" y="140" class="node-net">hanoi_tours</text>
+            <text x="740" y="140" class="node-net">hanoi_footsteps</text>
           </a>
           <a class="node" data-site="eats" href="#">
             <circle cx="740" cy="290" r="68" fill="url(#g-eats)" filter="url(#glow)" opacity=".55"/>
@@ -105,7 +105,7 @@
             <span class="badge">Borrowed</span>
             <h3>Hanoi Footsteps</h3>
             <p>15 real sights with hours, tickets and tips, plus 8 tours with schedules and seats left.</p>
-            <dl><dt>Agent network</dt><dd><code>hanoi_tours</code></dd><dt>Draft actions</dt><dd>places · departures · quote · request · look up · cancel</dd></dl>
+            <dl><dt>Agent network</dt><dd><code>hanoi_footsteps</code></dd><dt>Actions</dt><dd>sights · one sight · tours · one tour · weather + air · my requests · request · cancel</dd></dl>
             <span class="open">Open site →</span>
           </a>
           <a class="site-card eats" data-site="eats" href="#">
@@ -125,7 +125,7 @@
         <ol class="steps">
           <li><span class="n">1</span><h3>Own data</h3><p>The Hanoi Stays agent searches homestays with its own site actions and shortlists rooms near Hoàn Kiếm.</p></li>
           <li><span class="n">2</span><h3>Consent</h3><p>Tours are outside its job. It asks: <em>“Ask Hanoi Footsteps and Hanoi Eats?”</em> The guest taps Allow.</p></li>
-          <li><span class="n">3</span><h3>Borrow</h3><p>The browser loads <code>hanoi_tours</code> from the tours origin and runs it locally, with Hanoi Stays' model. Same for <code>hanoi_eats</code>.</p></li>
+          <li><span class="n">3</span><h3>Borrow</h3><p>The browser loads <code>hanoi_footsteps</code> from the tours origin and runs it locally, with Hanoi Stays' model. Same for <code>hanoi_eats</code>.</p></li>
           <li><span class="n">4</span><h3>Confirm writes</h3><p>Each request (room, tour, table) needs the guest's click. The model can't confirm for them.</p></li>
           <li><span class="n">5</span><h3>Prove it</h3><p>DevTools → Network: no key and no guest details go to the other sites. Then the error cases.</p></li>
         </ol>

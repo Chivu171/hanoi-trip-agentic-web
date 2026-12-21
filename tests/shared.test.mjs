@@ -190,6 +190,8 @@ test("day words: parts of the day and spans of days (Footsteps live run, 22/12)"
   const { Calendar } = await import("../shared/js/core/calendar.js");
   Calendar.fixedToday = "2026-12-10"; // a Thursday
   for (const [said, day] of [["sáng mai", "2026-12-11"], ["tối nay", "2026-12-10"], ["tomorrow morning", "2026-12-11"], ["chiều mai", "2026-12-11"]]) assert.equal(dayOf(said), day, said);
+  // X1 step 2 run 1: the Footsteps guide wrote "Tue 22 Dec" to Hanoi Eats, which refused it.
+  for (const said of ["Fri 25 Dec", "Fri, 25 Dec 2026", "Friday 25 December", "Tue 22 Dec"]) assert.equal(dayOf(said), said.startsWith("Tue") ? "2026-12-22" : "2026-12-25", said);
   assert.deepEqual(spanOf("this week"), { from: "2026-12-10", until: "2026-12-13" });
   assert.deepEqual(spanOf("tuần này"), { from: "2026-12-10", until: "2026-12-13" });
   assert.deepEqual(spanOf("cuối tuần này"), { from: "2026-12-12", until: "2026-12-13" });

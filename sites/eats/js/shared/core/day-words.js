@@ -74,7 +74,8 @@ export function dayOf(date) {
   const dmy = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(String(date ?? "").trim());
   if (dmy) date = `${dmy[3] ?? "0000"}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
   else {
-    const named = monthDay(all.filter((w) => !FILLERS.has(w)));
+    // "Fri 25 Dec", "Tue, 22 Dec 2026": another site's assistant writes the weekday too; the date wins.
+    const named = monthDay(all.filter((w) => !FILLERS.has(w) && !WEEKDAYS.has(w)));
     if (named) date = named;
   }
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date ?? "")) || date.slice(0, 4) >= today.slice(0, 4)) return date;
