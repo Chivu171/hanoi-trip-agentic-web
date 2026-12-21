@@ -92,7 +92,7 @@ sequenceDiagram
   R->>S: hỏi xác nhận
   S->>K: hộp: phòng, ngày, giá từng đêm, hạn huỷ miễn phí + ô tên, email
   K->>S: gõ tên + email, bấm "Send the request"
-  S->>S: kiểm tra tên, email theo luật của form; lưu yêu cầu
+  S->>S: kiểm tra tên, email theo luật của form, rồi lưu yêu cầu
   S-->>R: kết quả {ok, phòng, ngày, tổng tiền} + sly_data {stay_code}
   R->>R: tách stay_code ra khỏi kết quả
   R-->>M: kết quả KHÔNG có mã, KHÔNG có tên

@@ -145,7 +145,8 @@ function handler(dir, port, llm) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const hosts = (process.env.BIND || "127.0.0.1").split(/\s+/).filter(Boolean);
-  const llm = localLlm();
+  // LOCAL_LLM=off: ignore config.local.json, as the deployed sites (visitors bring a key in ⚙).
+  const llm = process.env.LOCAL_LLM === "off" ? null : localLlm();
   if (llm) console.log(`Default model (config.local.json): ${llm.model ?? "as each network says"} at ${llm.base_url}`);
   for (const host of hosts) {
     for (const { port, dir } of SITES) {

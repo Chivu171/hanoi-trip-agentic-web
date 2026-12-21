@@ -6,7 +6,7 @@ import { AMENITIES } from "../domain/amenities.js";
  * other agent sites, with the same names and input, so the network's instructions fit both.
  * Each one only wraps StaysPage: the rules stay in StayService.
  */
-const DATE = { type: "string", maxLength: 30, description: "The day as the visitor said it (\"15/1\", \"Dec 27\", \"thứ 6\", \"tomorrow\") or YYYY-MM-DD. The site works out the year: never ask for it." };
+const DATE = { type: "string", maxLength: 30, description: "The visitor's words, unchanged (\"Jan 8\", \"thứ 6\", \"15/1\", \"tomorrow\") or YYYY-MM-DD. 1/8 is 1 August. The site works out the year: never ask for it." };
 const DATES = {
   checkIn: { ...DATE, description: `Check-in day. ${DATE.description}` },
   checkOut: { ...DATE, description: "Check-out day, if given. Or nights." },
