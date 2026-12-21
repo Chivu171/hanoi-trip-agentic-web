@@ -89,7 +89,7 @@ test("eats agent: the network is valid and keeps its grounding and Hà Nội foo
     "Never say such a place is open or closed; say its hours are not known.",
     "say to check before going",
     "Do not ask the visitor to confirm an irreversible action",
-    "Use as few tool calls as you can",
+    "Use few tool calls. Never repeat a call with the same input.", "run tours (food tours: Hanoi Footsteps)",
     "Results of earlier messages are gone: name the place, without asking.",
     "several places match the name the visitor gave, list them with where each is and ask which one",
     "Name only places that are in a tool result in this message; never list places from memory.",
@@ -472,6 +472,10 @@ test("eats agent: Hanoi Footsteps' sights are known by name, English or Vietname
   const meal = page.searchEateries({ query: "lunch", nearPlace: "Temple of Literature (Quốc Tử Giám)", date: "Tue 22 Dec", time: "12:00" });
   assert.equal(meal.ok, true, meal.reason);
   assert.ok(meal.places.length >= 5, "\"lunch\" is a time of day, not a name");
+  // X1 run 2: "Lunch … today" with no time was checked at the time now (04:28): all "closed".
+  assert.match(page.searchEateries({ query: "lunch near Temple of Literature", date: "today" }).when, /at 12:00$/);
+  assert.match(page.searchEateries({ query: "ăn sáng gần Lăng Bác" }).when, /at 07:00$/);
+  assert.match(page.searchEateries({ query: "phở", time: "09:30" }).when, /at 09:30$/, "a time given wins");
   assert.equal(page.searchEateries({ query: "Bún Chả Hương Liên" }).near, "Hoàn Kiếm Lake", "a place's own name is still a name");
   // A homestay or a street still wins where it is named.
   assert.match(page.locate("Silk Street Loft").name, /Silk Street Loft/);

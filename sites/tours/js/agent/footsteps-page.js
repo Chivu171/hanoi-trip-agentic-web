@@ -166,7 +166,8 @@ export class FootstepsPage {
         continue;
       }
       tours.push({
-        name: tour.name, category: tour.category, start: tour.start, hours: tour.hours,
+        // X13 live, 22/12: "bánh mì near the meeting point" needs the street without another call.
+        name: tour.name, category: tour.category, start: tour.start, hours: tour.hours, meetingPoint: tour.meetingPoint.name,
         pricePerPerson: Money.vnd(tour.price), totalFor: `${count} × ${Money.vnd(tour.price)} = ${Money.vnd(tour.price * count)}`,
         departures: departures.map((d) => `${Calendar.short(d.date)}: ${seatsText(d.seatsLeft, count)}`),
         ...(tour.diets.length > 1 ? { diets: tour.diets } : {}),

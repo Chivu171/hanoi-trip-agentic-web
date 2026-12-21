@@ -20,6 +20,9 @@ const HANOI_RADIUS_KM = 40;
 const NOT_FOOD = new Set(["near", "gan", "quanh", "around", "by", "the", "at", "a", "for", "to", "in", "of", "place", "places", "food", "eat",
   "eating", "lunch", "dinner", "breakfast", "an", "trua", "sang", "toi", "quan", "cho", "o", "dau", "today", "tonight", "tomorrow"]);
 
+/** A meal in a query, and the time to check opening hours at when none is given. */
+const MEAL_TIMES = [[/ (breakfast|an sang|bua sang) /, "07:00"], [/ (lunch|an trua|bua trua) /, "12:00"], [/ (dinner|supper|an toi|bua toi) /, "19:00"]];
+
 /** "near": a landmark id, or "me" for where the visitor is when they turned on "Near me". */
 export const NEAR_CHOICES = [...LANDMARKS.map((l) => l.id), "me"];
 
@@ -69,6 +72,9 @@ export class EatsPage {
    */
   searchEateries({ query = "", cuisine = "", near = "lake", nearPlace = "", date = "", time = "", openOnly = false, vegetarian = false, sort = "near" } = {}) {
     date = dayOf(date);
+    // "Lunch near the Temple of Literature" (X1, 22/12) was checked against the time now, 04:28:
+    // a meal named without a time means that meal's usual time.
+    if (!time) time = MEAL_TIMES.find(([said]) => said.test(` ${words(query).join(" ")} `))?.[1] ?? "";
     // "Coffee near Train Street" from the Footsteps assistant: a small model may put the sight
     // in query, where no place to eat is called that. The sight is where to measure from, and
     // what is left ("coffee") is the query; meal words alone ("lunch near …") ask for anything.

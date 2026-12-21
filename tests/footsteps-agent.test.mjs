@@ -387,6 +387,8 @@ test("footsteps agent: every sight is known by name and point to the other sites
 
 test("footsteps agent: bugs from the live run of 22/12, one check each", async () => {
   const page = freshPage({ weather: fixedForecast([DAY, { ...DAY, date: "2026-12-12" }, { ...DAY, date: "2026-12-13" }]) });
+  // X13: "bánh mì near the street food tour's meeting point": the search gives the meeting point.
+  assert.equal(page.searchTours({ category: "Food", date: "saturday" }).tours.find((t) => t.name === "Old Quarter Street Food Night").meetingPoint, "Corner of Hàng Bạc and Mã Mây");
   // F20: "sáng mai" (tomorrow morning) was "not a day".
   assert.equal(page.checkBooking({ tour: "dawn walk", date: "sáng mai", people: 2 }).view.date, "2026-12-11 (Fri, 11 Dec 2026)");
   // F21: "this week" was refused; it is today to Sunday.
