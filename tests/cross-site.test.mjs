@@ -284,6 +284,17 @@ test("a room or tour read shared with another site says it is booked only on its
   assert.equal((await tours.find((d) => d.name === "get_weather").execute({ date: "2026-12-12" })).bookOn, undefined, "weather books nothing");
 });
 
+test("a place read shared with another site says it is saved to a plan only on Hanoi Eats' page (SE14 live, 24/12)", async () => {
+  const eats = [];
+  await eatsBridge.registerActions({ register: (d) => eats.push(d) }, dataset("sites/eats/data/eateries.json").items);
+  const found = await eats.find((d) => d.name === "search_eateries").execute({ cuisine: "Coffee", nearPlace: "Hàng Bè" });
+  assert.match(found.saveOn, /only on the Hanoi Eats page, http:\/\/\[::1\]:8003\/: the site asking cannot save one/);
+  assert.match((await eats.find((d) => d.name === "plan_food_day").execute({ date: "2026-12-12" })).saveOn, /Hanoi Eats page/);
+  const refused = await eats.find((d) => d.name === "get_eatery").execute({ place: "Nowhere Diner Xyz" });
+  assert.equal(refused.ok, false);
+  assert.equal(refused.saveOn, undefined, "a refusal stays as it is");
+});
+
 test("stays through the bridge: an unknown place also asks a calling partner for its street (live run 2)", async () => {
   const defs = [];
   await staysBridge.registerActions({ register: (d) => defs.push(d) }, dataset("sites/stays/data/homestays.json").items);

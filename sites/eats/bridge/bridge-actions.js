@@ -8,6 +8,7 @@ import { TripPlan } from "../js/domain/trip-plan.js";
 import { EatsService } from "../js/services/eats-service.js";
 import { EatsPage } from "../js/agent/eats-page.js";
 import { EatsActions } from "../js/agent/eats-actions.js";
+import { siteUrl } from "../js/shared/core/sites.js";
 
 /**
  * Every site on the web. The reads return only what the public page shows (real places from
@@ -34,7 +35,17 @@ export async function bridgePage(items) {
 export async function registerActions(actions, items) {
   const page = await bridgePage(items);
   const shared = { availability: "bridge", callerOrigins: EVERY_SITE };
-  actions.register(EatsActions.search(page, page.cuisineNames(), shared));
-  actions.register(EatsActions.eatery(page, shared));
-  actions.register(EatsActions.foodDay(page, shared));
+  for (const action of [EatsActions.search(page, page.cuisineNames(), shared), EatsActions.eatery(page, shared), EatsActions.foodDay(page, shared)]) {
+    actions.register(savedOnlyHere(action));
+  }
+}
+
+/**
+ * A read shared with another site says where a place is saved to a plan: only on this site's
+ * page, and no site books a table (SE14 live, 24/12: asked from Stays to save Phở Thìn, Eats
+ * listed the branches and never said where saving is done). As Stays' and Footsteps' bookOn.
+ */
+export function savedOnlyHere(action) {
+  const saveOn = `Places are saved to a food plan only on the Hanoi Eats page, ${siteUrl("eats")}: the site asking cannot save one, and no site books tables. Give the visitor this link.`;
+  return { ...action, execute: async (args) => { const result = await action.execute(args); return result?.ok === false ? result : { ...result, saveOn }; } };
 }
