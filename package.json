@@ -13,6 +13,7 @@
     "data": "node scripts/data/run.mjs",
     "data:sights": "node scripts/data/sights.mjs",
     "agents": "./scripts/build-agents.sh",
-    "runtime": "./scripts/copy-runtime.sh"
+    "runtime": "./scripts/copy-runtime.sh",
+    "data:streets": "node scripts/data/streets.mjs"
   }
 }

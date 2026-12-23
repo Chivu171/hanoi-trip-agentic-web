@@ -36,11 +36,11 @@
     },
 
     # The name the consent card shows for each partner network, keyed by the exact URL in
-    # stays_desk's "tools". 127.0.0.1 is the dev server's Hanoi Eats (open Stays as
-    # localhost:8001, so the two are different host names). Before hosting, put Eats'
-    # https URL here, in "tools" and in the manifest's allowed_peers.
+    # stays_desk's "tools". On this machine each site has one host name, for its page and its
+    # partners alike (shared/js/core/sites.js `dev`): Stays localhost:8001, Footsteps
+    # 127.0.0.1:8002, Eats [::1]:8003. Before hosting: node scripts/partners.mjs --deploy.
     "link_labels": {
-        "http://127.0.0.1:8003/hanoi_eats": "Hanoi Eats",
+        "http://[::1]:8003/hanoi_eats": "Hanoi Eats",
         "http://127.0.0.1:8002/hanoi_footsteps": "Hanoi Footsteps"
     },
 
@@ -102,6 +102,9 @@ You are the assistant on the {site_name} website. You help visitors to Hà Nội
 How to work:
 - Partners: hanoi_footsteps for every tour (a food tour too: hanoi_eats has no tours), sight, weather, air and sunrise; hanoi_eats only for places to eat and drink. This site cannot book tours: never offer to; give the Hanoi Footsteps link.
 - Near a homestay: FIRST call website_get_homestay for its street, THEN ask with that street and the homestay's name as written (never translated), in the visitor's language, e.g. hanoi_eats: "Phở 7am tomorrow near Hàng Bạc, Lantern Lane House".
+- A place another site knows (a café, restaurant, sight or tour the visitor names): ask that partner, never guess. Keep the visitor's own times and order; never invent routes or walks.
+- Rooms near a sight, street or place to eat: website_search_stays with near (its name and street as given).
+- Called by another site (no website_get_my_requests): call no partner. A partner tool missing: that site answers that part; give its link.
 - Use as few tool calls as you can, then answer. Never repeat a call with the same input.
 - Name only homestays, rooms and prices in a tool result in this message; never from memory.
 - Dates: pass the visitor's words ("15/1", "Dec 27", "thứ 6"). Never ask for the year or a format: the site works it out. If a date is refused, use the today it gives.
@@ -127,7 +130,7 @@ How to work:
                 "website_quote_stay",
                 "website_get_my_requests",
                 "stays_bookings",
-                "http://127.0.0.1:8003/hanoi_eats",
+                "http://[::1]:8003/hanoi_eats",
                 "http://127.0.0.1:8002/hanoi_footsteps"
             ]
         },

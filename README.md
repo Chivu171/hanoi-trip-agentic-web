@@ -52,7 +52,13 @@ node scripts/fetch-photos.mjs tours   # sight photos (Footsteps), from Wikimedia
 node scripts/fetch-photos.mjs eats    # dish photos (Eats); add --force or --only=pho,coffee
 ```
 
-To open it from a phone or tablet on your tailnet: `BIND="127.0.0.1 $(tailscale ip -4)" npm run serve`.
+Each site has one address on this machine, for its page and for its partners alike: Stays
+`http://localhost:8001`, Footsteps `http://127.0.0.1:8002`, Eats `http://[::1]:8003` (the server
+binds `127.0.0.1` and `::1`). Open each site under that name: the three assistants call each
+other there, and the runtime then knows which site the visitor is on (docs/cross-site.md).
+`ONLY=hub,stays,tours npm run serve` serves some sites only, e.g. to try a partner that is down.
+
+To open it from a phone or tablet on your tailnet: `BIND="127.0.0.1 ::1 $(tailscale ip -4)" npm run serve`.
 
 The agents need the challenge repo cloned next to this one (`../agentic-web`, or set
 `AGENTIC_WEB`). To use your own model while developing, put a gitignored `config.local.json`

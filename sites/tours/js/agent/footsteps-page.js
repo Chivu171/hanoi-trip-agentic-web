@@ -9,6 +9,8 @@ import { siteUrl } from "../shared/core/sites.js";
 import { dayOf, spanOf, words, todayLine } from "../shared/core/day-words.js";
 import { SIGHT_PLACES, sightNames, sightPlaceIn } from "../shared/core/sight-places.js";
 import { STAY_PLACES, stayPlaceIn } from "../shared/core/stay-places.js";
+import { streetPointIn } from "../shared/core/street-points.js";
+import { askPartnerHint } from "../shared/core/partner-hint.js";
 import { WeatherService } from "../shared/core/weather.js";
 import { AirQualityService } from "../shared/core/air-quality.js";
 import { TourRules } from "../domain/tour-rules.js";
@@ -366,7 +368,7 @@ export class FootstepsPage {
     };
     const best = bestMatches(text, all, names);
     if (!best.length) {
-      return refuse({ place: `Hanoi Footsteps has no sight called "${text}". It knows: ${all.map((p) => p.name).join("; ")}.` });
+      return refuse({ place: `Hanoi Footsteps has no sight called "${text}". It knows: ${all.map((p) => p.name).join("; ")}. ${askPartnerHint(text, "tours")}` });
     }
     if (best.length === 1) return { ok: true, place: best[0] };
     return {
@@ -383,7 +385,7 @@ export class FootstepsPage {
     const names = (tour) => [words(tour.name).join(" "), ...(TOUR_ALIASES[tour.id] ?? [])];
     const best = bestMatches(text, all, names);
     if (!best.length) {
-      return refuse({ tour: `Hanoi Footsteps has no tour called "${text}". Its tours: ${all.map((t) => t.name).join("; ")}.` });
+      return refuse({ tour: `Hanoi Footsteps has no tour called "${text}". Its tours: ${all.map((t) => t.name).join("; ")}. ${askPartnerHint(text, "tours")}` });
     }
     if (best.length === 1) return { ok: true, tour: best[0] };
     return {
@@ -420,15 +422,31 @@ export class FootstepsPage {
 
   /**
    * Somewhere to measure from: a sight ("Văn Miếu"), a Hanoi Stays homestay or its street
-   * ("Lantern Lane House", "Hàng Bạc"), an area ("Old Quarter"), a sight's street, or "lat,lng".
+   * ("Lantern Lane House", "Hàng Bạc"), an area ("Old Quarter"), a sight's street, a street of
+   * Hanoi Eats' places ("Lò Đúc"), or "lat,lng". Another site's assistant may wrap it in words:
+   * "Phở Thìn (Lò Đúc, 21.0171,105.8556)": a point in it wins, then the whole text, then each part.
    */
   locate(text) {
     const said = String(text ?? "").trim();
-    const coords = /^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/.exec(said);
+    const coords = /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(said) ?? /^(-?\d{1,2})\s*,\s*(-?\d{1,3})$/.exec(said);
     if (coords) {
       const point = { lat: Number(coords[1]), lng: Number(coords[2]) };
-      return Geo.distanceKm(point, Geo.LAKE) <= 30 ? { ok: true, point, name: "that point" } : refuse({ near: "That point is outside Hà Nội." });
+      const name = said.replace(coords[0], "").replace(/[\s,;]*\)/, ")").replace(/\(\s*\)/, "").replace(/[\s,;]+$/, "").trim();
+      return Geo.distanceKm(point, Geo.LAKE) <= 30 ? { ok: true, point, name: name || "that point" } : refuse({ near: "That point is outside Hà Nội." });
     }
+    const first = this.locateOnce(said);
+    if (first.ok) return first;
+    const parts = said.replace(/[()]/g, ",").split(/[,;]/)
+      .map((part) => part.trim().replace(/^(gần|near|khu vực|quanh|around|phố|street)\s+/i, "").trim())
+      .filter((part) => part && part !== said);
+    for (const part of parts) {
+      const found = this.locateOnce(part);
+      if (found.ok) return found;
+    }
+    return refuse({ near: `We can't place "${said}". Use a sight's name, a Hanoi Stays homestay or a street (such as Hàng Bạc or Lò Đúc), an area (Old Quarter, French Quarter, West Lake) or lat,lng. ${askPartnerHint(said, "tours")}` });
+  }
+
+  locateOnce(said) {
     const folded = ` ${words(said).join(" ")} `;
     const stay = stayPlaceIn(said);
     if (stay) return { ok: true, point: stay.point, name: `${stay.name} (${stay.street})` };
@@ -441,10 +459,12 @@ export class FootstepsPage {
     if (stayStreet) return { ok: true, point: stayStreet.point, name: `${stayStreet.street} street` };
     const sightStreet = SIGHT_PLACES.find((s) => folded.includes(` ${street(s.street)} `));
     if (sightStreet) return { ok: true, point: sightStreet.point, name: `${sightStreet.street} street` };
+    const eatsStreet = streetPointIn(said);
+    if (eatsStreet) return { ok: true, point: eatsStreet.point, name: `${eatsStreet.street} street` };
     // Last, a sight with a typo in its name ("tempel of literture").
     const place = this.resolvePlace(said);
     if (place.ok) return { ok: true, point: place.place.location, name: place.place.name };
-    return refuse({ near: `We can't place "${said}". Use a sight's name, a Hanoi Stays homestay or its street (such as Hàng Bạc), an area (Old Quarter, French Quarter, West Lake) or lat,lng.` });
+    return { ok: false };
   }
 
   // ---- helpers ----

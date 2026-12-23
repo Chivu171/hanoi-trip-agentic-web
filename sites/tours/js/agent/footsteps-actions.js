@@ -21,7 +21,7 @@ export const FootstepsActions = {
         additionalProperties: false,
         properties: {
           date: { ...DATE, description: `The day to visit. Default today. ${DATE.description}` },
-          near: { type: "string", maxLength: 80, description: "Where to measure walks from, if the visitor said: a sight, a homestay, a street or an area." },
+          near: { type: "string", maxLength: 80, description: "Where to measure walks from, if said: a sight, a homestay, a street, a place to eat with its street, an area or lat,lng." },
           category: { type: "string", enum: page.placeCategories(), description: "Only when the visitor asks for that kind of place." },
           freeOnly: { type: "boolean", description: "Only free sights." },
           indoorOnly: { type: "boolean", description: "Only sights under a roof (rain)." },

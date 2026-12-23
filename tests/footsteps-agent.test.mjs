@@ -28,9 +28,10 @@ import { AssistantMount } from "../sites/tours/site.js";
 await pinClock([Calendar]); // Thursday 10 Dec 2026, 09:30
 
 const SITE = new URL("../sites/tours/", import.meta.url);
-const BASE = "http://localhost:8002";
+const BASE = "http://127.0.0.1:8002";
 const NETWORK = "hanoi_footsteps";
-const EATS = "http://127.0.0.1:8003/hanoi_eats";
+const EATS = "http://[::1]:8003/hanoi_eats";
+const STAYS = "http://localhost:8001/hanoi_stays";
 const PLACES = dataset("sites/tours/data/places.json").items;
 const TOURS = dataset("sites/tours/data/tours.json").items;
 /** Most characters one model call may send (system prompt + tool definitions), as the skill's test. */
@@ -139,13 +140,15 @@ test("footsteps agent: the tour code is private: kept for the chat, never sent t
   assert.equal(guide.allow.to_downstream, undefined);
   assert.equal(loaded.manifest.peer_policy.mode, "closed");
   assert.deepEqual(otherPeers(loaded.manifest.allowed_peers), [], "only this machine's dev sites until deploy");
-  // Step 2: Hanoi Eats is the one partner, named on the consent card.
-  assert.ok(guide.tools.includes(EATS));
+  // Full mesh (23/12): Hanoi Eats and Hanoi Stays are the partners, named on the consent card.
+  assert.ok(guide.tools.includes(EATS) && guide.tools.includes(STAYS));
   assert.equal(loaded.config.link_labels[EATS], "Hanoi Eats");
-  assert.deepEqual(loaded.manifest.allowed_peers, [new URL(EATS).origin]);
+  assert.equal(loaded.config.link_labels[STAYS], "Hanoi Stays");
+  assert.deepEqual(loaded.manifest.allowed_peers, [new URL(EATS).origin, new URL(STAYS).origin]);
   const ctx = context(loaded, await registry(), new ScriptedModel([]), decline);
-  const remote = (await tools(loaded, ctx)).get("hanoi_eats");
-  assert.deepEqual([remote.kind, remote.url, remote.label], ["remote", EATS, "Hanoi Eats"]);
+  const table = await tools(loaded, ctx);
+  assert.deepEqual(["hanoi_eats", "hanoi_stays"].map((name) => [table.get(name).kind, table.get(name).url, table.get(name).label]),
+    [["remote", EATS, "Hanoi Eats"], ["remote", STAYS, "Hanoi Stays"]]);
   for (const rule of ["THEN in the same turn ask hanoi_eats, in the visitor's language, with the food, place, street, day and time (breakfast 07:00, lunch 12:00, dinner 19:00 if not said)", "Never ask the visitor for a time first.", "Never put names, emails, phone numbers or booking codes in a request."]) {
     assert.ok(guide.instructions.includes(rule), `guide instructions lost: ${rule}`);
   }
@@ -153,7 +156,7 @@ test("footsteps agent: the tour code is private: kept for the chat, never sent t
 
 /** allowed_peers that are not this machine's dev servers. */
 function otherPeers(peers) {
-  return peers.filter((peer) => !/^http:\/\/127\.0\.0\.1:800[0-3]$/.test(peer));
+  return peers.filter((peer) => !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\]):800[0-3]$/.test(peer));
 }
 
 test("footsteps agent: eight actions, local-only; only requesting and cancelling ask first; no contact fields", async () => {

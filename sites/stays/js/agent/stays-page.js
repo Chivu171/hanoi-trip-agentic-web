@@ -6,6 +6,9 @@ import { HOLDING } from "../shared/core/request-ledger.js";
 import { hasErrors } from "../shared/core/result.js";
 import { siteUrl } from "../shared/core/sites.js";
 import { dayOf, words, todayLine } from "../shared/core/day-words.js";
+import { SIGHT_PLACES, sightPlaceIn } from "../shared/core/sight-places.js";
+import { streetPointIn } from "../shared/core/street-points.js";
+import { askPartnerHint } from "../shared/core/partner-hint.js";
 import { amenityLabel } from "../domain/amenities.js";
 import { StayRules } from "../domain/stay-rules.js";
 import { StayPricing } from "../domain/stay-pricing.js";
@@ -51,29 +54,39 @@ export class StaysPage {
 
   /**
    * Homestays with a room free for the stay, cheapest room first in each. Criteria:
-   * {checkIn, checkOut | nights, guests, area, amenities, maxNightly, sort}.
+   * {checkIn, checkOut | nights, guests, area, amenities, maxNightly, sort, near}.
+   * With `near` (a sight, a street, a place to eat with its street, or "lat,lng"), nearest
+   * first with the walk from there. No check-in: tonight, 1 night, said in the result (another
+   * site's assistant asks "a homestay near Văn Miếu" and cannot ask the visitor for dates).
    */
-  searchStays({ area = "", amenities = [], maxNightly = 0, sort = "recommended", ...dates } = {}) {
-    const stay = this.stayOf(dates);
+  searchStays({ area = "", amenities = [], maxNightly = 0, sort = "recommended", near = "", ...dates } = {}) {
+    const noDates = !dates.checkIn;
+    const stay = this.stayOf(noDates ? { ...dates, checkIn: "today" } : dates);
     if (!stay.ok) return stay;
+    const from = near ? this.locate(near) : null;
+    if (from && !from.ok) return from;
     const most = Math.max(...this.service.listings.all().flatMap((l) => l.rooms.map((r) => r.maxGuests)));
     if (stay.stay.guests > most) {
       return refuse({ guests: `One room sleeps at most ${most}, and each request is for one room. For ${stay.stay.guests} guests, search for smaller groups (such as ${most} and ${stay.stay.guests - most}) and send a request for each room.` });
     }
     const found = this.service.search({ ...stay.stay, area, amenities, maxNightly, sort });
     if (!found.ok) return refuse(found.errors);
-    const homestays = found.items.slice(0, SEARCH_LIMIT).map(({ listing }) => {
+    const items = from ? Geo.byDistance(found.items.map((item) => ({ ...item, location: item.listing.location })), from.point) : found.items;
+    const homestays = items.slice(0, SEARCH_LIMIT).map(({ listing }) => {
       const rooms = this.freeRooms(listing, stay.stay);
       return {
         name: listing.name, area: listing.area, street: listing.address,
-        toLake: Geo.fromLake(listing.location),
+        ...(from ? { walk: Geo.howFar(listing.location, from.point, from.name) } : { toLake: Geo.fromLake(listing.location) }),
         cheapestRoom: `${rooms[0].name}: ${Money.vnd(rooms[0].perNight)} a night, ${Money.vnd(rooms[0].total)} in all`,
         freeRooms: rooms.length,
         amenities: listing.amenities.filter((id) => KEY_AMENITIES.includes(id)).map(amenityLabel),
       };
     });
     return {
-      ok: true, ...stayView(stay.stay), ...stay.assumed, found: found.items.length, homestays,
+      ok: true, ...stayView(stay.stay), ...stay.assumed,
+      ...(noDates ? { datesAssumed: "No check-in day was given: these are free tonight, for 1 night. Say so, and ask for their dates to check those." } : {}),
+      ...(from ? { near: from.name } : {}),
+      found: found.items.length, homestays,
       ...(homestays.length ? {} : { note: "No homestay has a free room that fits. Offer other dates, fewer guests or fewer filters." }),
       links: partnerLinks(),
     };
@@ -239,7 +252,7 @@ export class StaysPage {
       return wanted.every((w) => name.some((n) => n.startsWith(w))) ? 2 : wanted.some((w) => w.length > 3 && name.includes(w)) ? 1 : 0;
     };
     const best = Math.max(...listings.map(score));
-    if (best === 0) return refuse({ homestay: `We have no homestay called "${text}". Search first and use a name from the result.` });
+    if (best === 0) return refuse({ homestay: `We have no homestay called "${text}". Search first and use a name from the result. ${askPartnerHint(text, "stays")}` });
     const top = listings.filter((l) => score(l) === best);
     if (top.length === 1) return { ok: true, listing: top[0] };
     return {
@@ -290,6 +303,29 @@ export class StaysPage {
     const list = (records) => records.map((r) => requestView(r, this.listingOf(r)));
     if (!matches.length) return { ...refuse({ booking: `No open request matches "${text}${day ? `, ${day}` : ""}".` }), openRequests: list(open) };
     return { ...refuse({ booking: `${matches.length} open requests match. Ask the visitor which one, by homestay and dates.` }), choices: list(matches) };
+  }
+
+  /**
+   * Somewhere to measure from: a sight ("Văn Miếu"), its street, a street of Hanoi Eats' places
+   * ("Lò Đúc", "Bún Chả Hương Liên, Lê Văn Hưu"), or "lat,lng" anywhere in the text.
+   */
+  locate(text) {
+    const said = String(text ?? "").trim();
+    const coords = /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(said);
+    if (coords) {
+      const point = { lat: Number(coords[1]), lng: Number(coords[2]) };
+      const name = said.replace(coords[0], "").replace(/[\s,;]*\)/, ")").replace(/\(\s*\)/, "").replace(/[\s,;]+$/, "").trim();
+      return Geo.distanceKm(point, Geo.LAKE) <= 30 ? { ok: true, point, name: name || "that point" } : refuse({ near: "That point is outside Hà Nội." });
+    }
+    const sight = sightPlaceIn(said);
+    if (sight) return { ok: true, point: sight.point, name: sight.name };
+    const folded = ` ${words(said).join(" ")} `;
+    const street = (name) => words(name).filter((w) => !["pho", "street", "st", "duong"].includes(w)).join(" ");
+    const sightStreet = SIGHT_PLACES.find((s) => folded.includes(` ${street(s.street)} `));
+    if (sightStreet) return { ok: true, point: sightStreet.point, name: `${sightStreet.street} street` };
+    const eatsStreet = streetPointIn(said);
+    if (eatsStreet) return { ok: true, point: eatsStreet.point, name: `${eatsStreet.street} street` };
+    return refuse({ near: `We can't place "${said}". Use a sight's name, a street (such as Lò Đúc) or lat,lng. ${askPartnerHint(said, "stays")}` });
   }
 
   // ---- helpers ----

@@ -28,7 +28,7 @@ import { withLocalLlm, publicPaths } from "../scripts/serve.mjs";
 await pinClock([Calendar]); // Thursday 10 Dec 2026, 09:30
 
 const SITE = new URL("../sites/eats/", import.meta.url);
-const BASE = "http://localhost:8003";
+const BASE = "http://[::1]:8003";
 const NETWORK = "hanoi_eats";
 const ITEMS = dataset("sites/eats/data/eateries.json").items;
 /** Most characters one model call may send (system prompt + tool definitions), as the skill's test. */
@@ -250,7 +250,7 @@ test("eats agent: the dialog says what will be saved, in words, and a refused ca
   assert.equal(content.details.Place, name);
   assert.equal(content.details.Day, "Thu, 24 Dec 2026");
   assert.equal(content.details.Time, "19:00");
-  assert.match(content.exact, /save_to_plan on http:\/\/localhost:8003 \(irreversible\)/);
+  assert.match(content.exact, /save_to_plan on http:\/\/\[::1\]:8003 \(irreversible\)/);
   assert.deepEqual(page.plan().entries, [], "building the dialog changes nothing");
   const refused = AssistantMount.dialogContent({ action: "save_to_plan", origin: BASE, effect: "irreversible", arguments: { place: HUONG_LIEN, date: "2026-12-01" } });
   assert.equal(refused.refusal, "That day has passed. Today is 2026-12-10 (Thu, 10 Dec 2026).");
@@ -271,7 +271,10 @@ test("eats agent: the page's assistant section is filled in, and the published f
   assert.ok(html.includes('<script type="module" src="site.js"></script>'));
   for (const file of ["agent-manifest.json", `${NETWORK}.network.json`, "bridge/agent-manifest.json", "agent-mcp.json"]) {
     const text = await readFile(new URL(file, SITE), "utf8");
-    assert.ok(!/\b(100\.\d+|192\.168|10\.\d+)\.\d+\.\d+|localhost|127\.0\.0\.1|:1234/.test(text), `${file} names a private address`);
+    // The home machine's model never; this machine's partner sites (localhost:8001, 127.0.0.1:8002)
+    // are fine until deploy, as on the other two sites (scripts/partners.mjs --deploy swaps them).
+    const loopbackPartners = text.replace(/http:\/\/(localhost|127\.0\.0\.1|\[::1\]):800[0-3]/g, "");
+    assert.ok(!/\b(100\.\d+|192\.168|10\.\d+)\.\d+\.\d+|localhost|127\.0\.0\.1|:1234/.test(loopbackPartners), `${file} names a private address`);
   }
 });
 

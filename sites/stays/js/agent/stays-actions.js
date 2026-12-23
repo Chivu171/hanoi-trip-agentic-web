@@ -21,14 +21,15 @@ export const StaysActions = {
   search(page, extra = {}) {
     return {
       name: "search_stays",
-      description: "Find homestays in Hà Nội with a room free for the dates and guests, with the cheapest free room's total for the whole stay, the walk to Hoàn Kiếm Lake and amenities. Changes nothing. Call it before naming any homestay or price.",
+      description: "Find homestays in Hà Nội with a room free for the dates and guests, with the cheapest free room's total for the whole stay, the walk to Hoàn Kiếm Lake (or from near) and amenities. Changes nothing. Call it before naming any homestay or price.",
       effect: "read",
       inputSchema: {
         type: "object",
         additionalProperties: false,
-        required: ["checkIn"],
         properties: {
           ...DATES,
+          checkIn: { ...DATES.checkIn, description: `${DATES.checkIn.description} None given: tonight, 1 night.` },
+          near: { type: "string", maxLength: 80, description: "Nearest first from here: a sight, a street, a place to eat with its street, or lat,lng." },
           area: { type: "string", enum: page.areas(), description: "Only when the visitor names an area." },
           amenities: { type: "array", items: { type: "string", enum: Object.keys(AMENITIES).filter((id) => page.amenities().includes(id)) }, maxItems: 4, description: "Must-haves the visitor asked for." },
           maxNightly: { type: "integer", minimum: 0, description: "Most per weeknight, in đồng (800000 for 800k)." },

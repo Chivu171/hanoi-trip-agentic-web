@@ -29,7 +29,7 @@ await pinClock([Calendar]); // Thursday 10 Dec 2026, 09:30
 const SITE = new URL("../sites/stays/", import.meta.url);
 const BASE = "http://localhost:8001";
 const NETWORK = "hanoi_stays";
-const EATS = "http://127.0.0.1:8003/hanoi_eats";
+const EATS = "http://[::1]:8003/hanoi_eats";
 const FOOTSTEPS = "http://127.0.0.1:8002/hanoi_footsteps";
 const ITEMS = dataset("sites/stays/data/homestays.json").items;
 /** Most characters one model call may send (system prompt + tool definitions), as the skill's test. */

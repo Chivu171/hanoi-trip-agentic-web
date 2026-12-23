@@ -28,7 +28,7 @@
     "byok_router": "https://openrouter.ai/api/v1"
   },
   "allowed_peers": [
-    "http://127.0.0.1:8003",
+    "http://[::1]:8003",
     "http://127.0.0.1:8002"
   ],
   "peer_policy": {

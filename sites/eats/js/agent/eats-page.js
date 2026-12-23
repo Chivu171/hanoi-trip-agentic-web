@@ -4,6 +4,7 @@ import { Geo } from "../shared/core/geo.js";
 import { stayPlaceIn } from "../shared/core/stay-places.js";
 import { sightPlaceIn, sightNames } from "../shared/core/sight-places.js";
 import { OpeningHours } from "../shared/core/opening-hours.js";
+import { siteUrl } from "../shared/core/sites.js";
 import { EateryFilter } from "../domain/eatery-filter.js";
 import { EateryLinks } from "../domain/eatery-links.js";
 import { LANDMARKS } from "../domain/landmarks.js";
@@ -152,9 +153,12 @@ export class EatsPage {
       website: e.website ?? "not listed",
       vegetarian: EateryFilter.vegetarian(e) ? "yes" : "not listed",
       ...(e.summary ? { guide: e.summary, guideSource: "Wikivoyage, CC BY-SA 4.0" } : {}),
+      // For a partner ("sights near Phở Thìn (Lò Đúc, 21.01706,105.85563)"): they place a point exactly.
+      point: `${e.location.lat.toFixed(5)},${e.location.lng.toFixed(5)}`,
       googleMaps: EateryLinks.googleMaps(e),
       sources: e.sources.map((s) => `${s.name}${s.lastedit ? ` (edited ${s.lastedit})` : ""}`).join("; "),
       inYourPlan: this.service.savedDays(e.id).map((d) => Calendar.format(d)),
+      links: partnerLinks(),
     };
   }
 
@@ -466,6 +470,11 @@ function middle(points) {
     return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
   };
   return { lat: median(points.map((p) => p.lat)), lng: median(points.map((p) => p.lng)) };
+}
+
+/** The pages of the sister sites, to send the visitor there. */
+function partnerLinks() {
+  return { "Hanoi Footsteps": siteUrl("tours"), "Hanoi Stays": siteUrl("stays") };
 }
 
 /** "6 min walk" nearby, "3.2 km" further. */

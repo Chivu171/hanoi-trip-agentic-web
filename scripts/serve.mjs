@@ -1,8 +1,13 @@
 // Serve the hub and each site on its own port, so each site is its own origin
 // (like separate domains on the web):
 //   hub :8000  stays :8001  tours :8002  eats :8003
-// Listens on localhost only. To open it from another device on your tailnet:
-//   BIND="127.0.0.1 $(tailscale ip -4)" npm run serve
+// Listens on this machine only, on 127.0.0.1 and ::1. Open each site under its own host name,
+// the one its partners use (shared/js/core/sites.js `dev`):
+//   Stays http://localhost:8001   Footsteps http://127.0.0.1:8002   Eats http://[::1]:8003
+// To open it from another device on your tailnet:
+//   BIND="127.0.0.1 ::1 $(tailscale ip -4)" npm run serve
+// To stop one partner, serve only the others (a partner that is down, docs/cross-site.md):
+//   ONLY=hub,stays,tours npm run serve
 // Ctrl+C stops them all.
 //
 // Agent files: the public ones (agent-manifest.json, <network>.network.json, links.json,
@@ -26,10 +31,10 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SITES = [
-  { port: 8000, dir: root },
-  { port: 8001, dir: join(root, "sites/stays") },
-  { port: 8002, dir: join(root, "sites/tours") },
-  { port: 8003, dir: join(root, "sites/eats") },
+  { key: "hub", port: 8000, dir: root },
+  { key: "stays", port: 8001, dir: join(root, "sites/stays") },
+  { key: "tours", port: 8002, dir: join(root, "sites/tours") },
+  { key: "eats", port: 8003, dir: join(root, "sites/eats") },
 ];
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
@@ -81,6 +86,14 @@ export function withLocalLlm(urlPath, text, llm, networkPaths) {
     return JSON.stringify(network, null, 2);
   }
   return text;
+}
+
+/** The sites ONLY= names ("hub,stays,tours"), or all of them when it is empty. */
+export function chosenSites(only = "") {
+  const keys = only.split(/[\s,]+/).filter(Boolean);
+  const unknown = keys.filter((key) => !SITES.some((site) => site.key === key));
+  if (unknown.length) throw new Error(`ONLY: unknown site ${unknown.join(", ")}. Use hub, stays, tours, eats.`);
+  return keys.length ? SITES.filter((site) => keys.includes(site.key)) : SITES;
 }
 
 /** The file a URL path names inside `dir`, or null if it points outside it. */
@@ -144,15 +157,16 @@ function handler(dir, port, llm) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const hosts = (process.env.BIND || "127.0.0.1").split(/\s+/).filter(Boolean);
+  const hosts = (process.env.BIND || "127.0.0.1 ::1").split(/\s+/).filter(Boolean);
+  const sites = chosenSites(process.env.ONLY);
   // LOCAL_LLM=off: ignore config.local.json, as the deployed sites (visitors bring a key in ⚙).
   const llm = process.env.LOCAL_LLM === "off" ? null : localLlm();
   if (llm) console.log(`Default model (config.local.json): ${llm.model ?? "as each network says"} at ${llm.base_url}`);
   for (const host of hosts) {
-    for (const { port, dir } of SITES) {
+    for (const { port, dir } of sites) {
       createServer(handler(dir, port, llm)).listen({ port, host, backlog: 511 });
     }
-    const name = host === "127.0.0.1" ? "localhost" : host;
-    console.log(`Hub http://${name}:8000   Stays :8001   Tours :8002   Eats :8003`);
   }
+  const open = { hub: "http://localhost:8000", stays: "http://localhost:8001", tours: "http://127.0.0.1:8002", eats: "http://[::1]:8003" };
+  console.log(sites.map((site) => `${site.key} ${open[site.key]}`).join("   "));
 }
