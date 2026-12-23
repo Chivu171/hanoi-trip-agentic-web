@@ -17,3 +17,6 @@ data/build/
 
 # deploy: the hub copied for Cloudflare Pages (scripts/deploy-pages.sh)
 dist/
+
+# wrangler cache (account id and email): never commit
+.wrangler/
