@@ -4,6 +4,7 @@
 // App is imported by the URL index.html loads it from (js/app.js), so there is one page state.
 // reviewDetails() below runs the page's own checks before a dialog opens.
 import { App } from "./js/app.js";
+import { CardPrivacy } from "./js/shared/core/card-privacy.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -147,9 +148,15 @@ export class AssistantMount {
    *
    * :param info: What the card shows, such as the partner's label and host and the request.
    * :return: The card's answer, unchanged: "allow", "always" or "decline". The runtime
-   *   allows the call when this returns nothing.
+   *   allows the call when this returns nothing. "decline" with no card when the request
+   *   holds the visitor's own name, email or phone number (card-privacy.js).
    */
   static async consent(info) {
+    const leak = CardPrivacy.leak(info?.requestText, AssistantMount.visitorMessages());
+    if (leak) {
+      AssistantMount.notePrivateCard(info, leak);
+      return "decline";
+    }
     // defaultConsent() adds the card at once. The card has no role, and the stylesheet
     // hides the status line while it waits, so name the card and focus its title.
     const answer = AssistantMount.defaultConsent(info);
@@ -158,6 +165,26 @@ export class AssistantMount {
     // Answering the card removes its buttons, so focus may fall to the page body.
     AssistantMount.keepFocusInChat();
     return decision;
+  }
+
+  /** What the visitor typed in this chat, oldest first. */
+  static visitorMessages() {
+    return [...document.querySelectorAll("#ns-msgs .ns-msg.user")].map((el) => el.textContent);
+  }
+
+  /**
+   * Say in the chat why no card was shown: the request held the visitor's own details.
+   *
+   * :param info: The card the runtime asked for.
+   * :param leak: What it held: "name", "email" or "phone number".
+   */
+  static notePrivateCard(info, leak) {
+    const list = document.querySelector("#ns-msgs");
+    if (!list) return;
+    const note = document.createElement("div");
+    note.className = "ns-msg bot ns-private-note";
+    note.textContent = `Not sent to ${info?.peerLabel || "the partner site"}: the request held your ${leak}. Partner sites never get your name, email or phone number.`;
+    list.append(note);
   }
 
   /**
