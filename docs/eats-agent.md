@@ -409,3 +409,10 @@ chi tiết và kết quả chạy thật: [cross-site.md](cross-site.md)).
   23 Dec", "23/12", "tối nay") và "cf"/coffee ra khỏi `query` khi site khác viết cả câu vào đó
   (`unpackQuery`). "cf katinat" gần Hỏa Lò giờ ra Katinat cách 2 phút lúc 17:00, "chưa rõ giờ".
   Test: "bugs from the live run: cf katinat near Hỏa Lò at 17:00".
+
+**Lượt 2 chạy thật (23/12 chiều, [cross-site.md mục 6](cross-site.md#6-chạy-thật)):** `uc-eats`
+14/16 (88 %) ở lượt đầu, chạy lại 2 câu trượt vẫn trượt. Sửa: góc phố ("Corner of Hàng Bạc and Mã Mây", "gần góc … và …") đo từ giữa 2 phố;
+"món gần chỗ X" viết cả vào `query` thì tách ra; `query` chỉ là một loại món thì tìm theo loại; đã
+bật Near me thì tìm không nêu nơi = đo từ khách. Còn trượt: "sau 11h đêm" không truyền giờ (EA3),
+kể món ăn Hà Nội không qua tool (EA7) — model.
+

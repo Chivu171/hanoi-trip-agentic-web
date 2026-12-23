@@ -402,3 +402,10 @@ Chi tiết và kết quả chạy thật: [cross-site.md](cross-site.md).
 - **Lời dặn `footsteps_guide`** 4993 → 4985 ký tự: agent này chỉ đọc nên dùng `read_rules` ngắn
   (không có "cancelled"/"unknown"); `footsteps_bookings` giữ `result_rules`. Gộp hai dòng "gần một
   điểm" (ăn + phòng), thêm dòng "Partners:", "được site khác gọi thì không gọi tiếp ai".
+
+**Lượt 2 chạy thật (23/12 chiều, [cross-site.md mục 6](cross-site.md#6-chạy-thật)):** `uc-step1`
+32/34 ở lượt đầu, 33/34 (97 %) sau khi chạy lại. Sửa: tên homestay hỏi như điểm tham quan → "tìm gần nó"; tên quán có tên phố → tìm gần
+phố đó; tên tour hỏi như điểm → gọi `get_tour`; qua cầu nối, lời từ chối thêm "nếu chính site đó
+đang hỏi, hỏi lại với phố hoặc toạ độ"; tour đọc cho site khác có `bookOn`. Còn trượt: nói sai thứ
+trong tuần dù kết quả đúng ngày (F2 "thứ Bảy" cho thứ 6), không nêu Open-Meteo (F13) — model.
+

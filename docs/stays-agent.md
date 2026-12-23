@@ -298,4 +298,10 @@ Từ 23/12 Stays **được** cả Footsteps lẫn Eats gọi (trước chỉ đ
   `near`", "được site khác gọi thì không gọi tiếp ai; thiếu tool đối tác thì nói site đó trả lời".
 - **Đọc không thấy tên homestay:** lời từ chối nói site nào biết tên đó (vd. "Katinat" → Hanoi Eats).
 
+**Lượt 2 chạy thật (23/12 chiều, [cross-site.md mục 6](cross-site.md#6-chạy-thật)):** `uc-stays`
+33/41 ở lượt đầu, 39/41 (95 %) sau khi sửa và chạy lại câu trượt. Sửa: chỉ có ngày trả phòng thì từ chối và đòi ngày đến; không ngày thì kết quả dặn tìm lại
+với ngày khách đã nói; "my homestay" đọc My requests trước (`stays_desk` 4936 → 4983 ký tự); khu
+vực ("Phố Cổ", Tây Hồ) làm `near`; phòng "Phòng City-view Twin" vẫn nhận ra; kết quả đọc cho site
+khác có `bookOn` (chỉ đặt trên trang Stays, kèm link).
+
 Trước deploy: `node scripts/partners.mjs --deploy` thay mọi URL đối tác ([deploy.md](deploy.md)).

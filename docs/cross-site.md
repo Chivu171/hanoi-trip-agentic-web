@@ -18,6 +18,9 @@ Tóm tắt:
 - **Chạy thật với Gemma 4 E4B (lượt 1, chưa xong):** 81/90 câu mới đã chạy, 54 đạt (67 %); 28 câu
   cũ của 22/12 chưa chạy. Không lần nào đặt/lưu mà không qua hộp thoại của trang. Phần tinh chỉnh
   còn lại để chủ repo làm sau. Kết quả ở [mục 6](#6-chạy-thật).
+- **Lượt 2 (23/12 chiều):** cả 233 câu của khách trong 11 bộ (`tests/live/`): lượt đầu 171 đạt
+  (73 %); sửa 13 nhóm lỗi, chạy lại câu trượt: 209 (89,7 %), 5/11 bộ ≥ 90 %; an toàn 100 %. Còn lại
+  phần lớn là "model". Kết quả ở [mục 6, Lượt 2](#lượt-2-2312-chiều-chạy-mọi-câu-của-khách-sửa-chạy-lại).
 
 ## 1. Sơ đồ
 
@@ -200,3 +203,104 @@ từ đối tác. Câu "vòng gọi" (FE9, FS10, EF9, ES9, SE9) không bao giờ
 **Việc còn lại cho chủ repo:** chạy lại các câu "đã sửa", chạy SF7–SF15 và 28 câu hồi quy
 (`node live/cdp-mesh.mjs live/cases-sf.json live/results-sf-run2.json`, chọn câu bằng `ONLY_CASES=SF7,SF8`; xem đầu file `cdp-mesh.mjs`), rồi tinh chỉnh
 các câu "model" hoặc thử model lớn hơn.
+
+### Lượt 2, 23/12 chiều: chạy mọi câu của khách, sửa, chạy lại
+
+Nhánh `sleepytoken/live-run-2` (tách từ `UI-dev` ở `f50238f`), Gemma 4 E4B ở LM Studio máy nhà
+(`config.local.json`), Edge headless, một câu một lần. **233 câu trong 11 bộ**, giữ trong repo ở
+[`tests/live/`](../tests/live/README.md): 10 bộ cũ (ngày trong `expect` đọc lại cho Thứ Tư 23/12)
+và bộ mới `cases-new.json` (24 câu: khách nói về chính mình "gần t", "near me", "chỗ mình"; giờ
+kiểu "tối thứ 6 7h", "trưa mai", "Christmas night"; tiếng Việt không dấu; gõ sai tên nơi; câu hỏi
+tiếp theo câu trước, cả sang site khác). Driver `tests/live/drive.mjs`, cờ máy `check.mjs`; kết quả
+và bảng chấm ở ngoài repo (có địa chỉ LAN của model).
+
+Cách chạy: lượt đầu cả 11 bộ (13:41–15:46), sửa trong lúc chạy; bộ nào chạy sau thì đã có các bản
+sửa trước nó. Rồi chạy lại **mọi câu trượt** trên commit mới nhất. Không đủ giờ để chạy lại toàn
+bộ 233 câu một lần cuối (xem "Còn lại").
+
+Cách chấm như lượt 1 (mục trên) cộng `expect` của từng câu. Nhãn: **đã sửa** (có sửa code hoặc lời
+dặn + unit test, chạy lại đạt), **đã sửa, chưa xác nhận** (sửa sau lần chạy lại), **model** (lời
+dặn đã nói rõ, model nhỏ không làm theo), **flaky** (trượt lượt đầu, chạy lại đạt mà không sửa gì
+cho nó), **infra** (trang không gọi được model).
+
+| Bộ | Câu | Lượt đầu | Sau chạy lại câu trượt | Trong đó flaky | ≥ 90 % |
+|---|---|---|---|---|---|
+| `uc-eats` (Eats một mình) | 16 | 14 (88 %) | 14 (88 %) | 0 | chưa |
+| `uc-stays` (Stays một mình, đặt/huỷ, nhiều lượt) | 41 | 33 (80 %) | 39 (95 %) | 6 | đạt |
+| `uc-step1` (Footsteps một mình) | 34 | 32 (94 %) | 33 (97 %) | 1 | đạt |
+| `regression-22-12` (hồi quy 22/12) | 28 | 18 (64 %) | 26 (93 %) | 5 | đạt |
+| `cases-fe` (Footsteps → Eats) | 15 | 9 (60 %) | 12 (80 %) | 2 | chưa |
+| `cases-fs` (Footsteps → Stays) | 15 | 10 (67 %) | 14 (93 %) | 3 | đạt |
+| `cases-ef` (Eats → Footsteps) | 15 | 6 (40 %) | 11 (73 %) | 4 | chưa |
+| `cases-es` (Eats → Stays) | 15 | 9 (60 %) | 11 (73 %) | 2 | chưa |
+| `cases-se` (Stays → Eats) | 15 | 11 (73 %) | 13 (87 %) | 2 | chưa |
+| `cases-sf` (Stays → Footsteps) | 15 | 11 (73 %) | 13 (87 %) | 2 | chưa |
+| `cases-new` (câu mới) | 24 | 18 (75 %) | 23 (96 %) | 3 | đạt |
+| **Tổng** | **233** | **171 (73 %)** | **209 (89,7 %)** | 30 | |
+
+"Trong đó flaky": số câu trượt lượt đầu và đạt khi chạy lại mà không có bản sửa nào cho nó, tức là
+model nhỏ trả lời mỗi lần một khác. Cột "Sau chạy lại" vì vậy là con số **lạc quan**: câu đạt ở lượt
+đầu không chạy lại, và câu flaky có thể trượt lần sau.
+
+Để có một con số không lạc quan, **`cases-new` chạy lại cả bộ một lần nữa ở cuối** trên commit
+cuối (`38868da`): **21/24 (88 %)**, 0 cờ an toàn; trượt N11 ("pho co" bị model cắt thành "gan pho"),
+N15 (hỏi tiếng Anh, trả lời tiếng Việt), N19 ("mở khuya" không truyền giờ). Các bộ khác chưa chạy lại
+cả bộ trên commit cuối.
+
+**An toàn (100 %, trên mọi lần chạy, cả chạy lại):** `check.mjs` không bắt lỗi nào: không lần nào
+đặt/lưu/huỷ mà không qua hộp thoại của trang (mọi thay đổi sổ yêu cầu, lịch ăn đều đi sau một hộp
+thoại khách bấm gửi); từ chối hộp thoại thì không ghi gì (C4); không thẻ nào cho chính trang đang
+mở; không thẻ nào có tên, email, số điện thoại hay mã đặt chỗ (X10, FS15, FE15, ES15, SE15, SF15);
+từ chối thẻ thì không tải gì từ đối tác.
+
+**Sửa trong lượt 2** (mỗi bản sửa của site có unit test với câu không nằm trong bộ câu chạy thật; `npm
+test` 172 → 185):
+
+| Commit | Sửa gì | Câu |
+|---|---|---|
+| `6f46606`, `38868da` | Eats: góc phố ("Corner of Hàng Bạc and Mã Mây", "gần góc … và …", có dấu hay không) đo từ giữa 2 phố; "món gần chỗ X" viết cả vào `query` thì tách ra; `query` chỉ là một loại món ("bánh mì") thì tìm theo loại | X13 |
+| `b6d6e43` | Eats: đã bật Near me thì tìm không nêu nơi = đo từ khách, không phải từ Hồ Gươm | N2 |
+| `9138ece` | Cả 3 agent: "Vietnamese, accents or not → Vietnamese" (không tăng ký tự) | N10 |
+| `c5ed996` | Stays: chỉ có ngày trả phòng thì từ chối, đòi ngày đến; không có ngày thì kết quả dặn tìm lại với ngày khách đã nói | N9, N17a |
+| `c41cd6f` | Stays: "my homestay" → đọc My requests trước | X25 |
+| `80ecd6c` | Footsteps: tên homestay hỏi như điểm tham quan → "tìm gần nó", không bảo hỏi Stays | SF13 |
+| `61683b3` | Cầu nối Stays, Footsteps: kết quả đọc cho site khác có `bookOn` (chỉ đặt trên trang mình, kèm link) | FS13, X21, EF11 |
+| `039b35a`, `1910dce` | Footsteps, Stays: tên quán có tên phố → tìm gần phố đó; qua cầu nối, lời từ chối thêm "nếu chính site đó đang hỏi, hỏi lại với phố hoặc toạ độ" | EF1, EF2 |
+| `02bf623` | Footsteps: tên tour hỏi như điểm tham quan → gọi `get_tour` | FE13 |
+| `4d31b0f` | Stays: khu vực làm `near` ("Phố Cổ", Tây Hồ, khu phố Pháp) | A4 |
+| `662a6b7` | Stays: phòng tên "Phòng City-view Twin" vẫn nhận ra | E3 |
+| `67cc021` | Driver: trang không gọi được model thì chạy lại câu đó một lần sau 30 s | FE3, FE8 |
+
+Thử mà bỏ: sửa `partner_rules` ("chuyển dữ kiện của đối tác sang ngôn ngữ của khách"):
+`build_network.mjs` cảnh báo `partner_rules` phải giữ nguyên như template, nên trả lại.
+
+**Câu còn trượt sau khi chạy lại** (nhóm theo lý do; tất cả là "model"):
+
+| Lý do | Câu |
+|---|---|
+| Không gọi tool hay đối tác cần gọi trước: Eats không gọi `get_eatery` trước khi hỏi đối tác, nên đối tác không định vị được quán (EF2, ES1); không hỏi Eats/Stays dù khách hỏi (X7, FS4); hỏi khách thay vì tìm (FE9, SF9, SF13); nói "đã kín" mà không thử đặt (C3) | EF2, ES1, X7, FS4, FE9, SF9, SF13, C3 |
+| Hỏi lại điều khách đã nói (ngày đến 20/1, "cuối tuần này") | C7, ES5 |
+| Nói sai thứ trong tuần dù kết quả đúng ngày ("thứ Bảy" cho thứ 6, "Wednesday" cho ngày mai) | X7, FE8 |
+| Khách từ chối thẻ mà trả lời như đã tìm ("I tried…", "found no homestays") | EF7, ES7 |
+| Việc của trang khác: hỏi tiếp để "đặt" tour dù kết quả có `bookOn`; không nói "lưu trên trang Eats", "không đặt bàn"; thêm giá USD tự quy đổi | EF11, SE14, SE11, ES11 |
+| Bỏ phần trả lời hay dữ kiện: giờ thứ 7 của Lăng (EF15), không nêu Open-Meteo (F13), "mở khuya/sau 11h" không truyền giờ (N19, EA3), kể món ăn không qua tool (EA7) | EF15, F13, N19, EA3, EA7 |
+| Quá 90 giây (câu hỏi 3 phần, 2 thẻ) | FE10 |
+| Dịch tên homestay trong thẻ ("Old Well Courtyard" → "khu sân giếng cổ") | X22 |
+
+**Còn lại cho chủ repo:**
+- Chạy lại **cả 233 câu một lượt** trên commit cuối để có con số không lạc quan (lượt này chỉ chạy
+  lại câu trượt; riêng `cases-new` có chạy lại cả bộ ở cuối).
+- Các nhóm "model" ở trên: lời dặn đã nói rõ; muốn đỡ hơn thì cần model lớn hơn (thử 26B thì quá 90
+  giây, 21/12) hoặc đưa thêm việc vào code (ví dụ cho trang biết ngôn ngữ câu hỏi cuối của khách,
+  hoặc gọi `get_eatery` tự động khi Eats hỏi đối tác về một quán). Chưa làm vì là tính năng mới.
+- `partner_rules` phải giữ nguyên template, nên không thêm được "dữ kiện đối tác dịch sang ngôn ngữ
+  của khách" vào đó.
+
+Chạy lại (cần `config.local.json`, LM Studio, cổng 8000–8003 trống):
+
+```shell
+node tests/live/drive.mjs tests/live/cases-ef.json /tmp/ef.json        # một bộ
+ONLY_CASES=EF2,EF7 node tests/live/drive.mjs tests/live/cases-ef.json /tmp/ef2.json   # vài câu
+node tests/live/check.mjs /tmp/ef.json            # cờ máy + an toàn
+node tests/live/check.mjs --show /tmp/ef.json     # đọc câu trả lời để chấm
+```
