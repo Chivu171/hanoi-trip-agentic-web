@@ -606,3 +606,11 @@ test("eats agent: a place named with the visitor's verb ('Lưu …', 'Save …',
   assert.ok(page.resolve("Lưu Bún Chả Hương Liên").choices?.length >= 2);
   assert.equal(page.resolve("Lưu Quán Không Có Thật").ok, false);
 });
+
+test("eats agent: a kind of food with words of praise is still that kind (X13 live, 24/12)", () => {
+  const page = freshPage();
+  for (const query of ["good bánh mì", "best banh mi", "bánh mì ngon nhất"]) {
+    const found = page.searchEateries({ query, nearPlace: "Hàng Bè" });
+    assert.ok(found.places.length && found.places.every((p) => p.food === "Bánh mì"), query);
+  }
+});

@@ -26,7 +26,7 @@ const HANOI_RADIUS_KM = 40;
 const SELF = new Set(["t", "tao", "toi", "minh", "em", "anh", "chi", "me", "i", "myself", "my location", "here", "day", "cho toi", "cho t", "cho minh", "cho tao", "vi tri toi", "vi tri t", "vi tri minh", "where i am"]);
 const NOT_FOOD = new Set(["near", "gan", "quanh", "around", "by", "the", "at", "a", "for", "to", "in", "of", "place", "places", "food", "eat",
   "eating", "lunch", "dinner", "breakfast", "an", "trua", "sang", "toi", "quan", "cho", "o", "dau", "today", "tonight", "tomorrow",
-  "on", "after", "this", "nearby", "good", "some", "any", "street", "local"]);
+  "on", "after", "this", "nearby", "good", "some", "any", "street", "local", "best", "great", "nice", "tasty", "famous", "ngon", "nhat"]);
 
 /** A meal in a query, and the time to check opening hours at when none is given. */
 const MEAL_TIMES = [[/ (breakfast|an sang|bua sang) /, "07:00"], [/ (lunch|an trua|bua trua) /, "12:00"], [/ (dinner|supper|an toi|bua toi) /, "19:00"]];
@@ -102,7 +102,9 @@ export class EatsPage {
     if (after && this.locate(after[2]).ok) [query, nearPlace] = [after[1] ?? "", after[2]];
     // A query that is only a kind of food ("bánh mì", "pho") is that kind, not a name: else the
     // nearest places merely called "Bánh mì" come first, 2 km away.
-    const kind = !cuisine && this.cuisineNames().find((name) => words(name).join(" ") === words(query).join(" "));
+    // "good bánh mì", "phở ngon nhất" too (X13 live, 24/12: "good bánh mì" found nothing).
+    const food = words(query).filter((w) => !NOT_FOOD.has(w)).join(" ");
+    const kind = !cuisine && this.cuisineNames().find((name) => words(name).join(" ") === food);
     if (kind) [cuisine, query] = [kind, ""];
     // "lunch" alone names no place to eat: it is the time of day (time and date say when).
     if (words(query).every((w) => NOT_FOOD.has(w))) query = "";
