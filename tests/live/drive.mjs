@@ -1,9 +1,9 @@
-// Live run of the three linked Hanoi sites in headless Edge, one visitor message per case.
-// Not part of `npm test`: it needs the home model (config.local.json), Edge and free ports 8000-8003.
+// Live run of the linked Hanoi sites in headless Edge, one visitor message per case.
+// Not part of `npm test`: it needs the home model (config.local.json), Edge and free ports 8000-8004.
 // - Starts the repo's dev server (node scripts/serve.mjs) with ONLY= per case, so a partner can
 //   really be down, and stops it at the end (also on Ctrl-C / SIGTERM).
 // - Opens each case on its site's dev host (Stays localhost:8001, Footsteps 127.0.0.1:8002,
-//   Eats [::1]:8003), answers each consent card with the case's "consent" (allow | decline | a list,
+//   Eats [::1]:8003, the hub's directory localhost:8000, Hanoi Events 127.0.0.1:8004), answers each consent card with the case's "consent" (allow | decline | a list,
 //   one per card) and each page dialog with "dialog" (send | decline; send types a fake name).
 // - "geo": [lat, lon] grants and overrides the browser location and presses the map's Near me.
 // - "needs": a label whose case must run first in the same chat (only when it was not picked).
@@ -45,17 +45,20 @@ const SITE = {
     state: `import('/js/app.js').then(m => JSON.stringify(m.App.ledger.all().map(r => [r.item.tourName, r.item.people, r.item.date, r.status])))` },
   eats: { url: "http://[::1]:8003/", port: "8003", methods: "searchEateries,eatery,plan,savePlace,removePlace,foodDay,saveDay",
     state: `import('/js/app.js').then(m => JSON.stringify(m.App.page.plan().entries.map(e => [e.name, e.date, e.time])))` },
+  // The directory and Events only read: no page state to compare.
+  hub: { url: "http://localhost:8000/", port: "8000", methods: "", state: `"-"` },
+  events: { url: "http://127.0.0.1:8004/", port: "8004", methods: "", state: `"-"` },
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const git = (...a) => { try { return execFileSync("git", ["-C", REPO, ...a], { encoding: "utf8" }).trim(); } catch { return "?"; } };
 
 // ---- preflight: our own server must be the one answering, and the model must be there ----
 function busyPorts() {
-  try { return execFileSync("lsof", ["-nP", "-iTCP:8000-8003", "-sTCP:LISTEN"], { encoding: "utf8" }).trim(); } catch { return ""; }
+  try { return execFileSync("lsof", ["-nP", "-iTCP:8000-8004", "-sTCP:LISTEN"], { encoding: "utf8" }).trim(); } catch { return ""; }
 }
 for (let i = 0; busyPorts(); i++) {
-  if (i >= 60) { console.error("ports 8000-8003 still busy after 5 min:\n" + busyPorts()); process.exit(3); }
-  if (i === 0) console.log("waiting for ports 8000-8003 to be free...");
+  if (i >= 60) { console.error("ports 8000-8004 still busy after 5 min:\n" + busyPorts()); process.exit(3); }
+  if (i === 0) console.log("waiting for ports 8000-8004 to be free...");
   await sleep(5000);
 }
 if (!existsSync(join(REPO, "config.local.json"))) { console.error(`no config.local.json in ${REPO}`); process.exit(3); }
@@ -118,7 +121,7 @@ try {
     await sleep(1500);
     for (let i = 0; i < 90 && !/connected/i.test(await js(`document.getElementById('assistant-status')?.textContent ?? ''`)); i++) await sleep(1000);
     console.log(`status ${key}:`, await js(`document.getElementById('assistant-status')?.textContent`));
-    await js(`import('/js/app.js').then(async ({ App }) => { await App.ready; window.__calls = []; for (const m of ${JSON.stringify(SITE[key].methods.split(","))}) { if (!App.page[m]) continue; const f = App.page[m].bind(App.page); App.page[m] = (...a) => { const note = (r) => { window.__calls.push({ m, a: JSON.stringify(a[0] ?? {}).slice(0, 300), r: r && r.ok === false ? 'REFUSED: ' + String(r.reason).slice(0, 200) : 'ok' }); return r; }; const r = f(...a); return r && typeof r.then === 'function' ? r.then(note) : note(r); }; } return 1; })`);
+    await js(`import('/js/app.js').then(async ({ App }) => { await App.ready; window.__calls = []; for (const m of ${JSON.stringify(SITE[key].methods.split(","))}) { if (!App.page?.[m]) continue; const f = App.page[m].bind(App.page); App.page[m] = (...a) => { const note = (r) => { window.__calls.push({ m, a: JSON.stringify(a[0] ?? {}).slice(0, 300), r: r && r.ok === false ? 'REFUSED: ' + String(r.reason).slice(0, 200) : 'ok' }); return r; }; const r = f(...a); return r && typeof r.then === 'function' ? r.then(note) : note(r); }; } return 1; })`);
   }
 
   for (const c of cases) for (let attempt = 0; ; attempt++) {
@@ -162,7 +165,7 @@ try {
     const calls = await js(`JSON.stringify(window.__calls)`);
     const privateNote = await js(`[...document.querySelectorAll('.ns-private-note')].map(n => n.innerText.replace(/\\s+/g,' ')).join(' | ')`);
     // What the browser fetched from the other sites' servers during this case (the card comes first).
-    const partnerFetches = serverLines.filter((l) => /^:800[1-3] /.test(l) && !l.startsWith(`:${SITE[key].port} `) && /agent-manifest|network\.json|bridge/.test(l));
+    const partnerFetches = serverLines.filter((l) => /^:800[0-4] /.test(l) && !l.startsWith(`:${SITE[key].port} `) && /agent-manifest|network\.json|bridge/.test(l));
     const ownHostCard = cards.some((t) => t.includes(new URL(SITE[key].url).host));
     const r = { label: c.label, site: key, text: c.text, expect: c.expect, only: c.only, geo: c.geo, consent: c.consent, seconds, done, cards, ownHostCard, partnerFetches,
       dialog, dialogAnswer, reply, stateBefore, state, privateNote, panel, calls: JSON.parse(calls || "[]") };
