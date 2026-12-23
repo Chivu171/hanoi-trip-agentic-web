@@ -15,6 +15,9 @@ import { PlanCalendar } from "../domain/plan-calendar.js";
 /** Places a search returns to the assistant: enough to choose from, small enough to read fast. */
 export const SEARCH_LIMIT = 8;
 
+/** This many places or more holding the words asked for: the words name a kind ("bia hơi"), not one place. */
+const KIND_MATCHES = 5;
+
 /** Farther than this from Hoàn Kiếm Lake is not Hà Nội any more (as the page's Near me). */
 const HANOI_RADIUS_KM = 40;
 
@@ -117,6 +120,11 @@ export class EatsPage {
     // by scattered words ("Cà Phê Runam" by "Hoàn Kiếm Lake"): a small model lists all it gets.
     if (byName && items.some((item) => EateryFilter.relevance(item.eatery, query) > 0)) {
       items = items.filter((item) => EateryFilter.relevance(item.eatery, query) > 0);
+      // "Nearest bia hơi" (SE12 live, 24/12): names starting "Bia Hơi" 21 min away came before
+      // "Cửa Hàng Bia Hơi" 15 min away. Words many names share, and no place is called just
+      // that ("Phê La" is), are a kind: nearest first.
+      const kind = items.length >= KIND_MATCHES && !items.some((item) => EateryFilter.relevance(item.eatery, query) === 3);
+      if (kind && sort !== "picks") items = [...items].sort((a, b) => a.km - b.km);
     }
     // A partner's leftover words ("egg … east shore") name no place: with a kind of food or
     // "vegetarian" still asked for, show the nearest of those, and say so.

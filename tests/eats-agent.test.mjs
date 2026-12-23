@@ -581,3 +581,15 @@ test("eats agent: a street in other words is that street, and 'street food' name
   const any = page.searchEateries({ nearPlace: "Hàng Bè" });
   assert.deepEqual(street.places.map((p) => p.id), any.places.map((p) => p.id));
 });
+
+test("eats agent: words many names share are a kind, nearest first; one place's name still comes first (SE12 live, 24/12)", () => {
+  const page = freshPage();
+  const kind = page.searchEateries({ query: "bia hơi", nearPlace: "Hàng Bè" });
+  assert.ok(kind.found >= 5);
+  const km = (p) => (/km/.test(p.distance) ? parseFloat(p.distance) * 1000 : parseInt(p.distance, 10) * 80);
+  const order = kind.places.map(km);
+  assert.deepEqual(order, [...order].sort((a, b) => a - b), "nearest first");
+  // A name few places hold, or a place called just that, keeps the name first.
+  assert.match(page.searchEateries({ query: "Phở 10 Lý Quốc Sư" }).places[0].name, /Phở 10/);
+  assert.match(page.searchEateries({ query: "phê la", nearPlace: "Hàng Bè" }).places[0].name, /^Phê La$/);
+});
