@@ -1,0 +1,10 @@
+// Cloudflare Worker that serves only the static files of one site (docs/architecture.md §6).
+// Deploy with ./scripts/deploy.sh hub. No script, no secret: the folder below is all it serves.
+{
+  "name": "hanoi-trip",
+  "compatibility_date": "2026-12-17",
+  "workers_dev": true,
+  "assets": {
+    "directory": "../dist/hub"
+  }
+}

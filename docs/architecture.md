@@ -175,25 +175,31 @@ Theo luật Devpost: giám khảo phải dùng được site **miễn phí, khô
 
 ## 6. Hosting
 
-**Chốt 23/12/2026: tất cả lên Cloudflare** (thay cho bản 16/12 "Hub + Stays trên GitHub Pages").
+**Chốt 23/12/2026: tất cả lên Cloudflare**, mỗi site là một Worker chỉ phục vụ file tĩnh của nó
+(Workers static assets). Bản 16/12 định để Hub + Stays trên GitHub Pages; sáng 23/12 định dùng
+Cloudflare Pages, nhưng wrangler 4.177 đã gộp Pages vào Workers (xem sự cố ở [deploy.md](deploy.md)).
 
-| Phần | Host | Ghi chú |
+| Phần | Địa chỉ | Cấu hình |
 |---|---|---|
-| Hub | Cloudflare Pages, project `hanoi-trip` | Chỉ là trang giới thiệu, dựng vào `dist/hub` bằng `scripts/deploy-pages.sh` |
-| Hanoi Stays | Cloudflare Pages, project `hanoi-stays` | Header qua `sites/stays/_headers` |
-| Hanoi Footsteps | Cloudflare Pages, project `hanoi-footsteps` | `sites/tours/_headers` |
-| Hanoi Eats | Cloudflare Pages, project `hanoi-eats` | `sites/eats/_headers` |
-| Proxy LLM | Cloudflare Worker (`<tên>.workers.dev`) | Gói miễn phí, xem `llm-proxy/` |
+| Hub | https://hanoi-trip.hanoi-trip-agentic-web.workers.dev | `deploy/hub.jsonc` (phục vụ `dist/hub`) |
+| Hanoi Stays | https://hanoi-stays.hanoi-trip-agentic-web.workers.dev | `deploy/stays.jsonc` + `sites/stays/_headers` |
+| Hanoi Footsteps | https://hanoi-footsteps.hanoi-trip-agentic-web.workers.dev | `deploy/tours.jsonc` + `sites/tours/_headers` |
+| Hanoi Eats | https://hanoi-eats.hanoi-trip-agentic-web.workers.dev | `deploy/eats.jsonc` + `sites/eats/_headers` |
+| Proxy LLM | Cloudflare Worker (`llm-proxy/`) | chưa deploy, chờ key OpenRouter mới |
+
+Deploy: `./scripts/deploy.sh` (hoặc `./scripts/deploy.sh stays eats`). Repo luôn ở chế độ dev
+(đối tác ở máy này); script đổi sang URL https trong `shared/js/core/sites.js`, build lại, deploy,
+rồi đổi về.
 
 Lý do:
 
 - **Đặt được header cho từng site** bằng `_headers`. Cả 3 site giờ gọi nhau, site nào cũng cho site
   khác đọc file mạng, nên site nào cũng cần cùng một bộ header. GitHub Pages không đặt được header
   riêng.
-- **Mỗi project là một domain riêng.** `pages.dev` nằm trong Public Suffix List, nên
-  `hanoi-stays.pages.dev` và `hanoi-eats.pages.dev` là hai site khác nhau với trình duyệt, đủ cho
-  tiêu chí "tải mạng từ domain thứ 2". Ba site trên GitHub Pages của cùng một tài khoản thì chung
-  origin `<user>.github.io`, không đạt.
+- **Mỗi site một origin riêng** (host name riêng), là thứ runtime dùng để nhận ra site và hỏi đồng
+  ý trước khi gọi. Cả 4 chung đuôi `hanoi-trip-agentic-web.workers.dev`; muốn domain hoàn toàn khác
+  nhau thì gắn domain riêng sau. Ba site trên GitHub Pages của cùng một tài khoản thì chung origin
+  `<user>.github.io`, không đạt.
 - **Một tài khoản, một công cụ** (`wrangler`) cho cả 4 trang và Worker. Miễn phí, không tự ngủ,
   chạy được tới hết kỳ chấm 19/01/2027. Chỉ tốn tiền gọi model qua proxy.
 - **Backend chỉ có proxy LLM.** Trang là file tĩnh, agent chạy trong trình duyệt khách, đặt phòng,

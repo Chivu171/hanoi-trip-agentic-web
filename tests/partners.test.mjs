@@ -18,7 +18,7 @@ test("partners: the files already match the dev config (no drift)", () => {
 });
 
 test("partners: --deploy refuses while a site has no https URL", () => {
-  assert.throws(() => plan("deploy", read), /SITES\.stays\.deployed is empty/);
+  assert.throws(() => plan("deploy", read, { ...SAMPLE, stays: { ...SAMPLE.stays, deployed: "" } }), /SITES\.stays\.deployed is empty/);
   assert.throws(() => plan("deploy", read, { ...SAMPLE, eats: { ...SAMPLE.eats, deployed: "http://hanoi-eats.example" } }), /must be https/);
 });
 

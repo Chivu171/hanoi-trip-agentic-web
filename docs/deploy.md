@@ -31,13 +31,23 @@ Key không nằm trong repo, trong câu trả lời hay trong log. Trần chi ti
 
 ## 1. Chọn host và địa chỉ
 
-- [x] Host (chốt 23/12): **tất cả lên Cloudflare Pages**, mỗi site một project, một origin
-      riêng (`hanoi-trip` hub, `hanoi-stays`, `hanoi-footsteps`, `hanoi-eats`), xem
-      [architecture.md](architecture.md) mục 6. Deploy bằng `./scripts/deploy-pages.sh`
-      (lần đầu thêm `--create`), sau khi `npx wrangler login` một lần trên máy.
-- [ ] Ghi 3 URL https vào `deployed` trong `shared/js/core/sites.js`, ví dụ
+- [x] Host (chốt 23/12): **tất cả lên Cloudflare**, mỗi site một Worker static assets, một
+      origin riêng (`hanoi-trip`, `hanoi-stays`, `hanoi-footsteps`, `hanoi-eats`
+      `.hanoi-trip-agentic-web.workers.dev`), xem [architecture.md](architecture.md) mục 6. Deploy
+      bằng `./scripts/deploy.sh`, sau khi `npx wrangler login` một lần trên máy.
+- [x] Deploy lần đầu 23/12 ~10:20. `check_partner` trên bản deploy: **6/6 chiều OK**, 0 lỗi; cảnh
+      báo duy nhất là trang bridge chuyển hướng `/bridge/action-bridge.html` → `/bridge/action-bridge`
+      (Workers bỏ đuôi `.html`), runtime tự đi theo. `config.local.json` trả 404 ở cả 4 site.
+- **Sự cố 23/12 ~10:03:** `wrangler pages project create` (wrangler 4.177) không tạo project Pages
+      mà tự cấu hình và deploy **cả thư mục repo** thành Worker công khai `hanoi-trip`, gồm docs,
+      tests, `data/raw` và `config.local.json` (địa chỉ Tailscale của máy LM Studio, không có key).
+      Xoá sau khoảng 5 phút, kiểm tra lại đều 404; xoá các file wrangler tự sinh trong repo. Từ đó:
+      cấu hình nằm ở `deploy/<site>.jsonc` ngoài thư mục được phục vụ, `scripts/deploy.sh` từ chối
+      nếu thư mục có file bị gitignore, và **không bao giờ** chạy `wrangler deploy` hay
+      `wrangler pages project create` trơn ở gốc repo.
+- [x] Ghi 3 URL https vào `deployed` trong `shared/js/core/sites.js`, ví dụ
       `https://hanoi-stays.pages.dev`. Rồi `npm run sync`.
-- [ ] `node scripts/partners.mjs --deploy`: ghi URL https vào `tools` và `link_labels` của 3
+- [x] (tự động trong `scripts/deploy.sh`) `node scripts/partners.mjs --deploy`: ghi URL https vào `tools` và `link_labels` của 3
       file `.hocon`, `allowed_peers` của 3 manifest, `ALLOWED_ORIGINS` của Worker. Lệnh từ chối nếu
       còn site chưa có URL https.
 - [ ] `npm run agents`: không còn dòng "Before hosting", không có WARNING.

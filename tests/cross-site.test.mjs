@@ -140,13 +140,19 @@ test("mesh: every agent's instructions stay within 5,000 characters", async () =
 
 test("sites: one dev address per site on this machine; another device keeps its host; deployed wins elsewhere", () => {
   assert.deepEqual(Object.values(SITES).map((s) => s.dev), ["http://localhost:8001", "http://127.0.0.1:8002", "http://[::1]:8003"]);
-  for (const hostname of ["localhost", "127.0.0.1", "[::1]", ""]) {
+  for (const hostname of ["localhost", "127.0.0.1", "[::1]"]) {
     assert.equal(siteUrl("eats", { hostname }), "http://[::1]:8003/");
     assert.equal(siteUrl("tours", { hostname }), "http://127.0.0.1:8002/");
     assert.equal(siteUrl("stays", { hostname }), "http://localhost:8001/");
   }
-  assert.equal(siteUrl("eats", { hostname: "100.64.1.2" }), "http://100.64.1.2:8003/");
   const saved = SITES.eats.deployed;
+  SITES.eats.deployed = "";
+  try {
+    assert.equal(siteUrl("eats", { hostname: "" }), "http://[::1]:8003/", "not deployed: the dev site");
+    assert.equal(siteUrl("eats", { hostname: "100.64.1.2" }), "http://100.64.1.2:8003/", "another device keeps its host");
+  } finally {
+    SITES.eats.deployed = saved;
+  }
   SITES.eats.deployed = "https://eats.example/";
   try {
     assert.equal(siteUrl("eats", { hostname: "stays.example" }), "https://eats.example/");

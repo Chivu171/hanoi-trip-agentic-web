@@ -9,9 +9,9 @@
  * "Two linked sites"). scripts/partners.mjs writes these into the agents and manifests.
  */
 export const SITES = {
-  stays: { name: "Hanoi Stays", what: "Homestays across Hà Nội, on a map", network: "hanoi_stays", port: 8001, dev: "http://localhost:8001", deployed: "" },
-  tours: { name: "Hanoi Footsteps", what: "Places worth seeing and tours to book", network: "hanoi_footsteps", port: 8002, dev: "http://127.0.0.1:8002", deployed: "" },
-  eats: { name: "Hanoi Eats", what: "Where to eat: street food to sit-down dinners", network: "hanoi_eats", port: 8003, dev: "http://[::1]:8003", deployed: "" },
+  stays: { name: "Hanoi Stays", what: "Homestays across Hà Nội, on a map", network: "hanoi_stays", port: 8001, dev: "http://localhost:8001", deployed: "https://hanoi-stays.hanoi-trip-agentic-web.workers.dev" },
+  tours: { name: "Hanoi Footsteps", what: "Places worth seeing and tours to book", network: "hanoi_footsteps", port: 8002, dev: "http://127.0.0.1:8002", deployed: "https://hanoi-footsteps.hanoi-trip-agentic-web.workers.dev" },
+  eats: { name: "Hanoi Eats", what: "Where to eat: street food to sit-down dinners", network: "hanoi_eats", port: 8003, dev: "http://[::1]:8003", deployed: "https://hanoi-eats.hanoi-trip-agentic-web.workers.dev" },
 };
 
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]", "::1", ""];
