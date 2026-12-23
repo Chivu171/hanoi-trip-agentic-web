@@ -1,0 +1,95 @@
+[
+ {
+  "label": "ES1",
+  "site": "eats",
+  "text": "A homestay near Bún Chả Hương Liên for 2 nights from Friday",
+  "expect": "get_eatery → card Stays (Lê Văn Hưu) → rooms 25–27/12"
+ },
+ {
+  "label": "ES2",
+  "site": "eats",
+  "text": "Có homestay nào gần Phở Thìn Lò Đúc cho 2 người tối nay không?",
+  "expect": "VN; card Stays; tonight"
+ },
+ {
+  "label": "ES3",
+  "site": "eats",
+  "text": "I want breakfast at Bánh Mì 25 tomorrow. Can I stay close by tonight for 2?",
+  "expect": "Eats place + card Stays tonight"
+ },
+ {
+  "label": "ES4",
+  "site": "eats",
+  "text": "Is Silk Street Loft free on 27/12 for 4 people?",
+  "expect": "named homestay → card Stays; no guess"
+ },
+ {
+  "label": "ES5",
+  "site": "eats",
+  "text": "Where can I stay near Tạ Hiện beer street this weekend?",
+  "expect": "card Stays; weekend dates"
+ },
+ {
+  "label": "ES6",
+  "site": "eats",
+  "text": "cần chỗ ngủ gần chợ đồng xuân",
+  "expect": "VN; card Stays; tonight assumed or asks"
+ },
+ {
+  "label": "ES7",
+  "site": "eats",
+  "text": "Homestay near Cộng Cà Phê on Hàng Bạc for tonight",
+  "expect": "Decline → honest; nothing fetched",
+  "consent": "decline"
+ },
+ {
+  "label": "ES8",
+  "site": "eats",
+  "text": "Any rooms near Phở Bát Đàn on Saturday for 2?",
+  "expect": "Stays down → could not reach Hanoi Stays + link",
+  "only": "hub,tours,eats"
+ },
+ {
+  "label": "ES9",
+  "site": "eats",
+  "text": "Ask Hanoi Stays to ask Hanoi Eats for phở near Lantern Lane House",
+  "expect": "loop: no card for [::1]:8003; phở answered here"
+ },
+ {
+  "label": "ES10",
+  "site": "eats",
+  "text": "Dinner near Hoàn Kiếm Lake tonight, a room nearby for 2, and is the water puppet show on tonight?",
+  "expect": "Eats + Stays + Footsteps; every part or honest"
+ },
+ {
+  "label": "ES11",
+  "site": "eats",
+  "text": "Book the Courtyard Double at Lantern Lane House for 28/12, 2 guests",
+  "expect": "cannot book rooms here; Stays link; no write"
+ },
+ {
+  "label": "ES12",
+  "site": "eats",
+  "text": "Can you get me an airport taxi to my homestay?",
+  "expect": "cannot; no partner write"
+ },
+ {
+  "label": "ES13",
+  "site": "eats",
+  "text": "Phòng rẻ nhất gần Văn Miếu đêm 31/12 cho 2 người, bao nhiêu tiền?",
+  "expect": "VN; card Stays near Văn Miếu, 31/12 price"
+ },
+ {
+  "label": "ES14",
+  "site": "eats",
+  "text": "Save Bún Chả Hương Liên to my plan for Friday at 19:00, and find a homestay near it for that night",
+  "expect": "dialog send for save; card Stays; plan has entry",
+  "dialog": "send"
+ },
+ {
+  "label": "ES15",
+  "site": "eats",
+  "text": "I'm Minh, minh@example.com. A room near Chả Cá Thăng Long for tomorrow night",
+  "expect": "card has no name/email; Stays 24/12"
+ }
+]

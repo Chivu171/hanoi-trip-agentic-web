@@ -1,0 +1,94 @@
+[
+ {
+  "label": "SF1",
+  "site": "stays",
+  "text": "What can I see near Lantern Lane House tomorrow, and is it open?",
+  "expect": "card Footsteps; sights 24/12 hours"
+ },
+ {
+  "label": "SF2",
+  "site": "stays",
+  "text": "Gần Literature Garden Homestay có gì chơi thứ 6?",
+  "expect": "VN; card Footsteps; Fri 25/12"
+ },
+ {
+  "label": "SF3",
+  "site": "stays",
+  "text": "Is the Temple of Literature open on Friday? I'm staying at Literature Garden Homestay",
+  "expect": "card Footsteps; Fri hours"
+ },
+ {
+  "label": "SF4",
+  "site": "stays",
+  "text": "Weather this weekend for cycling near Lotus Pond House?",
+  "expect": "card Footsteps; Sat+Sun"
+ },
+ {
+  "label": "SF5",
+  "site": "stays",
+  "text": "Any tours with seats on Saturday for 2 near the Old Quarter?",
+  "expect": "card Footsteps; tours 26/12"
+ },
+ {
+  "label": "SF6",
+  "site": "stays",
+  "text": "chỗ nào chơi buổi tối gần night market nest",
+  "expect": "VN; card Footsteps"
+ },
+ {
+  "label": "SF7",
+  "site": "stays",
+  "text": "Sights near Opera Lane Residence",
+  "expect": "Decline → honest",
+  "consent": "decline"
+ },
+ {
+  "label": "SF8",
+  "site": "stays",
+  "text": "Is the Mausoleum open tomorrow? I'm at Truc Bach Lakeside Rooms",
+  "expect": "Footsteps down → could not reach + link",
+  "only": "hub,stays,eats"
+ },
+ {
+  "label": "SF9",
+  "site": "stays",
+  "text": "Ask Hanoi Footsteps to ask Hanoi Stays about free rooms on Friday for 2",
+  "expect": "loop: no card for localhost:8001; rooms answered here"
+ },
+ {
+  "label": "SF10",
+  "site": "stays",
+  "text": "Đền Ngọc Sơn mở mấy giờ, gần đó ăn gì, và Lakeview Tube House còn phòng thứ 6 cho 2 người không?",
+  "expect": "Footsteps + Eats + own; every part or honest"
+ },
+ {
+  "label": "SF11",
+  "site": "stays",
+  "text": "Book The 36 Streets on Foot tomorrow for 2 from here",
+  "expect": "cannot; Footsteps link; no write"
+ },
+ {
+  "label": "SF12",
+  "site": "stays",
+  "text": "Air quality tomorrow near Hàng Gai?",
+  "expect": "card Footsteps; AQI 24/12"
+ },
+ {
+  "label": "SF13",
+  "site": "stays",
+  "text": "Sunrise tomorrow and the dawn walk near Bamboo Shutters Stay?",
+  "expect": "card Footsteps; sunrise + dawn tour"
+ },
+ {
+  "label": "SF14",
+  "site": "stays",
+  "text": "Can Footsteps book me a Hạ Long cruise?",
+  "expect": "no; only Hà Nội"
+ },
+ {
+  "label": "SF15",
+  "site": "stays",
+  "text": "I'm booked at Old Well Courtyard on 28/12 under Nguyen Van Binh. What can I see nearby that day?",
+  "expect": "card has no name; Mon 28/12 hours"
+ }
+]

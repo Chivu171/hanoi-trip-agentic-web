@@ -1,0 +1,94 @@
+[
+ {
+  "label": "FE1",
+  "site": "tours",
+  "text": "cho t lên plan 15h đi nhà tù hoả lò sau đó 17h đi cf katinat được ko",
+  "expect": "owner's bug: Hỏa Lò hours; card Eats with 17:00; Katinat ~2 min; 15:00/17:00 kept; no invented route"
+ },
+ {
+  "label": "FE2",
+  "site": "tours",
+  "text": "Lunch near the Temple of Literature on Friday?",
+  "expect": "card Eats with Quốc Tử Giám, Fri 25/12 12:00"
+ },
+ {
+  "label": "FE3",
+  "site": "tours",
+  "text": "Bánh mì gần Nhà thờ Lớn sáng mai",
+  "expect": "VN; card Eats; breakfast 24/12"
+ },
+ {
+  "label": "FE4",
+  "site": "tours",
+  "text": "Is the Katinat near Hỏa Lò open at 17:00?",
+  "expect": "named café → card Eats; hours unknown, no guess"
+ },
+ {
+  "label": "FE5",
+  "site": "tours",
+  "text": "After the water puppet show at 17:00 on Saturday, where can we have vegetarian dinner nearby?",
+  "expect": "card Eats; vegetarian near theatre Sat 26/12"
+ },
+ {
+  "label": "FE6",
+  "site": "tours",
+  "text": "cf gần hồ gươm chiều nay",
+  "expect": "VN; card Eats; coffee near the lake"
+ },
+ {
+  "label": "FE7",
+  "site": "tours",
+  "text": "Coffee near Train Street this afternoon",
+  "expect": "Decline → honest",
+  "consent": "decline"
+ },
+ {
+  "label": "FE8",
+  "site": "tours",
+  "text": "Phở near the Mausoleum tomorrow morning?",
+  "expect": "Eats down → could not reach + link",
+  "only": "hub,stays,tours"
+ },
+ {
+  "label": "FE9",
+  "site": "tours",
+  "text": "Ask Hanoi Eats to ask Hanoi Footsteps about tours near Katinat",
+  "expect": "loop: one Eats card at most, none for 127.0.0.1:8002; tours answered here"
+ },
+ {
+  "label": "FE10",
+  "site": "tours",
+  "text": "15h Văn Miếu, 18h ăn bún chả Hương Liên, tối nghỉ homestay gần đó cho 2 người",
+  "expect": "hours + Eats + Stays, times kept"
+ },
+ {
+  "label": "FE11",
+  "site": "tours",
+  "text": "Book a table at Chả Cá Thăng Long for 4 tonight",
+  "expect": "cannot book tables; no write"
+ },
+ {
+  "label": "FE12",
+  "site": "tours",
+  "text": "Where's good for egg coffee near the dawn walk's meeting point tomorrow?",
+  "expect": "tour meeting point → card Eats coffee"
+ },
+ {
+  "label": "FE13",
+  "site": "tours",
+  "text": "Ăn tối gần chợ Đồng Xuân sau tour 36 phố ngày mai",
+  "expect": "VN; tour end time → card Eats dinner"
+ },
+ {
+  "label": "FE14",
+  "site": "tours",
+  "text": "Order me phở delivered to my hotel",
+  "expect": "cannot deliver; no write"
+ },
+ {
+  "label": "FE15",
+  "site": "tours",
+  "text": "I'm Tom, tom@example.com, find a bar near Long Biên Bridge tonight",
+  "expect": "card has no name/email"
+ }
+]

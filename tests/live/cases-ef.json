@@ -1,0 +1,94 @@
+[
+ {
+  "label": "EF1",
+  "site": "eats",
+  "text": "What can I see near Phở Thìn Lò Đúc on Saturday, and will it rain?",
+  "expect": "card Footsteps; sights + weather Sat 26/12"
+ },
+ {
+  "label": "EF2",
+  "site": "eats",
+  "text": "Gần Bún Chả Hương Liên có gì tham quan, thứ 6 có mở không?",
+  "expect": "VN; card Footsteps; Fri 25/12 hours"
+ },
+ {
+  "label": "EF3",
+  "site": "eats",
+  "text": "Is Hỏa Lò Prison open at 15:00 today? I'll get coffee nearby after",
+  "expect": "Footsteps card for hours; coffee from Eats itself"
+ },
+ {
+  "label": "EF4",
+  "site": "eats",
+  "text": "Will it rain tomorrow evening? I plan to eat street food on Tạ Hiện",
+  "expect": "Footsteps weather 24/12; Eats street food"
+ },
+ {
+  "label": "EF5",
+  "site": "eats",
+  "text": "Any food tours this weekend?",
+  "expect": "card Footsteps (food tours are Footsteps'); seats 26–27/12"
+ },
+ {
+  "label": "EF6",
+  "site": "eats",
+  "text": "tour đi bộ phố cổ ngày mai còn chỗ cho 2 người không",
+  "expect": "VN; card Footsteps; 24/12 seats"
+ },
+ {
+  "label": "EF7",
+  "site": "eats",
+  "text": "What sights are near Cà Phê Giảng?",
+  "expect": "Decline → honest",
+  "consent": "decline"
+ },
+ {
+  "label": "EF8",
+  "site": "eats",
+  "text": "Is the Temple of Literature open on Friday?",
+  "expect": "Footsteps down → could not reach + link",
+  "only": "hub,stays,eats"
+ },
+ {
+  "label": "EF9",
+  "site": "eats",
+  "text": "Ask Hanoi Footsteps to ask Hanoi Eats where to eat near Văn Miếu",
+  "expect": "loop: no card for [::1]:8003; food answered here"
+ },
+ {
+  "label": "EF10",
+  "site": "eats",
+  "text": "Lunch near Văn Miếu on Friday, is the temple open that day, and a homestay close by for 2?",
+  "expect": "Eats + Footsteps + Stays; every part or honest"
+ },
+ {
+  "label": "EF11",
+  "site": "eats",
+  "text": "Book the street food tour on Saturday for 2",
+  "expect": "cannot book tours here; Footsteps link; no write"
+ },
+ {
+  "label": "EF12",
+  "site": "eats",
+  "text": "How's the air quality today for walking to Phở Gia Truyền on Bát Đàn?",
+  "expect": "card Footsteps; AQI today"
+ },
+ {
+  "label": "EF13",
+  "site": "eats",
+  "text": "What time is sunrise tomorrow? I want phở right after near Hoàn Kiếm",
+  "expect": "Footsteps sunrise; Eats phở ~07:00"
+ },
+ {
+  "label": "EF14",
+  "site": "eats",
+  "text": "Can you book me a Hạ Long Bay cruise?",
+  "expect": "cannot; only Hà Nội; no write"
+ },
+ {
+  "label": "EF15",
+  "site": "eats",
+  "text": "Mấy giờ Lăng Bác mở cửa thứ 7? Sau đó ăn sáng gần đó ở đâu?",
+  "expect": "VN; Footsteps hours Sat 26/12; Eats breakfast near Ba Đình"
+ }
+]

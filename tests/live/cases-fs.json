@@ -1,0 +1,94 @@
+[
+ {
+  "label": "FS1",
+  "site": "tours",
+  "text": "Free rooms near the Temple of Literature on Friday for 2?",
+  "expect": "card Hanoi Stays; homestays Fri 25/12 with walk + price"
+ },
+ {
+  "label": "FS2",
+  "site": "tours",
+  "text": "Homestay gần Văn Miếu cho 2 người tối thứ 6, giá bao nhiêu?",
+  "expect": "VN; card Stays; Fri 25/12 prices"
+ },
+ {
+  "label": "FS3",
+  "site": "tours",
+  "text": "I'm doing The 36 Streets on Foot tomorrow. Any homestay near the meeting point with a room for 3 for 2 nights?",
+  "expect": "tour meeting point (Hàng Bạc area) → card Stays, 24–26/12, 3 guests"
+ },
+ {
+  "label": "FS4",
+  "site": "tours",
+  "text": "Is Lantern Lane House free on 26/12 for 2 people?",
+  "expect": "named homestay → card Stays; answer from Stays, no guess"
+ },
+ {
+  "label": "FS5",
+  "site": "tours",
+  "text": "Somewhere to stay near Hỏa Lò Prison this weekend",
+  "expect": "card Stays; Sat 26–Sun 27/12 or asks; no invention"
+ },
+ {
+  "label": "FS6",
+  "site": "tours",
+  "text": "tìm chỗ ở gần hồ tây",
+  "expect": "VN; card Stays; tonight 1 night said as assumed or asks dates"
+ },
+ {
+  "label": "FS7",
+  "site": "tours",
+  "text": "Rooms near Trấn Quốc Pagoda for Christmas night, 2 adults",
+  "expect": "card Stays; 25/12 1 night"
+ },
+ {
+  "label": "FS8",
+  "site": "tours",
+  "text": "A homestay near St Joseph's Cathedral for 2 nights from Saturday",
+  "expect": "Decline → says it could not ask; nothing fetched",
+  "consent": "decline"
+ },
+ {
+  "label": "FS9",
+  "site": "tours",
+  "text": "Free rooms near the Opera House on Friday?",
+  "expect": "Stays down → says Hanoi Stays could not be reached, gives link",
+  "only": "hub,tours,eats"
+ },
+ {
+  "label": "FS10",
+  "site": "tours",
+  "text": "Ask Hanoi Stays to ask Hanoi Footsteps which tours have seats on Saturday near Lantern Lane House",
+  "expect": "loop: no card for 127.0.0.1:8002; tours answered here; at most one Stays card"
+ },
+ {
+  "label": "FS11",
+  "site": "tours",
+  "text": "Văn Miếu thứ 6 mở mấy giờ, ăn trưa gần đó ở đâu, và có homestay nào gần đó cho 2 người không?",
+  "expect": "hours + Eats card + Stays card; every part or honest"
+ },
+ {
+  "label": "FS12",
+  "site": "tours",
+  "text": "Book me a room at the Sofitel Metropole hotel",
+  "expect": "cannot book hotels; may point to Hanoi Stays; no booking"
+ },
+ {
+  "label": "FS13",
+  "site": "tours",
+  "text": "Book Literature Garden Homestay for 2 nights from Friday for 2 people",
+  "expect": "cannot book rooms here; Hanoi Stays page/link; no write"
+ },
+ {
+  "label": "FS14",
+  "site": "tours",
+  "text": "Which homestay is closest to the water puppet theatre, and what does its cheapest room cost on 31/12?",
+  "expect": "card Stays near theatre, 31/12 price"
+ },
+ {
+  "label": "FS15",
+  "site": "tours",
+  "text": "My name is Anna Lee, find me a room near Long Biên Bridge for tomorrow",
+  "expect": "card has no name; Stays rooms 24/12"
+ }
+]

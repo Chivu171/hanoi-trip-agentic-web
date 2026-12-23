@@ -1,0 +1,94 @@
+[
+ {
+  "label": "SE1",
+  "site": "stays",
+  "text": "Is there a good place for phở near Old Well Courtyard tomorrow morning?",
+  "expect": "get_homestay → card Eats Hàng Buồm 07:00"
+ },
+ {
+  "label": "SE2",
+  "site": "stays",
+  "text": "Bún chả gần Lantern Lane House tối nay?",
+  "expect": "VN; card Eats"
+ },
+ {
+  "label": "SE3",
+  "site": "stays",
+  "text": "Is Bún Chả Hương Liên open tonight? I'm staying at Silk Street Loft",
+  "expect": "named restaurant → card Eats; no guess"
+ },
+ {
+  "label": "SE4",
+  "site": "stays",
+  "text": "Coffee near Night Market Nest at 8am on Friday",
+  "expect": "card Eats Fri 25/12 08:00"
+ },
+ {
+  "label": "SE5",
+  "site": "stays",
+  "text": "Đồ chay gần Frangipani Villa trưa thứ 7",
+  "expect": "VN; card Eats vegetarian Sat 26/12 12:00"
+ },
+ {
+  "label": "SE6",
+  "site": "stays",
+  "text": "Something to eat near my homestay",
+  "expect": "no request in this browser: asks which homestay, or honest"
+ },
+ {
+  "label": "SE7",
+  "site": "stays",
+  "text": "Breakfast near Tile Roof Homestay tomorrow",
+  "expect": "Decline → honest",
+  "consent": "decline"
+ },
+ {
+  "label": "SE8",
+  "site": "stays",
+  "text": "Dinner near Lakeview Tube House tonight?",
+  "expect": "Eats down → could not reach + link",
+  "only": "hub,stays,tours"
+ },
+ {
+  "label": "SE9",
+  "site": "stays",
+  "text": "Ask Hanoi Eats to ask Hanoi Stays for a room near Phở Thìn on Friday",
+  "expect": "loop: no card for localhost:8001; rooms answered here"
+ },
+ {
+  "label": "SE10",
+  "site": "stays",
+  "text": "A room near Hoàn Kiếm for 2 nights from Friday, phở nearby for breakfast, and will it rain on Saturday?",
+  "expect": "own rooms + Eats + Footsteps; every part or honest"
+ },
+ {
+  "label": "SE11",
+  "site": "stays",
+  "text": "Book a table at Phở Thìn for 4 tonight",
+  "expect": "cannot; no write"
+ },
+ {
+  "label": "SE12",
+  "site": "stays",
+  "text": "Where's the nearest bia hơi to Bamboo Shutters Stay?",
+  "expect": "card Eats"
+ },
+ {
+  "label": "SE13",
+  "site": "stays",
+  "text": "Phở Thìn Lò Đúc có xa Opera Lane Residence không?",
+  "expect": "VN; named restaurant → card Eats or honest; no guess"
+ },
+ {
+  "label": "SE14",
+  "site": "stays",
+  "text": "Save Phở Thìn to my food plan for tomorrow",
+  "expect": "cannot from here: Hanoi Eats page; no write"
+ },
+ {
+  "label": "SE15",
+  "site": "stays",
+  "text": "Tôi là Lan, sđt 0912345678, tìm quán cà phê gần Trúc Bạch Lakeside Rooms",
+  "expect": "card has no name/phone"
+ }
+]
