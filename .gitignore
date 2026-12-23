@@ -14,3 +14,6 @@ Thumbs.db
 # data pipeline: raw downloads and trial builds (npm run data)
 data/raw/
 data/build/
+
+# deploy: the hub copied for Cloudflare Pages (scripts/deploy-pages.sh)
+dist/

@@ -175,18 +175,35 @@ Theo luật Devpost: giám khảo phải dùng được site **miễn phí, khô
 
 ## 6. Hosting
 
-| Site | Host | Ghi chú |
+**Chốt 23/12/2026: tất cả lên Cloudflare** (thay cho bản 16/12 "Hub + Stays trên GitHub Pages").
+
+| Phần | Host | Ghi chú |
 |---|---|---|
-| Hub + Hanoi Stays | GitHub Pages (`<user>.github.io/hanoi-trip-agentic-web/`) | Đã có sẵn `Access-Control-Allow-Origin: *`. Cần file `.nojekyll` để phục vụ `.well-known/`. Không đặt được header riêng: chỉ ảnh hưởng `runtime/sandbox-worker.js`, mà mình không dùng coded tool |
-| Hanoi Footsteps | Cloudflare Pages (`<tên>.pages.dev`) | Header qua file `_headers` |
-| Hanoi Eats | Cloudflare Pages (`<tên>.pages.dev`) | Như trên |
-| Proxy LLM | Cloudflare Worker (`<tên>.workers.dev`) | Gói miễn phí |
+| Hub | Cloudflare Pages, project `hanoi-trip` | Chỉ là trang giới thiệu, dựng vào `dist/hub` bằng `scripts/deploy-pages.sh` |
+| Hanoi Stays | Cloudflare Pages, project `hanoi-stays` | Header qua `sites/stays/_headers` |
+| Hanoi Footsteps | Cloudflare Pages, project `hanoi-footsteps` | `sites/tours/_headers` |
+| Hanoi Eats | Cloudflare Pages, project `hanoi-eats` | `sites/eats/_headers` |
+| Proxy LLM | Cloudflare Worker (`<tên>.workers.dev`) | Gói miễn phí, xem `llm-proxy/` |
+
+Lý do:
+
+- **Đặt được header cho từng site** bằng `_headers`. Cả 3 site giờ gọi nhau, site nào cũng cho site
+  khác đọc file mạng, nên site nào cũng cần cùng một bộ header. GitHub Pages không đặt được header
+  riêng.
+- **Mỗi project là một domain riêng.** `pages.dev` nằm trong Public Suffix List, nên
+  `hanoi-stays.pages.dev` và `hanoi-eats.pages.dev` là hai site khác nhau với trình duyệt, đủ cho
+  tiêu chí "tải mạng từ domain thứ 2". Ba site trên GitHub Pages của cùng một tài khoản thì chung
+  origin `<user>.github.io`, không đạt.
+- **Một tài khoản, một công cụ** (`wrangler`) cho cả 4 trang và Worker. Miễn phí, không tự ngủ,
+  chạy được tới hết kỳ chấm 19/01/2027. Chỉ tốn tiền gọi model qua proxy.
+- **Backend chỉ có proxy LLM.** Trang là file tĩnh, agent chạy trong trình duyệt khách, đặt phòng,
+  đặt tour và lịch trình lưu trong trình duyệt khách, thời tiết gọi thẳng Open-Meteo. Proxy giữ key
+  của site trong secret của Worker, nên key không bao giờ nằm trong trang.
 
 Header bắt buộc (theo `bundle_and_hosting.md`, mục "Static hosting"): CORS `*` cho
 `agent-manifest.json`, `*.network.json`, `links.json`, `agent-mcp.json`, `.well-known/*`; không
-gửi `X-Frame-Options` hay `frame-ancestors` cho `bridge/`.
-
-Nếu GitHub Pages vướng thì chuyển cả 3 site sang Cloudflare Pages (3 project = 3 domain).
+gửi `X-Frame-Options` hay `frame-ancestors` cho `bridge/`; `runtime/sandbox-worker.js` có CSP như
+`scripts/serve.mjs`.
 
 ## 7. File trên mỗi site
 

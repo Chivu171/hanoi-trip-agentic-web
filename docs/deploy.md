@@ -31,11 +31,12 @@ Key không nằm trong repo, trong câu trả lời hay trong log. Trần chi ti
 
 ## 1. Chọn host và địa chỉ
 
-- [ ] Chọn host theo [architecture.md](architecture.md) mục 6 (Hub + Stays: GitHub Pages;
-      Footsteps, Eats: Cloudflare Pages; hoặc cả 3 trên Cloudflare Pages). Mỗi site **một origin
-      riêng** (một host name), vì runtime nhận ra trang khách đang mở theo folder + tên mạng.
+- [x] Host (chốt 23/12): **tất cả lên Cloudflare Pages**, mỗi site một project, một origin
+      riêng (`hanoi-trip` hub, `hanoi-stays`, `hanoi-footsteps`, `hanoi-eats`), xem
+      [architecture.md](architecture.md) mục 6. Deploy bằng `./scripts/deploy-pages.sh`
+      (lần đầu thêm `--create`), sau khi `npx wrangler login` một lần trên máy.
 - [ ] Ghi 3 URL https vào `deployed` trong `shared/js/core/sites.js`, ví dụ
-      `https://<user>.github.io/hanoi-trip-agentic-web/sites/stays/`. Rồi `npm run sync`.
+      `https://hanoi-stays.pages.dev`. Rồi `npm run sync`.
 - [ ] `node scripts/partners.mjs --deploy`: ghi URL https vào `tools` và `link_labels` của 3
       file `.hocon`, `allowed_peers` của 3 manifest, `ALLOWED_ORIGINS` của Worker. Lệnh từ chối nếu
       còn site chưa có URL https.
@@ -63,8 +64,7 @@ Key không nằm trong repo, trong câu trả lời hay trong log. Trần chi ti
 
 ## 3. File tĩnh và header
 
-- [ ] `.nojekyll` ở gốc GitHub Pages (để phục vụ `.well-known/`).
-- [ ] `_headers` cho Cloudflare Pages: CORS `*` cho `agent-manifest.json`, `*.network.json`,
+- [x] `_headers` cho Cloudflare Pages (`sites/<site>/_headers`, test `tests/hosting.test.mjs`): CORS `*` cho `agent-manifest.json`, `*.network.json`,
       `links.json`, `agent-mcp.json`, `.well-known/*`; **không** gửi `X-Frame-Options` hay
       `frame-ancestors` cho `bridge/`; `runtime/sandbox-worker.js` có CSP như `scripts/serve.mjs`.
 - [ ] Nếu có Content-Security-Policy: cho phép origin của 2 site đối tác trong `connect-src` và

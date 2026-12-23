@@ -1,0 +1,15 @@
+# Cloudflare Pages headers (see docs/architecture.md §6 and the skill's bundle_and_hosting.md).
+# Public agent files: any site may read them. Business pages get no CORS header.
+/agent-manifest.json
+  Access-Control-Allow-Origin: *
+/hanoi_footsteps.network.json
+  Access-Control-Allow-Origin: *
+/links.json
+  Access-Control-Allow-Origin: *
+/agent-mcp.json
+  Access-Control-Allow-Origin: *
+/.well-known/*
+  Access-Control-Allow-Origin: *
+# Coded tools run in this worker: it may load nothing.
+/runtime/sandbox-worker.js
+  Content-Security-Policy: default-src 'none'; script-src blob:; connect-src 'none'; worker-src 'none'
