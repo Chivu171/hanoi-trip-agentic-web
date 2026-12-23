@@ -106,6 +106,9 @@ export class EatsPage {
     const food = words(query).filter((w) => !NOT_FOOD.has(w)).join(" ");
     const kind = !cuisine && this.cuisineNames().find((name) => words(name).join(" ") === food);
     if (kind) [cuisine, query] = [kind, ""];
+    // cuisine "Phở" and query "phở" both (N13 live, 24/12): names "Pho" 5–7 km away came before
+    // phở places by the lake. The query only repeats the kind.
+    if (cuisine && food === words(cuisine).join(" ")) query = "";
     // "lunch" alone names no place to eat: it is the time of day (time and date say when).
     if (words(query).every((w) => NOT_FOOD.has(w))) query = "";
     const where = nearPlace ? this.locate(nearPlace) : this.where(near);

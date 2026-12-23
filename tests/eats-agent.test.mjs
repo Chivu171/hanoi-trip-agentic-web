@@ -614,3 +614,11 @@ test("eats agent: a kind of food with words of praise is still that kind (X13 li
     assert.ok(found.places.length && found.places.every((p) => p.food === "Bánh mì"), query);
   }
 });
+
+test("eats agent: a query that only repeats the kind asked for is the kind, nearest first (N13 live, 24/12)", () => {
+  const page = freshPage();
+  const both = page.searchEateries({ cuisine: "Phở", query: "phở", near: "lake" });
+  const kind = page.searchEateries({ cuisine: "Phở", near: "lake" });
+  assert.deepEqual(both.places.map((p) => p.id), kind.places.map((p) => p.id));
+  assert.ok(both.places.every((p) => !/km/.test(p.distance)), "all within a walk of the lake");
+});
