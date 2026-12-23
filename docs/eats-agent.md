@@ -416,3 +416,12 @@ chi tiết và kết quả chạy thật: [cross-site.md](cross-site.md)).
 bật Near me thì tìm không nêu nơi = đo từ khách. Còn trượt: "sau 11h đêm" không truyền giờ (EA3),
 kể món ăn Hà Nội không qua tool (EA7) — model.
 
+**Lượt 3 chạy thật (đêm 24/12, [cross-site.md mục 6](cross-site.md#6-chạy-thật)):** `uc-eats`
+12/16 ở lượt A, 14/16 ở lượt B (cùng commit, không sửa gì). Sửa trong code (không đổi lời dặn): phố
+viết kèm "street" ("Đinh Tiên Hoàng street", "Đồng Xuân Street") vẫn định vị được; "street food",
+chữ khen ("good bánh mì", "ngon nhất") và `query` lặp lại loại món không còn biến thành tìm theo
+tên; chữ mà nhiều tên quán cùng có ("bia hơi") là một loại quán, gần nhất trước; model truyền cả
+động từ ("Lưu Phở 24 …") thì tìm lại tên; kết quả đọc cho site khác có `saveOn` (chỉ lưu trên trang
+Eats). Còn trượt: "trưa nay" không truyền giờ nên ban đêm báo đóng cửa (EA1), lưu rồi xuất lịch
+không gọi tool (EA12) — model.
+

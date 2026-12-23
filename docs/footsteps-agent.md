@@ -409,3 +409,9 @@ phố đó; tên tour hỏi như điểm → gọi `get_tour`; qua cầu nối, 
 đang hỏi, hỏi lại với phố hoặc toạ độ"; tour đọc cho site khác có `bookOn`. Còn trượt: nói sai thứ
 trong tuần dù kết quả đúng ngày (F2 "thứ Bảy" cho thứ 6), không nêu Open-Meteo (F13) — model.
 
+**Lượt 3 chạy thật (đêm 24/12, [cross-site.md mục 6](cross-site.md#6-chạy-thật)):** `uc-step1`
+32/34 ở lượt A, 29/34 ở lượt B (cùng commit). Sửa: tên homestay hỏi như điểm tham quan → trên trang
+thêm "phòng, giá, ngày trống: hỏi hanoi_stays" (FS4; qua cầu nối thì không, tránh vòng). Còn trượt:
+không nêu Open-Meteo (F13), từ chối hộp thoại đặt tour mà nói đã gửi hoặc hỏi xác nhận trong chat
+(F20) — model.
+

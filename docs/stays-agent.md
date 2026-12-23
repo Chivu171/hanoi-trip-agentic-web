@@ -304,4 +304,11 @@ với ngày khách đã nói; "my homestay" đọc My requests trước (`stays_
 vực ("Phố Cổ", Tây Hồ) làm `near`; phòng "Phòng City-view Twin" vẫn nhận ra; kết quả đọc cho site
 khác có `bookOn` (chỉ đặt trên trang Stays, kèm link).
 
+**Lượt 3 chạy thật (đêm 24/12, [cross-site.md mục 6](cross-site.md#6-chạy-thật)):** `uc-stays`
+35/41 ở lượt A, 36/41 ở lượt B (cùng commit). Sửa: `near` không định vị được mà `area` là khu vực
+site biết thì tìm theo khu vực và nói rõ (N11 "gan pho co" thành near "Gan Pho"). Còn trượt: hỏi lại
+ngày khách đã nói (C7), 45 đêm hỏi tháng/năm thay vì nói giới hạn 30 đêm (A9), đổi ngày không nói
+là huỷ + đặt mới (D2) — model. Khi Stays hỏi Eats, agent hay viết yêu cầu bằng tiếng Việt cho khách
+hỏi tiếng Anh rồi trả lời tiếng Việt (SE3, SE11, SE12) — model, không sửa được ở trang.
+
 Trước deploy: `node scripts/partners.mjs --deploy` thay mọi URL đối tác ([deploy.md](deploy.md)).

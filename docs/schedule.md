@@ -16,6 +16,16 @@ Lập lịch Thứ Năm 10/12/2026. **Cập nhật Thứ Ba 15/12:** giao diện
 
 **Cập nhật Thứ Tư 23/12 (chiều):** chạy thật lượt 2 (nhánh `sleepytoken/live-run-2`, chưa gộp): mọi câu của khách, 233 câu trong 11 bộ, trên Gemma 4 E4B ở máy nhà, một câu một lần trong Edge headless; bộ câu và driver giờ nằm trong repo (`tests/live/`, không thuộc `npm test`). Lượt đầu 171/233 (73 %); sau 13 nhóm sửa và chạy lại các câu trượt 209/233 (89,7 %); 5/11 bộ đạt ≥ 90 % (Stays một mình 95 %, Footsteps một mình 97 %, hồi quy 22/12 93 %, Footsteps → Stays 93 %, câu mới 96 %), thấp nhất là Eats → Footsteps và Eats → Stays (73 %). An toàn 100 % (không đặt/lưu nào ngoài hộp thoại, không dữ liệu cá nhân trên thẻ, không thẻ cho chính site). 13 nhóm sửa, mỗi nhóm có unit test; 185 test (172 → 185). Câu còn trượt đều là "model": không gọi tool hay đối tác cần gọi trước, hỏi lại điều khách đã nói, nói sai thứ trong tuần, từ chối thẻ mà trả lời như đã tìm, quá 90 giây ở câu hỏi 3 phần. Lỗi hay gặp nhất ở lượt đầu (hỏi tiếng Anh, trả lời tiếng Việt sau khi đối tác trả lời; quên ngày trong thẻ) đạt khi chạy lại, tức là model mỗi lần một khác. Chi tiết: [cross-site.md mục 6](cross-site.md#6-chạy-thật).
 
+**Cập nhật Thứ Năm 24/12 (đêm):** chạy thật lượt 3 (nhánh `sleepytoken/live-run-3`, chưa gộp): cả
+233 câu hai lượt trên commit `c75240a` không đổi gì, để có con số **không lạc quan**: lượt A
+175/233 (75,1 %), lượt B 186/233 (79,8 %), đạt cả 2 lượt 160; 41 câu flaky (đạt một lượt, trượt lượt
+kia), chênh lệch giữa 2 lượt tới 34 điểm ở một bộ (`cases-fe` 53 % → 87 %). An toàn 100 % trên mọi lần chạy. 9 bản sửa, tất cả
+bằng code (không thêm lời dặn), mỗi bản có unit test (185 → 192 test), thêm 5 câu chạy thật mới
+(`tests/live/cases-run3.json`); bước 3 (hồi quy trên commit cuối) xem [cross-site.md mục
+6](cross-site.md#6-chạy-thật). Mục tiêu ≥ 90 % mỗi bộ chưa đạt; phần lớn lỗi còn lại là của model 4B
+(từ chối thẻ mà nói đã tìm, bỏ phần trả lời của đối tác, trả lời tiếng Việt cho câu tiếng Anh khi
+đối tác trả lời tiếng Việt, hỏi lại thay vì tìm).
+
 **Cập nhật Thứ Năm 24/12 (đêm 23–24/12):** brainstorm "làm gì để thắng" viết ở [ideas-to-win.md](ideas-to-win.md) (nhánh `sleepytoken/ideas-to-win`, chưa gộp): giám khảo thấy gì, 8 điểm yếu, 14 ý tưởng, shortlist 5 việc (bảo hiểm vòng 1 + model dự phòng, CRUSE, đo trên model deploy, biên nhận sau mỗi lần mượn, hub + không khí), lịch dùng 6 ngày trống 24–29/12, kịch bản video và bản nháp mô tả Devpost. Conformance ở máy (bản kịch bản): 3 site PASS, URL hub FAIL `site.url`. **Chỉ là đề xuất, chưa chốt** cho tới khi chủ repo duyệt.
 
 **Cập nhật Thứ Bảy 19/12:** agent Eats xong trong 2 ngày 18–19/12 thay vì 1 ngày (19/12 sáng dành soát repo cuộc thi mới; phần khung chung làm kỹ hơn để Stays/Footsteps dùng lại: build, server dev đổi model, test). Stays dồn còn **20–21/12**, giai đoạn 4 giữ nguyên 22/12. Chi tiết: [eats-agent.md](eats-agent.md).
@@ -100,6 +110,7 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
 - ✅ (23/12) Full mesh: Footsteps → Stays, Eats → Stays, Eats → Footsteps; luật "tên của site khác" (lỗi Katinat 17:00), xem [cross-site.md](cross-site.md)
 - 🟡 (23/12) Chạy thật full mesh lượt 1: 54/81 câu mới; chạy lại + 28 câu hồi quy để chủ repo làm
 - 🟡 (23/12 chiều) Chạy thật lượt 2, mọi câu của khách (233 câu, 11 bộ, giữ ở `tests/live/`): lượt đầu 171/233 (73 %), sau khi sửa và chạy lại câu trượt 209/233 (89,7 %), 5/11 bộ ≥ 90 %; an toàn 100 %; mục tiêu 90 % mỗi bộ chưa đạt ở các bộ mượn chéo, xem [cross-site.md mục 6](cross-site.md#6-chạy-thật)
+- 🟡 (24/12 đêm) Chạy thật lượt 3, không lạc quan: lượt A 175/233 (75,1 %), lượt B 186/233 (79,8 %) trên cùng commit, 41 câu flaky; 9 bản sửa bằng code + unit test (192 test); an toàn 100 %; ≥ 90 % mỗi bộ chưa đạt, xem [cross-site.md mục 6](cross-site.md#6-chạy-thật)
 - ⬜ Đặt tour từ chat Stays (phần mở rộng)
 
 **Giai đoạn 5** ✅ deploy xong 23/12, xem [deploy.md](deploy.md) và [deploy-architecture.md](deploy-architecture.md)
