@@ -474,3 +474,15 @@ test("bugs from the live run: 15h Hỏa Lò → 17h Katinat asks Hanoi Eats at 1
   assert.match(answer, /Asked: Katinat coffee 17:00/, "Hanoi Eats gets 17:00 unchanged");
   assert.match(answer, /sly: \{\}/, "no private context goes to the partner");
 });
+
+test("footsteps agent: a Hanoi Stays homestay named as a place says to search near it, not to ask Stays (SF13 live, 23/12)", () => {
+  const page = freshPage();
+  for (const said of ["Bamboo Shutters Stay", "lotus pond house"]) {
+    const refused = page.place({ place: said });
+    assert.equal(refused.ok, false, said);
+    assert.match(refused.reason, /Hanoi Stays homestay on .+, not a sight\. For sights near it, search places with near/, said);
+    assert.doesNotMatch(refused.reason, /Ask hanoi_stays/, said);
+  }
+  const near = page.searchPlaces({ near: "Bamboo Shutters Stay" });
+  assert.equal(near.ok, true, near.reason);
+});

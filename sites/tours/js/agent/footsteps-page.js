@@ -369,6 +369,12 @@ export class FootstepsPage {
       return sight ? sightNames(sight) : [words(place.name).join(" "), words(place.nameVi).join(" ")];
     };
     const best = bestMatches(text, all, names);
+    // A Hanoi Stays homestay is a place to measure from, not a partner to ask (SF13 live, 23/12:
+    // called by Stays about "the dawn walk near Bamboo Shutters Stay", Footsteps said to ask Stays).
+    const stay = !best.length && stayPlaceIn(text);
+    if (stay) {
+      return refuse({ place: `"${stay.name}" is a Hanoi Stays homestay on ${stay.street}, not a sight. For sights near it, search places with near "${stay.name}"; tours start at their meeting points.` });
+    }
     if (!best.length) {
       return refuse({ place: `Hanoi Footsteps has no sight called "${text}". It knows: ${all.map((p) => p.name).join("; ")}. ${askPartnerHint(text, "tours")}` });
     }
