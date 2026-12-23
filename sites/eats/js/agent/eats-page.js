@@ -92,6 +92,14 @@ export class EatsPage {
       const rest = words(query).filter((w) => !named.split(" ").includes(w) && !NOT_FOOD.has(w));
       [nearPlace, query] = [sight.name, rest.join(" ")];
     }
+    // "bánh mì gần góc Hàng Bạc và Mã Mây" all in query (X13 rerun, 23/12): the words after
+    // "gần" / "near" are where to measure from, when this site can place them.
+    const after = !nearPlace && !sight && /^(?:(.*?\S)\s+)?(?:gần|gan|near|quanh|around)\s+(.+)$/i.exec(query.trim());
+    if (after && this.locate(after[2]).ok) [query, nearPlace] = [after[1] ?? "", after[2]];
+    // A query that is only a kind of food ("bánh mì", "pho") is that kind, not a name: else the
+    // nearest places merely called "Bánh mì" come first, 2 km away.
+    const kind = !cuisine && this.cuisineNames().find((name) => words(name).join(" ") === words(query).join(" "));
+    if (kind) [cuisine, query] = [kind, ""];
     // "lunch" alone names no place to eat: it is the time of day (time and date say when).
     if (words(query).every((w) => NOT_FOOD.has(w))) query = "";
     const where = nearPlace ? this.locate(nearPlace) : this.where(near);
@@ -397,10 +405,10 @@ export class EatsPage {
     }
     // A tour's meeting point at a street corner: "Corner of Hàng Bạc and Mã Mây", "góc Hàng Bạc
     // – Mã Mây" (X13 live, 23/12: Eats found no place called that). Between the two streets.
-    const corner = /^(?:the\s+)?(?:corner of|góc(?:\s+(?:phố|đường))?|ngã tư|ngã ba|junction of)\s+(.+?)\s+(?:and|&|và|x|–|-|\/)\s+(.+?)$/i
+    const corner = /^(?:(?:gần|gan|near|around|quanh)\s+)?(?:the\s+)?(?:corner of|g[óo]c(?:\s+(?:ph[ốo]|đường|duong))?|ng[ãa] (?:tư|tu|ba)|junction of)\s+(.+?)\s+(?:and|&|và|va|x|–|-|\/)\s+(.+?)$/i
       .exec(String(text ?? "").trim().replace(/[.,;]+$/, ""));
     if (corner) {
-      const streets = [corner[1], corner[2]].map((s) => this.street(s.replace(/^(phố|đường|street)\s+/i, ""))).filter(Boolean);
+      const streets = [corner[1], corner[2]].map((s) => this.street(s.replace(/^(phố|pho|đường|duong|street)\s+/i, ""))).filter(Boolean);
       if (streets.length) return { ok: true, point: middle(streets.map((s) => s.point)), name: `${String(text).trim()} (street corner)` };
     }
     return first;

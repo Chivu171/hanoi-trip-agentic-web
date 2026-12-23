@@ -553,3 +553,15 @@ test("eats agent: with Near me on, a search that names no place is measured from
   assert.notEqual(on.searchEateries({ cuisine: "Coffee", nearPlace: "Hàng Bè" }).near, "you");
   assert.equal(freshPage().searchEateries({ cuisine: "Coffee" }).near, "Hoàn Kiếm Lake");
 });
+
+test("eats agent: 'food near a place' all in query is split, and a query that is only a kind of food is that kind (X13 rerun, 23/12)", () => {
+  const page = freshPage();
+  const split = page.searchEateries({ query: "coffee gần góc Hàng Gai và Hàng Trống" });
+  assert.equal(split.ok, true);
+  assert.match(split.near, /street corner/);
+  const kind = page.searchEateries({ query: "bánh mì", nearPlace: "near the corner of Hàng Gai and Hàng Trống" });
+  assert.equal(kind.ok, true, kind.reason);
+  assert.ok(kind.places.length && kind.places.every((p) => p.food === "Bánh mì"), "the kind, near the corner, not names 2 km away");
+  // A named place is still searched by its name.
+  assert.match(page.searchEateries({ query: "Phở 10 Lý Quốc Sư" }).places[0].name, /Phở 10/);
+});
