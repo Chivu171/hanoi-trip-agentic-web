@@ -31,7 +31,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const SITES = [
-  { key: "hub", port: 8000, dir: root },
+  { key: "hub", port: 8000, dir: join(root, "sites/hub") },
   { key: "stays", port: 8001, dir: join(root, "sites/stays") },
   { key: "tours", port: 8002, dir: join(root, "sites/tours") },
   { key: "eats", port: 8003, dir: join(root, "sites/eats") },

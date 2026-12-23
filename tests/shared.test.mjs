@@ -18,7 +18,7 @@ function files(dir) {
 
 test("every site's copy of shared/ matches (run scripts/sync-shared.sh)", () => {
   const sources = files(join(root, "shared/js"));
-  for (const site of ["stays", "tours", "eats"]) {
+  for (const site of ["hub", "stays", "tours", "eats"]) {
     for (const source of sources) {
       const copy = join(root, "sites", site, "js/shared", relative(join(root, "shared/js"), source));
       assert.equal(readFileSync(copy, "utf8"), readFileSync(source, "utf8"), `${copy} is out of date`);

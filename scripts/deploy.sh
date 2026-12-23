@@ -22,14 +22,6 @@ for arg in "$@"; do [ "$arg" = "--dry-run" ] && dry=(--dry-run) || picked+=("$ar
 [ ${#picked[@]} -eq 0 ] && picked=(hub stays tours eats)
 export WRANGLER_HIDE_BANNER=true
 
-build_hub() {
-  local out="$root/dist/hub"
-  rm -rf "$out"; mkdir -p "$out/sites/stays/js/shared/core" "$out/sites/tours"
-  cp "$root/index.html" "$root/hub.css" "$root/hub.js" "$out/"
-  cp "$root/sites/stays/js/shared/core/sites.js" "$out/sites/stays/js/shared/core/"
-  cp "$root/sites/tours/favicon.svg" "$out/sites/tours/"
-}
-
 export AGENTIC_WEB="${AGENTIC_WEB:-$root/../agentic-web}"
 to_mode() { (cd "$root" && node scripts/partners.mjs ${1:+"$1"} >/dev/null && ./scripts/build-agents.sh >/dev/null); }
 if [ ${#dry[@]} -eq 0 ]; then
@@ -45,9 +37,9 @@ for site in "${picked[@]}"; do
   fi
   config="$root/deploy/$site.jsonc"
   [ -f "$config" ] || { echo "Unknown site $site (use hub, stays, tours, eats)" >&2; exit 1; }
-  dir="$root/sites/$site"; [ "$site" = hub ] && { build_hub; dir="$root/dist/hub"; }
+  dir="$root/sites/$site"
   # Refuse to upload anything git ignores (config.local.json, raw data, keys).
-  ignored="$(git -C "$root" ls-files --others --ignored --exclude-standard -- "${dir#$root/}" | grep -v '^dist/hub/' || true)"
+  ignored="$(git -C "$root" ls-files --others --ignored --exclude-standard -- "${dir#$root/}" || true)"
   [ -z "$ignored" ] || { echo "Refusing: $site has ignored files that would be uploaded:" >&2; echo "$ignored" >&2; exit 1; }
   echo "── $site: $(find "$dir" -type f | wc -l | tr -d ' ') files from ${dir#$root/}"
   (cd "$root/deploy" && npx --yes wrangler deploy --config "$config" ${dry[@]+"${dry[@]}"})

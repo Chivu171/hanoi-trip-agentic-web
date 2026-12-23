@@ -3,15 +3,18 @@
 # carries its own copy:
 #   shared/js/      -> sites/<site>/js/shared/
 #   shared/css/base.css -> sites/<site>/css/base.css
-#   shared/vendor/  -> sites/<site>/vendor/
+#   shared/vendor/  -> sites/<site>/vendor/ (the sites with a map: not the hub)
 # Never edit the copies; edit shared/ and run this. `npm test` fails if they drift.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-for site in stays tours eats; do
+for site in hub stays tours eats; do
   dst="$root/sites/$site"
-  mkdir -p "$dst/js/shared" "$dst/css" "$dst/vendor"
+  mkdir -p "$dst/js/shared" "$dst/css"
   rsync -a --delete "$root/shared/js/" "$dst/js/shared/"
-  rsync -a --delete "$root/shared/vendor/" "$dst/vendor/"
+  if [ "$site" != hub ]; then
+    mkdir -p "$dst/vendor"
+    rsync -a --delete "$root/shared/vendor/" "$dst/vendor/"
+  fi
   cp "$root/shared/css/base.css" "$dst/css/base.css"
   echo "synced $site"
 done
