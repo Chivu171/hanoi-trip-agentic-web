@@ -280,3 +280,22 @@ Còn lại (giới hạn của model 4B, không phải lỗi code):
 - `SITES.*.deployed` trong `shared/js/core/sites.js`: link sang Eats và Footsteps trong kết quả
   của agent lấy từ đây.
 - ✅ (22/12) Partner thứ hai `http://127.0.0.1:8002/hanoi_footsteps` cho `stays_desk`: điểm tham quan, tour, thời tiết gần homestay ([footsteps-agent.md](footsteps-agent.md) mục 6). Trước deploy cũng đổi sang URL https.
+
+## 8. Full mesh (23/12)
+
+Từ 23/12 Stays **được** cả Footsteps lẫn Eats gọi (trước chỉ đi gọi). Chi tiết và kết quả:
+[cross-site.md](cross-site.md).
+
+- **`search_stays` có `near`:** điểm tham quan, phố, quán ăn kèm phố ("Bún Chả Hương Liên, Lê Văn
+  Hưu") hoặc `lat,lng` trong câu; homestay gần nhất trước, ghi đi bộ bao xa từ đó. Phố của quán lấy
+  từ `shared/js/core/street-points.js` (302 phố sinh từ dữ liệu Eats).
+- **`checkIn` không bắt buộc khi tìm:** site khác không hỏi lại khách được, nên không có ngày thì
+  tìm phòng trống **tối nay, 1 đêm**, và kết quả có `datesAssumed` bảo agent nói rõ. Báo giá và đặt
+  phòng vẫn bắt buộc có ngày.
+- **Eats đổi sang `http://[::1]:8003/hanoi_eats`** (mỗi site một host name). Footsteps giữ
+  `http://127.0.0.1:8002`, Stays mở ở `http://localhost:8001`.
+- **Lời dặn `stays_desk`** (4420 → 4854 ký tự): luật bước 2, "phòng gần điểm/phố/quán: dùng
+  `near`", "được site khác gọi thì không gọi tiếp ai; thiếu tool đối tác thì nói site đó trả lời".
+- **Đọc không thấy tên homestay:** lời từ chối nói site nào biết tên đó (vd. "Katinat" → Hanoi Eats).
+
+Trước deploy: `node scripts/partners.mjs --deploy` thay mọi URL đối tác ([deploy.md](deploy.md)).

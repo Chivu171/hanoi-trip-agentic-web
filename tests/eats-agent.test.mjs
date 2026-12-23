@@ -502,7 +502,16 @@ test("bugs from the live run: cf katinat near Hỏa Lò at 17:00", () => {
     assert.deepEqual([first.name, first.food, first.open], ["Katinat", "Coffee", "hours unknown"]);
     assert.match(first.distance, /^[1-3] min walk$/);
   }
-  assert.deepEqual(unpackQuery("bún chả 8 giờ tối nay", {}, ["Coffee"]), { query: "bún chả", time: "20:00", date: "tối nay", cuisine: "" });
+  assert.deepEqual(unpackQuery("bún chả 8 giờ tối nay", {}, ["Coffee"]), { query: "bún chả", time: "20:00", date: "tối nay", cuisine: "", vegetarian: false });
+  // FE5 live: "vegetarian dinner near water puppet show on Saturday" measured from the Old Quarter.
+  const puppets = page.searchEateries({ query: "vegetarian dinner near water puppet show on Saturday" });
+  assert.match(puppets.near, /^Thăng Long Water Puppet Theatre/);
+  assert.match(puppets.when, /^Sat, 12 Dec 2026 at 19:00$/);
+  assert.ok(puppets.places.length && puppets.places.every((p) => p.vegetarian));
+  // FE12 live: a tour's meeting point comes with its point, and Eats measures from it.
+  const statue = page.searchEateries({ query: "egg coffee", nearPlace: "Lý Thái Tổ statue, east shore (21.0285,105.854)" });
+  assert.equal(statue.near, "Lý Thái Tổ statue, east shore");
+  assert.ok(statue.places.length > 0);
   assert.equal(unpackQuery("Cộng Cà Phê", {}, ["Coffee"]).query, "Cộng Cà Phê", "a name with cà phê in it stays");
   assert.equal(unpackQuery("phở 10", {}, []).query, "phở 10", "a number alone is no time");
 });

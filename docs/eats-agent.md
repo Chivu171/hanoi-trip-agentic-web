@@ -386,3 +386,26 @@ cần viết riêng:
 4. `.hocon`: Stays và Footsteps có 2 agent (desk/guide + bookings), xem
    [architecture.md mục 2](architecture.md#2-ba-site-ba-mạng).
 5. Một file test như `tests/eats-agent.test.mjs`.
+
+## 10. Eats gọi 2 site kia (23/12)
+
+Đêm 23/12 Eats từ chỗ chỉ **được** gọi thành site **gọi** được cả Footsteps và Stays (full mesh,
+chi tiết và kết quả chạy thật: [cross-site.md](cross-site.md)).
+
+- **Đối tác:** `http://127.0.0.1:8002/hanoi_footsteps` (điểm tham quan, tour, kể cả tour ăn, thời
+  tiết) và `http://localhost:8001/hanoi_stays` (homestay, phòng trống) trong `tools` của
+  `eats_guide`, có `link_labels`, `allowed_peers` = 2 origin đó, `peer_policy` `closed`. Không có
+  `allow`: không `sly_data` nào đi hay về.
+- **Eats giờ chạy ở `http://[::1]:8003`** (IPv6 loopback), không còn `localhost:8003`: mỗi site
+  một host name để runtime chặn vòng A → B → A ([cross-site.md mục 3](cross-site.md#3-host-name-và-vòng-gọi)).
+- **Lời dặn:** thêm `partner_rules` của template (link lấy từ `website_get_eatery`), dòng
+  "Partners:", "gần một quán: FIRST `website_get_eatery` (địa chỉ, `point`), THEN hỏi đối tác",
+  luật bước 2 ("tên của site khác: hỏi site đó, không đoán, giữ giờ của khách"), "được site khác
+  gọi thì không gọi tiếp ai". Để vừa 5.000 ký tự: `cruse_rules` rút gọn như Stays/Footsteps (runtime
+  tự thêm ngữ cảnh CRUSE), gộp các dòng đọc kết quả. 4989 → 4985 ký tự.
+- **Action:** `get_eatery` trả thêm `point` ("21.01706,105.85563", để đối tác đo chính xác) và
+  `links` (trang Footsteps, Stays). Mô tả schema rút gọn để một lần gọi model vẫn ≤ 16.000 ký tự.
+- **Bước 2 (lỗi Katinat):** `search_eateries` tách giờ ("17:00", "17h", "5h chiều"), ngày ("Wed
+  23 Dec", "23/12", "tối nay") và "cf"/coffee ra khỏi `query` khi site khác viết cả câu vào đó
+  (`unpackQuery`). "cf katinat" gần Hỏa Lò giờ ra Katinat cách 2 phút lúc 17:00, "chưa rõ giờ".
+  Test: "bugs from the live run: cf katinat near Hỏa Lò at 17:00".

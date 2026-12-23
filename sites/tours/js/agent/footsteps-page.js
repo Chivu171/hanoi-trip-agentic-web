@@ -171,7 +171,7 @@ export class FootstepsPage {
       }
       tours.push({
         // X13 live, 22/12: "bánh mì near the meeting point" needs the street without another call.
-        name: tour.name, category: tour.category, start: tour.start, hours: tour.hours, meetingPoint: tour.meetingPoint.name,
+        name: tour.name, category: tour.category, start: tour.start, hours: tour.hours, meetingPoint: meetingPointOf(tour),
         pricePerPerson: Money.vnd(tour.price), totalFor: `${count} × ${Money.vnd(tour.price)} = ${Money.vnd(tour.price * count)}`,
         departures: departures.map((d) => `${Calendar.short(d.date)}: ${seatsText(d.seatsLeft, count)}`),
         ...(tour.diets.length > 1 ? { diets: tour.diets } : {}),
@@ -197,7 +197,7 @@ export class FootstepsPage {
       ok: true, today: todayText(),
       name: t.name, category: t.category, summary: t.summary, operator: `${t.operator.name} (a sample operator on this site; guides speak ${t.operator.languages.join(", ")})`,
       runs: `${TourSchedule.describeDays(t)}, ${t.start}, ${t.hours} h`, pricePerPerson: Money.vnd(t.price),
-      meetingPoint: t.meetingPoint.name, includes: t.includes, diets: t.diets, maxGroup: TourRules.MAX_PEOPLE,
+      meetingPoint: meetingPointOf(t), includes: t.includes, diets: t.diets, maxGroup: TourRules.MAX_PEOPLE,
       visits: t.placeIds.map((id) => this.places.places.byId(id)?.name).filter(Boolean),
     };
     if (!date) return { ...view, next: this.nextDepartures(t, Calendar.today(), people || 1).join("; ") || "no seats in the next two weeks" };
@@ -292,7 +292,7 @@ export class FootstepsPage {
       ok: true, request: { tourId: t.id, date: day.date, people: count, diet: chosenDiet }, note: note ? String(note).slice(0, 500) : "",
       view: {
         tour: t.name, operator: t.operator.name, date: dayText(day.date), start: t.start, hours: t.hours, people: count, diet: chosenDiet,
-        meetingPoint: t.meetingPoint.name, total: Money.vnd(quoted.total), totalUsd: Money.usd(quoted.total),
+        meetingPoint: meetingPointOf(t), total: Money.vnd(quoted.total), totalUsd: Money.usd(quoted.total),
         paying: "Nothing to pay now: the guest pays the operator on the day. The operator confirms each request.",
       },
     };
@@ -575,6 +575,16 @@ function requestView(record) {
     tour: item.tourName, date: dayText(item.date), start: item.start, people: item.people, diet: item.diet,
     total: Money.vnd(item.total), meetingPoint: item.meetingPoint, status: record.status,
   };
+}
+
+/**
+ * A tour's meeting point with its point, "Lý Thái Tổ statue, east shore (21.0285,105.854)": a
+ * partner asked about food or rooms near it can place it exactly (FE12 live, 23/12: Hanoi Eats
+ * could not place the statue by name).
+ */
+function meetingPointOf(tour) {
+  const { name, location } = tour.meetingPoint;
+  return location ? `${name} (${location.lat},${location.lng})` : name;
 }
 
 /** The pages of the sister sites, to send the visitor there. */

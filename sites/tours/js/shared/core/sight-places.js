@@ -7,7 +7,7 @@
 import { words } from "./day-words.js";
 
 export const SIGHT_PLACES = [
-  { id: "hoan-kiem-lake", name: "Hoàn Kiếm Lake", nameVi: "Hồ Hoàn Kiếm", street: "Đinh Tiên Hoàng", point: { lat: 21.02889, lng: 105.8525 }, aliases: ["Hồ Gươm", "Hoan Kiem Lake", "Sword Lake", "Turtle Tower", "Tháp Rùa"] },
+  { id: "hoan-kiem-lake", name: "Hoàn Kiếm Lake", nameVi: "Hồ Hoàn Kiếm", street: "Đinh Tiên Hoàng", point: { lat: 21.02889, lng: 105.8525 }, aliases: ["Hồ Gươm", "Hoan Kiem Lake", "Sword Lake", "Turtle Tower", "Tháp Rùa", "Lý Thái Tổ statue", "Tượng đài Lý Thái Tổ"] },
   { id: "ngoc-son-temple", name: "Ngọc Sơn Temple & Thê Húc Bridge", nameVi: "Đền Ngọc Sơn", street: "Đinh Tiên Hoàng", point: { lat: 21.03069, lng: 105.85239 }, aliases: ["Ngọc Sơn", "Ngoc Son Temple", "Thê Húc", "Cầu Thê Húc", "Huc Bridge"] },
   { id: "temple-of-literature", name: "Temple of Literature", nameVi: "Văn Miếu – Quốc Tử Giám", street: "Quốc Tử Giám", point: { lat: 21.02861, lng: 105.83556 }, aliases: ["Văn Miếu", "Van Mieu", "Quốc Tử Giám"] },
   { id: "hoa-lo-prison", name: "Hỏa Lò Prison", nameVi: "Di tích Nhà tù Hỏa Lò", street: "Hỏa Lò", point: { lat: 21.02528, lng: 105.84639 }, aliases: ["Hỏa Lò", "Hoả Lò", "Hanoi Hilton", "Maison Centrale", "Nhà tù Hỏa Lò"] },
@@ -19,7 +19,7 @@ export const SIGHT_PLACES = [
   { id: "st-josephs-cathedral", name: "St Joseph's Cathedral", nameVi: "Nhà thờ Lớn Hà Nội", street: "Nhà Chung", point: { lat: 21.0286, lng: 105.849 }, aliases: ["St Joseph", "Saint Joseph's Cathedral", "Nhà thờ Lớn", "Nha tho lon", "Hanoi Cathedral"] },
   { id: "tran-quoc-pagoda", name: "Trấn Quốc Pagoda", nameVi: "Chùa Trấn Quốc", street: "Thanh Niên", point: { lat: 21.0479, lng: 105.837 }, aliases: ["Tran Quoc Pagoda", "Trấn Quốc"] },
   { id: "museum-of-ethnology", name: "Vietnam Museum of Ethnology", nameVi: "Bảo tàng Dân tộc học Việt Nam", street: "Nguyễn Văn Huyên", point: { lat: 21.0406, lng: 105.799 }, aliases: ["Museum of Ethnology", "Ethnology Museum", "Bảo tàng Dân tộc học"] },
-  { id: "water-puppet-theatre", name: "Thăng Long Water Puppet Theatre", nameVi: "Nhà hát Múa rối Thăng Long", street: "Đinh Tiên Hoàng", point: { lat: 21.03167, lng: 105.85339 }, aliases: ["Water Puppet Theatre", "Water Puppet Theater", "water puppets", "Múa rối nước", "Nhà hát múa rối"] },
+  { id: "water-puppet-theatre", name: "Thăng Long Water Puppet Theatre", nameVi: "Nhà hát Múa rối Thăng Long", street: "Đinh Tiên Hoàng", point: { lat: 21.03167, lng: 105.85339 }, aliases: ["Water Puppet Theatre", "Water Puppet Theater", "water puppets", "water puppet show", "water puppet", "Múa rối nước", "Múa rối", "Nhà hát múa rối"] },
   { id: "weekend-night-market", name: "Old Quarter Night Market", nameVi: "Chợ đêm phố cổ", street: "Hàng Đào", point: { lat: 21.036, lng: 105.8507 }, aliases: ["Night Market", "Weekend Night Market", "Chợ đêm", "Chợ đêm Hàng Đào"] },
   { id: "train-street", name: "Train Street", nameVi: "Phố đường tàu", street: "Phùng Hưng", point: { lat: 21.02948, lng: 105.84315 }, aliases: ["Hanoi Train Street", "Phố Đường Tàu", "đường tàu"] },
 ];

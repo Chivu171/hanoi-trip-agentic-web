@@ -19,7 +19,8 @@ const HANOI_RADIUS_KM = 40;
 
 /** Words around a sight's name in a query that name no food: "lunch near the …", "ăn trưa gần …". */
 const NOT_FOOD = new Set(["near", "gan", "quanh", "around", "by", "the", "at", "a", "for", "to", "in", "of", "place", "places", "food", "eat",
-  "eating", "lunch", "dinner", "breakfast", "an", "trua", "sang", "toi", "quan", "cho", "o", "dau", "today", "tonight", "tomorrow"]);
+  "eating", "lunch", "dinner", "breakfast", "an", "trua", "sang", "toi", "quan", "cho", "o", "dau", "today", "tonight", "tomorrow",
+  "on", "after", "this", "nearby", "good", "some", "any"]);
 
 /** A meal in a query, and the time to check opening hours at when none is given. */
 const MEAL_TIMES = [[/ (breakfast|an sang|bua sang) /, "07:00"], [/ (lunch|an trua|bua trua) /, "12:00"], [/ (dinner|supper|an toi|bua toi) /, "19:00"]];
@@ -75,7 +76,7 @@ export class EatsPage {
     // 23/12: another site's assistant may write the whole ask in query ("Katinat coffee 17:00
     // Wed 23 Dec near Hỏa Lò Prison", "cf katinat"). The time, day and "coffee" come out of it,
     // so the place's name is what is searched, at the visitor's own time.
-    ({ query, time, date, cuisine } = unpackQuery(query, { time, date, cuisine }, this.cuisineNames()));
+    ({ query, time, date, cuisine, vegetarian } = unpackQuery(query, { time, date, cuisine, vegetarian }, this.cuisineNames()));
     date = dayOf(date);
     // "Lunch near the Temple of Literature" (X1, 22/12) was checked against the time now, 04:28:
     // a meal named without a time means that meal's usual time.
@@ -106,6 +107,13 @@ export class EatsPage {
     if (byName && items.some((item) => EateryFilter.relevance(item.eatery, query) > 0)) {
       items = items.filter((item) => EateryFilter.relevance(item.eatery, query) > 0);
     }
+    // A partner's leftover words ("egg … east shore") name no place: with a kind of food or
+    // "vegetarian" still asked for, show the nearest of those, and say so.
+    let widened = "";
+    if (byName && !items.length && (cuisine || vegetarian)) {
+      ({ items } = this.service.search({ query: "", cuisine, vegetarian, open: openOnly, at, near: where.point, sort: sort === "picks" ? "picks" : "near" }));
+      widened = `No place is called "${query}": these are the nearest ${[vegetarian ? "vegetarian" : "", cuisine].filter(Boolean).join(" ")} places instead. Say so.`;
+    }
     const result = { total: items.length, items: items.slice(0, SEARCH_LIMIT) };
     const day = date || Calendar.today();
     return {
@@ -114,7 +122,8 @@ export class EatsPage {
       found: result.total,
       showing: result.items.length,
       near: where.name,
-      ...(openOnly && byName ? { note: "Searched by name, so closed places and places with hours unknown are listed too: see each place's open." } : {}),
+      ...(widened ? { note: widened } : {}),
+      ...(openOnly && byName && !widened ? { note: "Searched by name, so closed places and places with hours unknown are listed too: see each place's open." } : {}),
       when: at ? `${Calendar.format(day)}${time ? ` at ${time}` : " (any time that day)"}` : `now (${Calendar.format(day)}, ${Calendar.toTime(Calendar.nowMinutes())} Hà Nội time)`,
       places: result.items.map((item) => ({
         id: item.id,
@@ -365,6 +374,14 @@ export class EatsPage {
    * ("Hàng Bè", "12 Hàng Bè": the middle of the places listed on it).
    */
   locate(text) {
+    // A point inside the words wins: "Lý Thái Tổ statue, east shore (21.0285,105.854)" from the
+    // Footsteps assistant (a tour's meeting point), "Phở Thìn (Lò Đúc, 21.01706,105.85563)".
+    const point = /(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/.exec(String(text ?? ""));
+    if (point && point[0] !== String(text).trim()) {
+      const found = this.locateOnce(`${point[1]},${point[2]}`);
+      const name = String(text).replace(point[0], "").replace(/[\s,;]*\)/, ")").replace(/\(\s*\)/, "").replace(/[\s,;]+$/, "").trim();
+      return found.ok && name ? { ...found, name } : found;
+    }
     const first = this.locateOnce(text);
     if (first.ok) return first;
     // Another site's assistant may wrap the place in words: "Quảng An (gần Lotus Pond House)",
@@ -484,7 +501,7 @@ const TIME_IN = /(?<![\d:/.])(\d{1,2})\s*(?::(\d{2})|h(\d{2})?|giờ|gio|\s?(am|
 const DAY_IN = [
   /\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s+\d{1,2}\s+[a-z]{3,9}(?:\s+\d{4})?\b/i,
   /(?<![\d:])\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?![\d:])/,
-  /\b(?:today|tonight|tomorrow)\b/i,
+  /\b(?:today|tonight|tomorrow|(?:mon|tues|wednes|thurs|fri|satur|sun)day)\b/i,
   /(?:hôm nay|tối nay|ngày mai|sáng mai|trưa mai|tối mai|thứ\s*[2-7]|chủ nhật)/i,
 ];
 
@@ -492,7 +509,7 @@ const DAY_IN = [
  * Take the time, the day and "coffee" out of a query a partner wrote as a sentence. What is
  * already in its own field stays; the rest of the query is the place's name or food.
  */
-export function unpackQuery(query, { time = "", date = "", cuisine = "" }, cuisines = []) {
+export function unpackQuery(query, { time = "", date = "", cuisine = "", vegetarian = false }, cuisines = []) {
   let text = String(query ?? "");
   if (!time) {
     const found = TIME_IN.exec(text);
@@ -519,6 +536,11 @@ export function unpackQuery(query, { time = "", date = "", cuisine = "" }, cuisi
       }
     }
   }
+  // "vegetarian", "vegan", "chay": the filter, not a name.
+  if (/\b(vegetarian|vegan)\b|(?:^|\s)(đồ chay|quán chay|ăn chay|chay)(?=\s|$)/i.test(text)) {
+    vegetarian = true;
+    text = text.replace(/\b(vegetarian|vegan)\b|(?:^|\s)(đồ chay|quán chay|ăn chay|chay)(?=\s|$)/gi, " ");
+  }
   const folded = words(text);
   const coffee = folded.filter((w, i) => COFFEE.has(w) || (w === "ca" && folded[i + 1] === "phe") || (w === "phe" && folded[i - 1] === "ca"));
   if (coffee.length && cuisines.includes("Coffee")) {
@@ -527,7 +549,7 @@ export function unpackQuery(query, { time = "", date = "", cuisine = "" }, cuisi
     // Only when the coffee word is not part of the name the visitor gave ("Cộng Cà Phê" stays).
     if (rest.length !== folded.length && !/c[oộ]ng\s+c[aà]\s*ph[eê]/i.test(text)) text = rest.join(" ");
   }
-  return { query: text.replace(/\s+/g, " ").trim(), time, date, cuisine };
+  return { query: text.replace(/\s+/g, " ").trim(), time, date, cuisine, vegetarian };
 }
 
 /** The pages of the sister sites, to send the visitor there. */

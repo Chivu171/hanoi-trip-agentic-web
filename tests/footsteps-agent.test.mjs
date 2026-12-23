@@ -398,7 +398,7 @@ test("footsteps agent: bugs from the live run of 22/12, one check each", async (
   assert.match(page.searchPlaces({ near: "Hoàn Kiếm Lake" }).places.find((p) => p.name.startsWith("Ngọc Sơn")).hours, /confirm at the gate/);
   assert.doesNotMatch(page.place({ place: "Văn Miếu" }).week, /confirm at the gate/, "checked sights say nothing");
   // X13: "bánh mì near the street food tour's meeting point": the search gives the meeting point.
-  assert.equal(page.searchTours({ category: "Food", date: "saturday" }).tours.find((t) => t.name === "Old Quarter Street Food Night").meetingPoint, "Corner of Hàng Bạc and Mã Mây");
+  assert.equal(page.searchTours({ category: "Food", date: "saturday" }).tours.find((t) => t.name === "Old Quarter Street Food Night").meetingPoint, "Corner of Hàng Bạc and Mã Mây (21.0347,105.8534)");
   // F20: "sáng mai" (tomorrow morning) was "not a day".
   assert.equal(page.checkBooking({ tour: "dawn walk", date: "sáng mai", people: 2 }).view.date, "2026-12-11 (Fri, 11 Dec 2026)");
   // F21: "this week" was refused; it is today to Sunday.

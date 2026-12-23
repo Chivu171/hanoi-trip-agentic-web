@@ -379,3 +379,26 @@ npm run serve                # rồi mở http://localhost:8002/#assistant
   `http://127.0.0.1:8002/hanoi_footsteps` (trong `hanoi_stays.hocon`) sang URL https, ở 3 chỗ mỗi
   file: `tools`, `link_labels` và `allowed_peers` của manifest; rồi `npm run agents`.
 - `SITES.tours.deployed` trong `shared/js/core/sites.js`.
+
+## 10. Full mesh và lỗi Katinat (23/12)
+
+Chi tiết và kết quả chạy thật: [cross-site.md](cross-site.md).
+
+- **Footsteps giờ mở ở `http://127.0.0.1:8002`** (trước: `localhost:8002`), cùng địa chỉ mà đối
+  tác gọi. Eats ở `http://[::1]:8003`, Stays ở `http://localhost:8001`.
+- **Đối tác thứ hai: Hanoi Stays** (`http://localhost:8001/hanoi_stays`): homestay, phòng trống
+  gần một điểm hay điểm hẹn tour. Footsteps cũng **được** Eats gọi (điểm tham quan, tour, thời
+  tiết gần một quán): `search_places` hiểu phố của quán ("Phở Thìn (Lò Đúc)"), `lat,lng` nằm trong
+  câu, và tách "tên, phố".
+- **Lỗi chủ repo thấy:** "cho t lên plan 15h đi nhà tù hoả lò sau đó 17h đi cf katinat được ko" được
+  trả lời mà không hỏi Eats, bịa đường "qua Quán Sứ", đổi 17:00 thành 16:30. Sửa hai lớp:
+  - lời dặn: "A place another site knows (a café, restaurant or homestay): ask that partner, never
+    guess. Keep the visitor's own times and order; never invent routes or walks." kèm chính ví dụ
+    Katinat;
+  - code: `get_place`, `search_places` gặp tên không phải của mình thì từ chối và nói "Hanoi Eats
+    knows places to eat and drink… Ask hanoi_eats"; Eats tách "cf" và "17:00" khỏi câu.
+  - Test: "bugs from the live run: 15h Hỏa Lò → 17h Katinat…" (model giả lập: thẻ nhận đúng
+    "17:00" trước mọi lần tải; từ chối thẻ thì không tải gì; không gửi `sly_data`).
+- **Lời dặn `footsteps_guide`** 4993 → 4960 ký tự: agent này chỉ đọc nên dùng `read_rules` ngắn
+  (không có "cancelled"/"unknown"); `footsteps_bookings` giữ `result_rules`. Gộp hai dòng "gần một
+  điểm" (ăn + phòng), thêm dòng "Partners:", "được site khác gọi thì không gọi tiếp ai".
