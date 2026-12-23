@@ -90,6 +90,29 @@ Key không nằm trong repo, trong câu trả lời hay trong log. Trần chi ti
       vượt giới hạn (1 lần / đối tác / tin nhắn, 90 s), đối tác tắt ("không liên lạc được" + link).
 - [ ] Lặp lại 6 hướng gọi với vài câu trong `docs/cross-site.md` trên bản deploy.
 
+## 4b. Đã kiểm tra ở máy, không cần tài khoản (23/12/2026)
+
+Chạy bằng `live/stage5-local.mjs` (script nằm trong thư mục của đêm chạy, ngoài repo; kết quả
+`live/stage5-local.json`), server `npm run serve` ở 3 host name dev, Edge headless với profile tạm
+(đã xoá), model LM Studio ở máy nhà. Không tạo tài khoản, không deploy, không gọi API Cloudflare.
+
+| Kiểm tra | Kết quả |
+|---|---|
+| `check_partner.mjs <mạng đối tác> --origin <site gọi>`, đủ 6 hướng | **6/6 exit 0**, không lỗi |
+| Mạng sai tên: `http://[::1]:8003/hanoi_food` từ Footsteps | exit 1, báo rõ: "The manifest lists no network named "hanoi_food"… It lists: hanoi_eats." |
+| Đối tác tắt: `ONLY=hub,stays,tours`, kiểm tra Eats từ Footsteps | exit 1, báo rõ: "…cannot be fetched: nothing is listening there, so the partner's site may not be running." |
+| Gọi vòng A → B → A | unit test `tests/cross-site.test.mjs` (tool của A bị ẩn trong B); live lượt 1: 5 câu vòng gọi (FE9, FS10, EF9, ES9, SE9) **0 thẻ cho chính trang** ([cross-site.md](cross-site.md) §6) |
+| Key không tới trang: log Network của DevTools (CDP) trên mỗi site, 1 tin nhắn | Stays 204 / Footsteps 283 / Eats 253 request; model chỉ gọi `100.64.0.10:1234`; **0 request có header `Authorization`, 0 chuỗi giống key** (script chỉ đếm, không in giá trị) |
+| File phục vụ (`sites/**`: js, json, html, hocon, css, md) | 348 file quét, **0 chuỗi giống key** (`sk-…`, `Bearer …`) |
+| `sly_data` không sang site khác | cả 3 agent đầu (`stays_desk`, `footsteps_guide`, `eats_guide`) có 2 tool đối tác và **không** có `to_downstream` / `from_downstream`; có test trong `tests/cross-site.test.mjs` |
+| Proxy (Worker) | `node --test tests/llm-proxy.test.mjs` với fake (CORS, 429, model ép, key không trong response) |
+
+Ghi chú: ở máy, model không cần key nên "0 header `Authorization`" mới chỉ chứng minh trang không
+tự thêm key. Sau khi deploy, làm lại dòng DevTools ở mục 4 với URL Worker: request từ trang tới
+Worker không có key; key chỉ là secret của Worker.
+
+Không có gì chặn deploy.
+
 ## 5. Còn để sau
 
 - Timeout khi đối tác treo (runtime không có; cần runtime mới).
