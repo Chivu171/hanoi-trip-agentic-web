@@ -268,3 +268,18 @@ test("every front agent answers Vietnamese written without accents in Vietnamese
     assert.match(typeof agent === "string" ? agent : agent.instructions, /Vietnamese, accents or not → Vietnamese/, site);
   }
 });
+
+test("a room or tour read shared with another site says it is booked only on its own page (FS13, X21 live, 23/12)", async () => {
+  const stays = [];
+  await staysBridge.registerActions({ register: (d) => stays.push(d) }, dataset("sites/stays/data/homestays.json").items);
+  const search = await stays.find((d) => d.name === "search_stays").execute({ near: "Hàng Gai", checkIn: "2026-12-12", nights: 2, guests: 2 });
+  assert.match(search.bookOn, /only on the Hanoi Stays page, http:\/\/localhost:8001\/: the site asking cannot send one/);
+  const refused = await stays.find((d) => d.name === "get_homestay").execute({ homestay: "Nowhere Inn" });
+  assert.equal(refused.ok, false);
+  assert.equal(refused.bookOn, undefined, "a refusal stays as it is");
+  const tours = [];
+  await toursBridge.registerActions({ register: (d) => tours.push(d) }, { places: dataset("sites/tours/data/places.json").items, tours: dataset("sites/tours/data/tours.json").items });
+  const found = await tours.find((d) => d.name === "search_tours").execute({ date: "2026-12-12", people: 2 });
+  assert.match(found.bookOn, /only on the Hanoi Footsteps page, http:\/\/127\.0\.0\.1:8002\//);
+  assert.equal((await tours.find((d) => d.name === "get_weather").execute({ date: "2026-12-12" })).bookOn, undefined, "weather books nothing");
+});

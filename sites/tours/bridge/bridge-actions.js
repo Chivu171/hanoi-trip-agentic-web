@@ -11,6 +11,7 @@ import { PlaceService } from "../js/services/place-service.js";
 import { TourService } from "../js/services/tour-service.js";
 import { FootstepsPage } from "../js/agent/footsteps-page.js";
 import { FootstepsActions } from "../js/agent/footsteps-actions.js";
+import { siteUrl } from "../js/shared/core/sites.js";
 
 /**
  * Every site on the web. The reads return only what the public page shows (sights, hours,
@@ -47,7 +48,16 @@ export async function registerActions(actions, data) {
   const shared = { availability: "bridge", callerOrigins: EVERY_SITE };
   actions.register(FootstepsActions.searchPlaces(page, shared));
   actions.register(FootstepsActions.place(page, shared));
-  actions.register(FootstepsActions.searchTours(page, shared));
-  actions.register(FootstepsActions.tour(page, shared));
+  actions.register(bookedOnlyHere(FootstepsActions.searchTours(page, shared)));
+  actions.register(bookedOnlyHere(FootstepsActions.tour(page, shared)));
   actions.register(FootstepsActions.weather(page, shared));
+}
+
+/**
+ * A tour read shared with another site says where the tour is requested: only on this site's
+ * page (X21 live, 23/12: Stays passed on the tour, then asked "proceed with booking?").
+ */
+export function bookedOnlyHere(action) {
+  const bookOn = `Tour requests are sent only on the Hanoi Footsteps page, ${siteUrl("tours")}: the site asking cannot send one. Give the visitor this link.`;
+  return { ...action, execute: async (args) => { const result = await action.execute(args); return result?.ok === false ? result : { ...result, bookOn }; } };
 }

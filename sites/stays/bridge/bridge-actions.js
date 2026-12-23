@@ -10,6 +10,7 @@ import { RoomAvailability } from "../js/domain/room-availability.js";
 import { StayService } from "../js/services/stay-service.js";
 import { StaysPage } from "../js/agent/stays-page.js";
 import { StaysActions } from "../js/agent/stays-actions.js";
+import { siteUrl } from "../js/shared/core/sites.js";
 
 /**
  * Every site on the web. The reads return only what the public page shows (homestays, rooms,
@@ -38,7 +39,16 @@ export async function bridgePage(items) {
 export async function registerActions(actions, items) {
   const page = await bridgePage(items);
   const shared = { availability: "bridge", callerOrigins: EVERY_SITE };
-  actions.register(StaysActions.search(page, shared));
-  actions.register(StaysActions.homestay(page, shared));
-  actions.register(StaysActions.quote(page, shared));
+  for (const action of [StaysActions.search(page, shared), StaysActions.homestay(page, shared), StaysActions.quote(page, shared)]) {
+    actions.register(bookedOnlyHere(action));
+  }
+}
+
+/**
+ * A read shared with another site says where the room is booked: only on this site's page
+ * (FS13 live, 23/12: Footsteps passed on the rooms, then offered to send the request itself).
+ */
+export function bookedOnlyHere(action) {
+  const bookOn = `Booking requests are sent only on the Hanoi Stays page, ${siteUrl("stays")}: the site asking cannot send one. Give the visitor this link.`;
+  return { ...action, execute: async (args) => { const result = await action.execute(args); return result?.ok === false ? result : { ...result, bookOn }; } };
 }
