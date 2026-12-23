@@ -61,6 +61,11 @@ export class StaysPage {
    */
   searchStays({ area = "", amenities = [], maxNightly = 0, sort = "recommended", near = "", ...dates } = {}) {
     const noDates = !dates.checkIn;
+    // "từ tối thứ 6 đến chủ nhật" with only the check-out passed (N9 live, 23/12) became four
+    // nights from tonight: a check-out alone is refused, so the arrival day is passed too.
+    if (noDates && dates.checkOut) {
+      return refuse({ checkIn: `Only a check-out (${dates.checkOut}) was given. Search again with the day the visitor arrives as checkIn, in their words ("tối thứ 6" → "thứ 6"); ask only if they never said it.` });
+    }
     const stay = this.stayOf(noDates ? { ...dates, checkIn: "today" } : dates);
     if (!stay.ok) return stay;
     const from = near ? this.locate(near) : null;
@@ -84,7 +89,7 @@ export class StaysPage {
     });
     return {
       ok: true, ...stayView(stay.stay), ...stay.assumed,
-      ...(noDates ? { datesAssumed: "No check-in day was given: these are free tonight, for 1 night. Say so, and ask for their dates to check those." } : {}),
+      ...(noDates ? { datesAssumed: "No check-in day was given: these are free tonight, for 1 night. If the visitor named a day (\"tối mai\", \"thứ 6\"), search again with it as checkIn; else say so and ask for their dates." } : {}),
       ...(from && homestays.length ? { near: from.name, nearest: `${homestays[0].name}, ${homestays[0].walk}` } : from ? { near: from.name } : {}),
       found: found.items.length, homestays,
       ...(homestays.length ? {} : { note: "No homestay has a free room that fits. Offer other dates, fewer guests or fewer filters." }),

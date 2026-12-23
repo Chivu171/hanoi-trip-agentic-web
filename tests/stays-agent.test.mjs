@@ -348,3 +348,15 @@ test("stays agent: Hanoi Eats knows every homestay by name, street and point", a
     id: listing.id, name: listing.name, street: listing.address.split(",")[0].trim(), point: listing.location,
   })), "shared/js/core/stay-places.js matches the listings: edit both");
 });
+
+test("stays agent: a check-out alone is refused, not stretched from tonight (N9 live, 23/12)", () => {
+  const page = freshPage();
+  const outOnly = page.searchStays({ checkOut: "Sunday", guests: 2, area: "West Lake" });
+  assert.equal(outOnly.ok, false);
+  assert.equal(outOnly.field, "checkIn");
+  assert.match(outOnly.reason, /day the visitor arrives as checkIn/);
+  // No day at all is still tonight for one night, and says to search again with a day the visitor named.
+  const none = page.searchStays({ guests: 2 });
+  assert.equal(none.ok, true);
+  assert.match(none.datesAssumed, /tonight, for 1 night\. If the visitor named a day/);
+});
