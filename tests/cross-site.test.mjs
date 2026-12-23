@@ -167,7 +167,7 @@ test("sites: one dev address per site on this machine; another device keeps its 
 });
 
 test("dev server: ONLY= serves some sites, so a partner can really be stopped", () => {
-  assert.deepEqual(chosenSites("").map((s) => s.key), ["hub", "stays", "tours", "eats"]);
+  assert.deepEqual(chosenSites("").map((s) => s.key), ["hub", "stays", "tours", "eats", "events"]);
   assert.deepEqual(chosenSites("hub,stays, tours").map((s) => s.key), ["hub", "stays", "tours"]);
   assert.throws(() => chosenSites("food"), /unknown site food/);
 });

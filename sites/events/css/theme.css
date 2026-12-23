@@ -1,0 +1,55 @@
+/* Hanoi Events: white pages, plum and lantern gold. White text on plum: 9.6:1 (#5b2a86), 11.6:1 (#4a1f70). */
+:root {
+  --font-head: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-body: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f7f4fa;
+  --ink: #1d1a22;
+  --muted: #5e5866;
+  --line: #ebe6f0;
+  --accent: #5b2a86;
+  --accent-strong: #4a1f70;
+  --accent-soft: #f1eaf7;
+  --on-accent: #fff;
+  --focus: #ffd27a;
+  --danger: #b42318;
+  --success: #1e6b3f;
+  --success-soft: #e3f3e8;
+  --warn: #ffd27a;
+  --warn-soft: #fff4d6;
+  --radius-sm: 10px;
+  --radius: 14px;
+  --radius-lg: 18px;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .05), 0 8px 24px -14px rgba(0, 0, 0, .25);
+  --shadow-lg: 0 2px 6px rgba(0, 0, 0, .06), 0 24px 48px -24px rgba(0, 0, 0, .35);
+  --header-h: 4.1rem;
+  --assistant-bg: linear-gradient(140deg, #2b1042 0%, #4a1f70 55%, #7a3fa8 100%);
+  --assistant-ink: #fbf5ff;
+  --assistant-accent: #ffd27a;
+}
+h1, h2 { font-weight: 800; letter-spacing: -.025em; }
+.events-hero { padding: 2.5rem 0 1rem; max-width: 70ch; }
+.events-hero h1 { font-size: clamp(2rem, 5vw, 3.2rem); margin: .2rem 0 .6rem; }
+.events-hero h1 em { color: var(--accent); font-style: normal; }
+.events-hero .lead { font-size: 1.08rem; color: var(--muted); }
+.holiday-banner:empty { display: none; }
+.holiday-banner { margin-top: 1rem; padding: .8rem 1rem; border-radius: var(--radius); background: var(--warn-soft); border-left: 5px solid var(--accent); font-weight: 600; }
+.event-filters { display: flex; flex-wrap: wrap; gap: .8rem 1.2rem; align-items: end; margin: .6rem 0; }
+.event-filters label { display: flex; flex-direction: column; gap: .25rem; font-weight: 650; font-size: .88rem; }
+.event-filters label.check { flex-direction: row; align-items: center; }
+.event-filters input[type="checkbox"] { width: auto; }
+.event-list { list-style: none; padding: 0; display: grid; gap: .8rem; }
+.event-card { padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.event-card h3 { margin: .1rem 0 .3rem; font-size: 1.08rem; }
+.event-card .when { font-weight: 700; color: var(--accent-strong); }
+.event-card .vi { color: var(--muted); font-size: .9rem; }
+.event-card p { margin: .3rem 0; }
+.event-card .badge { display: inline-block; margin-left: .4rem; padding: .05rem .55rem; border-radius: 999px; font-size: .74rem; font-weight: 700; background: var(--accent-soft); color: var(--accent-strong); text-transform: uppercase; letter-spacing: .05em; }
+.event-card .badge.planned { background: var(--warn-soft); color: #6b4a00; }
+.event-card .badge.confirmed { background: var(--success-soft); color: var(--success); }
+.event-card .source { font-size: .8rem; color: var(--muted); }
+.event-card .source a { color: inherit; }
+.holiday-list { padding-left: 1.2rem; }
+.holiday-list li { margin: .6rem 0; }
+#agent-app { --ns-primary: #5b2a86; --ns-accent: #4a1f70; }

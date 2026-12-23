@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Deploy the hub and the three sites to Cloudflare, each as its own Worker that serves only that
+# Deploy the hub and the sites to Cloudflare, each as its own Worker that serves only that
 # site's static files (Workers static assets; docs/architecture.md §6, docs/deploy.md). Each gets
 # its own origin: https://<name>.<account subdomain>.workers.dev. Needs `npx wrangler login` once.
 #
-#   ./scripts/deploy.sh                  # all four: hub, stays, tours, eats
+#   ./scripts/deploy.sh                  # all five: hub, stays, tours, eats, events
 #   ./scripts/deploy.sh stays eats       # only these
 #   ./scripts/deploy.sh proxy            # the LLM proxy (llm-proxy/), with the deployed origins
 #   ./scripts/deploy.sh --dry-run ...    # build and list, upload nothing
@@ -19,7 +19,7 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 dry=(); picked=()
 for arg in "$@"; do [ "$arg" = "--dry-run" ] && dry=(--dry-run) || picked+=("$arg"); done
-[ ${#picked[@]} -eq 0 ] && picked=(hub stays tours eats)
+[ ${#picked[@]} -eq 0 ] && picked=(hub stays tours eats events)
 export WRANGLER_HIDE_BANNER=true
 
 export AGENTIC_WEB="${AGENTIC_WEB:-$root/../agentic-web}"
@@ -36,7 +36,7 @@ for site in "${picked[@]}"; do
     continue
   fi
   config="$root/deploy/$site.jsonc"
-  [ -f "$config" ] || { echo "Unknown site $site (use hub, stays, tours, eats)" >&2; exit 1; }
+  [ -f "$config" ] || { echo "Unknown site $site (use hub, stays, tours, eats, events)" >&2; exit 1; }
   dir="$root/sites/$site"
   # Refuse to upload anything git ignores (config.local.json, raw data, keys).
   ignored="$(git -C "$root" ls-files --others --ignored --exclude-standard -- "${dir#$root/}" || true)"

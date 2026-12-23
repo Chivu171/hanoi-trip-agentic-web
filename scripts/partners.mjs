@@ -19,6 +19,9 @@ export const LAYOUT = {
   stays: { dir: "sites/stays", hocon: "sites/stays/agents/hanoi_stays.hocon", partners: ["eats", "tours", "hub"] },
   tours: { dir: "sites/tours", hocon: "sites/tours/agents/hanoi_footsteps.hocon", partners: ["eats", "stays", "hub"] },
   eats: { dir: "sites/eats", hocon: "sites/eats/agents/hanoi_eats.hocon", partners: ["tours", "stays", "hub"] },
+  // A member that joined through the directory: its one partner is the hub. It is not in SITES,
+  // which is copied into the three sites; its own URLs are in sites/hub/members.json.
+  events: { dir: "sites/events", hocon: "sites/events/agents/hanoi_events.hocon", partners: ["hub"] },
 };
 
 /** The folder a site is served from, with no "/" at the end, in this mode. */

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Hanoi Events: what is on in Hà Nội from Christmas to Tết 2027. Public holidays and what closes, the New Year countdown, weekend walking streets, each with its source.">
+    <title>Hanoi Events · What's on in Hà Nội, Christmas to Tết</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/theme.css">
+    <script type="module" src="js/app.js" onerror="document.documentElement.classList.add('app-failed')"></script>
+    <script type="module" src="site.js"></script>
+  </head>
+  <body>
+    <p class="app-failed-note" role="alert">This page didn't finish loading, so the events are missing. Reload it (⌘⇧R or Ctrl+Shift+R).</p>
+    <p class="preview-bar">Dates from official and state-media pages, each linked. Times nobody announced say so: check before you go.</p>
+    <header class="site-header">
+      <a class="brand" href="index.html"><img src="favicon.svg" alt="" width="32" height="32"><span>Hanoi <b>Events</b></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#browse">What's on</a>
+        <a href="#holidays">Holidays</a>
+        <a data-site="hub" href="#">Hanoi Trip Directory</a>
+        <a class="nav-cta" href="#assistant">Ask our assistant</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="events-hero" aria-labelledby="hero-title">
+        <p class="eyebrow">24 December 2026 – 21 February 2027</p>
+        <h1 id="hero-title">What's on in Hà Nội, <em>from Christmas to Tết.</em></h1>
+        <p class="lead">Public holidays and what closes, the New Year countdown, Tết Đinh Mùi on Saturday 6 February 2027, and the walking street every weekend. Every date links to where it comes from.</p>
+        <div id="holiday-banner" class="holiday-banner" role="status"></div>
+      </section>
+
+      <section id="browse" aria-labelledby="browse-heading">
+        <h2 id="browse-heading">Events by date</h2>
+        <form id="event-filters" class="event-filters" aria-label="Filter events">
+          <label>From <input id="from" type="date" min="2026-12-24" max="2027-02-21" value="2026-12-24"></label>
+          <label>To <input id="to" type="date" min="2026-12-24" max="2027-02-21" value="2027-02-21"></label>
+          <label>Kind
+            <select id="kind">
+              <option value="">Everything</option>
+              <option value="holiday">Public holidays</option>
+              <option value="countdown">Countdown</option>
+              <option value="religious">Christmas</option>
+              <option value="tradition">Traditions</option>
+              <option value="weekly">Walking street</option>
+              <option value="market">Night market</option>
+              <option value="day-note">Day notes</option>
+            </select>
+          </label>
+          <label class="check"><input id="hide-weekly" type="checkbox" checked> Hide the weekly ones</label>
+        </form>
+        <p id="event-count" class="muted" role="status"></p>
+        <ol id="event-list" class="event-list"></ol>
+      </section>
+
+      <section id="holidays" aria-labelledby="holidays-heading">
+        <h2 id="holidays-heading">Public holidays and what closes</h2>
+        <ul id="holiday-list" class="holiday-list"></ul>
+      </section>
+
+      <section id="assistant" class="assistant live" aria-labelledby="assistant-heading">
+        <div class="assistant-copy">
+          <p class="eyebrow">Ask Hanoi Events</p>
+          <h2 id="assistant-heading">What's on when I'm there?</h2>
+          <p>Ask in English or Vietnamese: what is on during your dates, near your homestay, whether a day is a holiday and what closes. For rooms, sights or food it can ask the Hanoi Trip Directory, after you agree on a card.</p>
+          <p class="assistant-note">Your messages go to the AI provider set in the settings below. Nothing is booked.</p>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        </div>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p><strong>Hanoi Events</strong> is a member of the <a data-site="hub" href="#">Hanoi Trip Directory</a>, with Hanoi Stays, Hanoi Footsteps and Hanoi Eats.</p>
+      <p class="muted">Facts typed by hand from the linked pages, with the day they were seen. Venue points from Wikidata (CC0). Times nobody announced are left blank.</p>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,83 @@
+{
+  "brand": "Hanoi Events Assistant",
+  "networks": [
+    {
+      "name": "hanoi_events",
+      "front_man": "events_guide",
+      "hocon": "./hanoi_events.network.json",
+      "description": "What is on in Hà Nội from 24 December 2026 to 21 February 2027: events by date and place, public holidays and what closes, each with its source.",
+      "tags": [
+        "agentified-website",
+        "travel",
+        "events",
+        "hanoi"
+      ],
+      "sample_queries": [
+        "Có gì vui đêm giao thừa?",
+        "What's on near Lantern Lane House this weekend?",
+        "Is 1 January a public holiday? What closes?",
+        "When is Tết 2027 and how long is the holiday?",
+        "Book me a ticket for the New Year fireworks."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://hanoi-trip-llm-proxy.hanoi-trip-agentic-web.workers.dev/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1",
+    "publisher_funded": true
+  },
+  "allowed_peers": [
+    "http://localhost:8000"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the Hanoi Trip Directory (allowed_peers), after the visitor agrees on a card; the directory finds the other local sites. Other agent sites may call this network's shared reads (events, holidays)."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hanoi_events",
+    "front_man": "events_guide",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#5b2a86"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hanoi_events",
+        "front_man": "events_guide",
+        "aliases": [
+          "hanoi_events",
+          "events_guide"
+        ],
+        "url": "hanoi_events"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "find_events",
+      "day_info"
+    ]
+  }
+}

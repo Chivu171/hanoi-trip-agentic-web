@@ -1,9 +1,12 @@
 // Serve the hub and each site on its own port, so each site is its own origin
 // (like separate domains on the web):
-//   hub :8000  stays :8001  tours :8002  eats :8003
+//   hub :8000  stays :8001  tours :8002  eats :8003  events :8004
 // Listens on this machine only, on 127.0.0.1 and ::1. Open each site under its own host name,
 // the one its partners use (shared/js/core/sites.js `dev`):
 //   Stays http://localhost:8001   Footsteps http://127.0.0.1:8002   Eats http://[::1]:8003
+//   the hub http://localhost:8000   Events http://127.0.0.1:8004 (Events' URLs live here, in
+//   scripts/partners.mjs and in sites/hub/members.json, never in shared/js/core/sites.js, which is
+//   copied into the three sites: a new member joins without changing them)
 // To open it from another device on your tailnet:
 //   BIND="127.0.0.1 ::1 $(tailscale ip -4)" npm run serve
 // To stop one partner, serve only the others (a partner that is down, docs/cross-site.md):
@@ -35,6 +38,7 @@ const SITES = [
   { key: "stays", port: 8001, dir: join(root, "sites/stays") },
   { key: "tours", port: 8002, dir: join(root, "sites/tours") },
   { key: "eats", port: 8003, dir: join(root, "sites/eats") },
+  { key: "events", port: 8004, dir: join(root, "sites/events") },
 ];
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
@@ -92,7 +96,7 @@ export function withLocalLlm(urlPath, text, llm, networkPaths) {
 export function chosenSites(only = "") {
   const keys = only.split(/[\s,]+/).filter(Boolean);
   const unknown = keys.filter((key) => !SITES.some((site) => site.key === key));
-  if (unknown.length) throw new Error(`ONLY: unknown site ${unknown.join(", ")}. Use hub, stays, tours, eats.`);
+  if (unknown.length) throw new Error(`ONLY: unknown site ${unknown.join(", ")}. Use hub, stays, tours, eats, events.`);
   return keys.length ? SITES.filter((site) => keys.includes(site.key)) : SITES;
 }
 
@@ -167,6 +171,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       createServer(handler(dir, port, llm)).listen({ port, host, backlog: 511 });
     }
   }
-  const open = { hub: "http://localhost:8000", stays: "http://localhost:8001", tours: "http://127.0.0.1:8002", eats: "http://[::1]:8003" };
+  const open = { hub: "http://localhost:8000", stays: "http://localhost:8001", tours: "http://127.0.0.1:8002", eats: "http://[::1]:8003", events: "http://127.0.0.1:8004" };
   console.log(sites.map((site) => `${site.key} ${open[site.key]}`).join("   "));
 }
