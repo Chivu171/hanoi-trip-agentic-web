@@ -360,3 +360,17 @@ test("stays agent: a check-out alone is refused, not stretched from tonight (N9 
   assert.equal(none.ok, true);
   assert.match(none.datesAssumed, /tonight, for 1 night\. If the visitor named a day/);
 });
+
+test("stays agent: 'my homestay' is read from My requests, then placed by its street (X25 live, 23/12)", async () => {
+  const { config } = await load();
+  const desk = config.tools.find((t) => t.name === "stays_desk");
+  assert.match(desk.instructions, /"my homestay": website_get_my_requests first/);
+  // My requests names the homestay, and get_homestay gives the street a partner needs; no code.
+  const page = freshPage();
+  page.rememberContact(GUEST);
+  assert.equal(page.requestBooking({ ...STAY, checkIn: "2026-12-24", room: "courtyard" }).ok, true);
+  const [mine] = page.myRequests().requests;
+  const home = page.homestay({ homestay: JSON.stringify(mine).match(/Lantern Lane House/)[0] });
+  assert.equal(home.ok, true);
+  assert.match(JSON.stringify(home), /Hàng Bạc/);
+});
