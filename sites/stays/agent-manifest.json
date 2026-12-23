@@ -30,12 +30,13 @@
   },
   "allowed_peers": [
     "http://[::1]:8003",
-    "http://127.0.0.1:8002"
+    "http://127.0.0.1:8002",
+    "http://localhost:8000"
   ],
   "peer_policy": {
     "mode": "closed",
     "deny_origins": [],
-    "note": "Calls the partner sites in allowed_peers (Hanoi Eats, Hanoi Footsteps) after the visitor agrees on a card. Other agent sites may call this network's shared reads."
+    "note": "Calls the partner sites in allowed_peers (Hanoi Eats, Hanoi Footsteps and the Hanoi Trip Directory, which finds the other local sites) after the visitor agrees on a card. Other agent sites may call this network's shared reads."
   },
   "agent_mcp": {
     "protocol": "nsdeploy-agent-mcp/v1",

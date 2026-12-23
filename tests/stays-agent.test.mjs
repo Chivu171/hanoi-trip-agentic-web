@@ -128,7 +128,7 @@ test("stays agent: the booking code is private: kept for the chat, never sent to
   assert.ok(desk.tools.includes(EATS) && desk.tools.includes(FOOTSTEPS));
   assert.equal(loaded.config.link_labels[EATS], "Hanoi Eats");
   assert.equal(loaded.config.link_labels[FOOTSTEPS], "Hanoi Footsteps");
-  assert.deepEqual(loaded.manifest.allowed_peers, [new URL(EATS).origin, new URL(FOOTSTEPS).origin]);
+  assert.deepEqual(loaded.manifest.allowed_peers, [new URL(EATS).origin, new URL(FOOTSTEPS).origin, "http://localhost:8000"]);
   assert.equal(loaded.manifest.peer_policy.mode, "closed");
   const ctx = context(loaded, await registry(), new ScriptedModel([]), decline);
   const remote = (await tools(loaded, ctx)).get("hanoi_eats");

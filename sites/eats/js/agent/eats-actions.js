@@ -7,7 +7,7 @@ import { MEAL_NAMES } from "../domain/food-day.js";
  * other agent sites, with the same names and input, so the network's instructions fit both.
  * Each one only wraps EatsPage: the rules stay in EatsService.
  */
-const DATE = { type: "string", maxLength: 30, description: "The visitor's words, unchanged (\"Jan 8\", \"thứ 6\", \"24/12\", \"tomorrow\") or YYYY-MM-DD. 1/8 is 1 August. The site works out the year." };
+const DATE = { type: "string", maxLength: 30, description: "The visitor's words, unchanged (\"thứ 6\", \"24/12\", \"tomorrow\") or YYYY-MM-DD; 1/8 is 1 August; never a year guessed." };
 const TIME = { type: "string", maxLength: 5, description: "HH:MM, Hà Nội time." };
 const PLACE = { type: "string", minLength: 1, maxLength: 80, description: "Its id from a result, or its name and street, e.g. \"Phở 24, Trần Kim Xuyến\"." };
 
@@ -19,7 +19,7 @@ export const EatsActions = {
   search(page, cuisines, extra = {}) {
     return {
       name: "search_eateries",
-      description: "Find real places to eat or drink in Hà Nội, nearest first, at most 8, each with its id, food, where, walk, and whether open at the time asked: \"open\", \"closed\" or \"hours unknown\" (never call it open). Changes nothing. Call it before naming any place. \"Open at a time\": date, time and openOnly true.",
+      description: "Find real places to eat or drink in Hà Nội, nearest first, at most 8, each with its id, food, where, walk, and whether open at the time asked: \"open\", \"closed\" or \"hours unknown\" (never call it open). Changes nothing. \"Open at a time\": date, time and openOnly true.",
       effect: "read",
       inputSchema: {
         type: "object",
@@ -44,7 +44,7 @@ export const EatsActions = {
   eatery(page, extra = {}) {
     return {
       name: "get_eatery",
-      description: "Read one place in full: address, point, every day's hours (or not listed), price, phone, website, the guide's words, a Google Maps link, sources, the partner sites' links. Changes nothing.",
+      description: "Read one place in full: address, point, every day's hours (or not listed), price, phone, website, the guide's words, a Google Maps link, sources. Changes nothing.",
       effect: "read",
       inputSchema: { type: "object", additionalProperties: false, required: ["place"], properties: { place: PLACE } },
       execute: ({ place }) => page.eatery(place),
@@ -80,7 +80,7 @@ export const EatsActions = {
   remove(page) {
     return {
       name: "remove_from_plan",
-      description: "Remove a place from the visitor's plan for one day. The browser asks the visitor first. Name the place and the day it is saved for. Returns the plan, or ok false if that place is not in the plan that day.",
+      description: "Remove a place from the visitor's plan for one day. The browser asks the visitor first. Name the place and the day it is saved for.",
       effect: "irreversible",
       inputSchema: {
         type: "object",

@@ -13,11 +13,12 @@ import { fileURLToPath } from "node:url";
 import { SITES } from "../shared/js/core/sites.js";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-/** Each site's folder, its .hocon, and its partners in the order its agents list them. */
+/** Each site's folder, its .hocon, and its partners in the order its agents list them: the two
+ * sister sites, then the hub's directory (docs/agent-directory.md), which finds every other member. */
 export const LAYOUT = {
-  stays: { dir: "sites/stays", hocon: "sites/stays/agents/hanoi_stays.hocon", partners: ["eats", "tours"] },
-  tours: { dir: "sites/tours", hocon: "sites/tours/agents/hanoi_footsteps.hocon", partners: ["eats", "stays"] },
-  eats: { dir: "sites/eats", hocon: "sites/eats/agents/hanoi_eats.hocon", partners: ["tours", "stays"] },
+  stays: { dir: "sites/stays", hocon: "sites/stays/agents/hanoi_stays.hocon", partners: ["eats", "tours", "hub"] },
+  tours: { dir: "sites/tours", hocon: "sites/tours/agents/hanoi_footsteps.hocon", partners: ["eats", "stays", "hub"] },
+  eats: { dir: "sites/eats", hocon: "sites/eats/agents/hanoi_eats.hocon", partners: ["tours", "stays", "hub"] },
 };
 
 /** The folder a site is served from, with no "/" at the end, in this mode. */
@@ -43,7 +44,6 @@ export function networkUrl(key, mode, sites = SITES) {
  */
 export function plan(mode, read = (path) => readFileSync(`${root}${path}`, "utf8"), sites = SITES) {
   const out = {};
-  const folders = Object.fromEntries(Object.keys(LAYOUT).map((key) => [key, originOf(key, mode, sites)]));
   for (const [key, layout] of Object.entries(LAYOUT)) {
     // Any quoted URL that ends in a partner's network name becomes that partner's URL.
     let hocon = read(layout.hocon);
@@ -54,7 +54,7 @@ export function plan(mode, read = (path) => readFileSync(`${root}${path}`, "utf8
     out[layout.hocon] = hocon;
     const manifestPath = `${layout.dir}/agent-manifest.json`;
     const manifest = JSON.parse(read(manifestPath));
-    manifest.allowed_peers = layout.partners.map((partner) => new URL(folders[partner]).origin);
+    manifest.allowed_peers = layout.partners.map((partner) => new URL(originOf(partner, mode, sites)).origin);
     out[manifestPath] = `${JSON.stringify(manifest, null, 2)}\n`;
   }
   return out;

@@ -29,11 +29,12 @@ import { FootstepsPage } from "../sites/tours/js/agent/footsteps-page.js";
 
 await pinClock([StaysCalendar, ToursCalendar, EatsCalendar]); // Thursday 10 Dec 2026, 09:30
 
-/** Each site: its folder, network, front agent, the runtime it ships, and its two partners. */
+/** Each site: its folder, network, front agent, the runtime it ships, and its partners: the two
+ * sister sites and the hub's directory (docs/agent-directory.md). */
 const MESH = {
-  stays: { folder: "stays", front: "stays_desk", partners: ["eats", "tours"] },
-  tours: { folder: "tours", front: "footsteps_guide", partners: ["eats", "stays"] },
-  eats: { folder: "eats", front: "eats_guide", partners: ["tours", "stays"] },
+  stays: { folder: "stays", front: "stays_desk", partners: ["eats", "tours", "hub"] },
+  tours: { folder: "tours", front: "footsteps_guide", partners: ["eats", "stays", "hub"] },
+  eats: { folder: "eats", front: "eats_guide", partners: ["tours", "stays", "hub"] },
 };
 const networkUrl = (key) => `${SITES[key].dev}/${SITES[key].network}`;
 const INSTRUCTIONS_BUDGET = 5000;
@@ -63,7 +64,7 @@ async function frontTools(key, chain) {
 
 const keyOf = (key) => RemoteRegistry.keyOf(SITES[key].dev, SITES[key].network);
 
-test("mesh: every front agent has both sister sites as partners, labelled, allowed, closed policy", async () => {
+test("mesh: every front agent has both sister sites and the directory as partners, labelled, allowed, closed policy", async () => {
   for (const key of Object.keys(MESH)) {
     const { config, manifest, network } = await load(key);
     const spec = network.getAgentSpec(MESH[key].front);
@@ -74,10 +75,10 @@ test("mesh: every front agent has both sister sites as partners, labelled, allow
     assert.equal(manifest.peer_policy.mode, "closed");
     // A partner on another origin always gets a card (runtime: same origin → no card).
     for (const url of partners) assert.notEqual(new URL(url).origin, SITES[key].dev, `${key}: ${url} would skip the card`);
-    // The page panel "Agents working for you" is drawn from these remote tools: both partners.
+    // The page panel "Agents working for you" is drawn from these remote tools: all three partners.
     const table = await frontTools(key, [keyOf(key)]);
     const remotes = [...table.values()].filter((entry) => entry.kind === "remote").map((entry) => entry.label).sort();
-    assert.deepEqual(remotes, MESH[key].partners.map((p) => SITES[p].name).sort(), `${key}: panel lists both partners`);
+    assert.deepEqual(remotes, MESH[key].partners.map((p) => SITES[p].name).sort(), `${key}: panel lists every partner`);
   }
 });
 
@@ -111,9 +112,10 @@ test("mesh: a loop A → B → A hides A's tool inside B, because each site has 
   const insideEats = await frontTools("eats", [keyOf("tours"), keyOf("eats")]);
   assert.ok(insideEats.has("hanoi_stays"));
   assert.ok(!insideEats.has("hanoi_footsteps"), "no call back to the page the visitor is on");
-  // Stays' page → Footsteps → Eats: inside Eats, both are hidden.
+  // Stays' page → Footsteps → Eats: inside Eats, both are hidden; only the directory is left,
+  // and the "Called by another site … call no partner" line keeps Eats from asking it.
   const third = await frontTools("eats", [keyOf("stays"), keyOf("tours"), keyOf("eats")]);
-  assert.deepEqual([...third.values()].filter((e) => e.kind === "remote"), []);
+  assert.deepEqual([...third].filter(([, e]) => e.kind === "remote").map(([name]) => name), ["hanoi_directory"]);
   // Why the host names matter: a Footsteps page opened as localhost:8002 is another key, and
   // Eats would offer a call back to it (with a card for the page itself).
   const otherHost = await frontTools("eats", [RemoteRegistry.keyOf("http://localhost:8002", "hanoi_footsteps"), keyOf("eats")]);
@@ -125,6 +127,8 @@ test("mesh: a loop A → B → A hides A's tool inside B, because each site has 
     assert.match(instructions, /A partner tool missing: that site answers that part; give its link\./, key);
     assert.match(instructions, /call no partner/, key);
     assert.match(instructions, /Partners: /, key);
+    assert.match(instructions, /Anything else in Hà Nội \(events, holidays, other businesses\): hanoi_directory\./, key);
+    assert.doesNotMatch(instructions, /hanoi_events|Hanoi Events/, `${key}: the rule names kinds of question, never a member`);
   }
 });
 

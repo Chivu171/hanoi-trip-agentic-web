@@ -10,6 +10,7 @@ const SAMPLE = {
   stays: { ...SITES.stays, deployed: "https://owner.github.io/hanoi-trip-agentic-web/sites/stays/" },
   tours: { ...SITES.tours, deployed: "https://hanoi-footsteps.pages.dev/" },
   eats: { ...SITES.eats, deployed: "https://hanoi-eats.pages.dev" },
+  hub: { ...SITES.hub, deployed: "https://hanoi-trip.pages.dev/" },
 };
 
 test("partners: the files already match the dev config (no drift)", () => {

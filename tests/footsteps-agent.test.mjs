@@ -144,7 +144,7 @@ test("footsteps agent: the tour code is private: kept for the chat, never sent t
   assert.ok(guide.tools.includes(EATS) && guide.tools.includes(STAYS));
   assert.equal(loaded.config.link_labels[EATS], "Hanoi Eats");
   assert.equal(loaded.config.link_labels[STAYS], "Hanoi Stays");
-  assert.deepEqual(loaded.manifest.allowed_peers, [new URL(EATS).origin, new URL(STAYS).origin]);
+  assert.deepEqual(loaded.manifest.allowed_peers, [new URL(EATS).origin, new URL(STAYS).origin, "http://localhost:8000"]);
   const ctx = context(loaded, await registry(), new ScriptedModel([]), decline);
   const table = await tools(loaded, ctx);
   assert.deepEqual(["hanoi_eats", "hanoi_stays"].map((name) => [table.get(name).kind, table.get(name).url, table.get(name).label]),
