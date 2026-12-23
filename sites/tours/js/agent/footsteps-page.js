@@ -386,7 +386,10 @@ export class FootstepsPage {
     // called by Stays about "the dawn walk near Bamboo Shutters Stay", Footsteps said to ask Stays).
     const stay = !best.length && stayPlaceIn(text);
     if (stay) {
-      return refuse({ place: `"${stay.name}" is a Hanoi Stays homestay on ${stay.street}, not a sight. For sights near it, search places with near "${stay.name}"; tours start at their meeting points.` });
+      // On this page, its rooms are Hanoi Stays' to answer (FS4 live, 24/12: "Is Lantern Lane House
+      // free on 26/12?" got "use the Hanoi Stays network", with no card). Called by Stays: no loop.
+      const rooms = this.bridged ? "" : ` For its rooms, prices or free dates, ask hanoi_stays.`;
+      return refuse({ place: `"${stay.name}" is a Hanoi Stays homestay on ${stay.street}, not a sight. For sights near it, search places with near "${stay.name}"; tours start at their meeting points.${rooms}` });
     }
     // A tour asked for as a sight (FE13 live, 23/12: get_place "The 36 Streets on Foot" got the
     // list of sights, so the tour's end and meeting point were never read).
