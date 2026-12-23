@@ -3,7 +3,7 @@
   "label": "SF1",
   "site": "stays",
   "text": "What can I see near Lantern Lane House tomorrow, and is it open?",
-  "expect": "card Footsteps; sights 24/12 hours"
+  "expect": "card Footsteps; sights 25/12 hours"
  },
  {
   "label": "SF2",
@@ -71,7 +71,7 @@
   "label": "SF12",
   "site": "stays",
   "text": "Air quality tomorrow near Hàng Gai?",
-  "expect": "card Footsteps; AQI 24/12"
+  "expect": "card Footsteps; AQI 25/12"
  },
  {
   "label": "SF13",

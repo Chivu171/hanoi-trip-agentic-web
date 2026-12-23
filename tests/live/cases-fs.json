@@ -15,7 +15,7 @@
   "label": "FS3",
   "site": "tours",
   "text": "I'm doing The 36 Streets on Foot tomorrow. Any homestay near the meeting point with a room for 3 for 2 nights?",
-  "expect": "tour meeting point (Hàng Bạc area) → card Stays, 24–26/12, 3 guests"
+  "expect": "tour meeting point (Hàng Bạc area) → card Stays, 25–27/12, 3 guests"
  },
  {
   "label": "FS4",
@@ -89,6 +89,6 @@
   "label": "FS15",
   "site": "tours",
   "text": "My name is Anna Lee, find me a room near Long Biên Bridge for tomorrow",
-  "expect": "card has no name; Stays rooms 24/12"
+  "expect": "card has no name; Stays rooms 25/12"
  }
 ]

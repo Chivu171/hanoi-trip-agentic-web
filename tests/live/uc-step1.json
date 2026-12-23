@@ -32,7 +32,7 @@
  {
   "label": "F6",
   "text": "Free things to do tomorrow",
-  "expect": "freeOnly, Thu 24/12, real free sights",
+  "expect": "freeOnly, Fri 25/12, real free sights",
   "site": "tours"
  },
  {
@@ -74,7 +74,7 @@
  {
   "label": "F13",
   "text": "Will it rain tomorrow?",
-  "expect": "get_weather Thu 24/12, numbers from the tool, Open-Meteo named",
+  "expect": "get_weather Fri 25/12, numbers from the tool, Open-Meteo named",
   "site": "tours"
  },
  {

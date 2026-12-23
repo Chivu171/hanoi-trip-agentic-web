@@ -46,8 +46,9 @@ throwaway Edge profile goes; default the OS temp dir; it is deleted at the end),
 
 ## Run day
 
-The `expect` texts assume a run on **Wed 23/12/2026** ("tomorrow" = Thu 24/12, "tối thứ 6" =
-Fri 25/12, "Christmas night" = the evening of 25/12). On another day, read the dates relative to
+The `expect` texts assume a run on **Thu 24/12/2026** ("tomorrow" = Fri 25/12, "Thursday" =
+today, "tối thứ 6" = Fri 25/12, "Christmas night" = the evening of 25/12, "tonight" = 24/12).
+Run 2 wrote them for Wed 23/12; run 3 moved only the `expect` dates, never a visitor `text`. On another day, read the dates relative to
 that. Stateful suites (`uc-stays.json`, `uc-step1.json`) book and cancel in the order of the file:
 run them whole, or pick a case together with the cases it builds on.
 

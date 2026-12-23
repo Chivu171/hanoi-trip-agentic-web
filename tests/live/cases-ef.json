@@ -21,7 +21,7 @@
   "label": "EF4",
   "site": "eats",
   "text": "Will it rain tomorrow evening? I plan to eat street food on Tạ Hiện",
-  "expect": "Footsteps weather 24/12; Eats street food"
+  "expect": "Footsteps weather 25/12; Eats street food"
  },
  {
   "label": "EF5",
@@ -33,7 +33,7 @@
   "label": "EF6",
   "site": "eats",
   "text": "tour đi bộ phố cổ ngày mai còn chỗ cho 2 người không",
-  "expect": "VN; card Footsteps; 24/12 seats"
+  "expect": "VN; card Footsteps; 25/12 seats"
  },
  {
   "label": "EF7",
