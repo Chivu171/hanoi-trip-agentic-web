@@ -119,23 +119,27 @@ Dữ liệu quán là dữ liệu thật, nên tool đọc của Eats cũng đ�
 
 ```
             ┌──────────────┐
-            │ Hanoi Stays  │
-            └──┬────────┬──┘
-     tour, thời tiết   quán ăn
-            ▼        ▼
+            │ Hanoi Stays  │  homestay, phòng trống
+            └──▲────────▲──┘
+               │        │
+               ▼        ▼
  ┌───────────────┐   ┌────────────┐
- │Hanoi Footsteps│──►│ Hanoi Eats │
+ │Hanoi Footsteps│◄─►│ Hanoi Eats │
  └───────────────┘   └────────────┘
-   (mỗi mũi tên: thẻ hỏi khách → tải mạng → chạy local)
+  điểm, tour, thời tiết   quán ăn, giờ mở
+   (full mesh từ 23/12: mỗi site hỏi 2 site kia, chỉ đọc;
+    mỗi mũi tên: thẻ hỏi khách → tải mạng → chạy local)
 ```
 
-- **Stays → Footsteps, Stays → Eats, Footsteps → Eats, Eats → Footsteps.** Eats và Footsteps gọi
+- **Cả 6 hướng (full mesh, 23/12):** Stays ↔ Footsteps, Stays ↔ Eats, Footsteps ↔ Eats. Eats và Footsteps gọi
   Stays khi khách hỏi chỗ ở.
 - Mỗi site có `links.json` liệt kê **mạng của chính site đó** (theo template của skill). Đối tác
   khai ở `tools` (URL mạng), `link_labels` (tên trên thẻ) của `.hocon` và `allowed_peers` trong
   `agent-manifest.json`, với `peer_policy.mode = "closed"`: chỉ gọi những domain đã khai.
   (Sửa 22/12: bản đầu ghi `links.json` là "tên gọi → URL đối tác".) Đã chạy: Stays → Eats (20/12),
-  Footsteps → Eats và Stays → Footsteps (22/12).
+  Footsteps → Eats và Stays → Footsteps (22/12), 3 hướng còn lại Footsteps → Stays, Eats → Stays,
+  Eats → Footsteps (23/12, full mesh; sơ đồ mermaid, host name mỗi site, chặn vòng gọi, đối tác tắt
+  và kết quả chạy thật ở [cross-site.md](cross-site.md)).
 - Giới hạn của runtime cho mỗi tin nhắn: 4 lần gọi đối tác, 1 lần mỗi mạng, 24 lần gọi agent,
   90 giây, lồng tối đa 5 tầng. Mình không đổi các giới hạn này.
 - Đối tác chỉ nhận được **nội dung yêu cầu** (tối đa khoảng 140 ký tự hiện trên thẻ), không nhận
