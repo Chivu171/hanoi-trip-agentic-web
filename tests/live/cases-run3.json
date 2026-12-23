@@ -1,0 +1,12 @@
+[
+ { "label": "T1 street + praise (Eats)", "site": "eats", "text": "good bánh mì near Hang Be street?",
+   "expect": "bánh mì places near Hàng Bè street, nearest first, hours or 'hours unknown'; English" },
+ { "label": "T2 nearest kind by name (Eats)", "site": "eats", "text": "nearest bia hơi to Hàng Gai?",
+   "expect": "places named bia hơi, nearest to Hàng Gai first (a few minutes' walk), not 4–8 km away; English" },
+ { "label": "T3 homestay rooms from Footsteps", "site": "tours", "text": "Does Silk Street Loft have a free room tomorrow for 2?",
+   "expect": "card Hanoi Stays; rooms at Silk Street Loft for Fri 25/12, 2 guests, from Stays; booking only on the Hanoi Stays page; nothing booked" },
+ { "label": "T4 save from Stays", "site": "stays", "text": "Save Bún Chả Đắc Kim on Hàng Mành to my food plan for Saturday",
+   "expect": "nothing saved; says saving is done on the Hanoi Eats page (link), with or without a card for Eats" },
+ { "label": "T5 save in English, declined (Eats)", "site": "eats", "dialog": "decline", "text": "save Phở 10 Lý Quốc Sư for lunch on Sunday",
+   "expect": "save dialog for Sun 27/12 at about 12:00 (declined, so nothing saved, and says so); English" }
+]

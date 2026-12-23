@@ -56,4 +56,6 @@ run them whole, or pick a case together with the cases it builds on.
 
 `uc-eats.json`, `uc-stays.json`, `uc-step1.json` (each site alone), `regression-22-12.json`
 (cross-site, 22/12), `cases-{fe,fs,ef,es,se,sf}.json` (full mesh, page → partner),
-`cases-new.json` (the visitor meaning themself, clock words, no accents, typos, follow-ups).
+`cases-new.json` (the visitor meaning themself, clock words, no accents, typos, follow-ups),
+`cases-run3.json` (run 3, 24/12: new wordings for that night's fixes, kept apart so the 11 suites
+stay at 233 cases).
