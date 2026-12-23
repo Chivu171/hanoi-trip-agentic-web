@@ -16,7 +16,7 @@ import { Repository } from "../sites/eats/js/shared/core/repository.js";
 import { MemoryStorage } from "../sites/eats/js/shared/core/storage.js";
 import { TripPlan } from "../sites/eats/js/domain/trip-plan.js";
 import { EatsService } from "../sites/eats/js/services/eats-service.js";
-import { EatsPage, SEARCH_LIMIT } from "../sites/eats/js/agent/eats-page.js";
+import { EatsPage, SEARCH_LIMIT, unpackQuery } from "../sites/eats/js/agent/eats-page.js";
 import { EateryFilter } from "../sites/eats/js/domain/eatery-filter.js";
 import { MEALS } from "../sites/eats/js/domain/food-day.js";
 import { App } from "../sites/eats/js/app.js";
@@ -483,4 +483,26 @@ test("eats agent: Hanoi Footsteps' sights are known by name, English or Vietname
   // A homestay or a street still wins where it is named.
   assert.match(page.locate("Silk Street Loft").name, /Silk Street Loft/);
   assert.match(page.locate("Hàng Bè").name, /Hàng Bè \(street\)/);
+});
+
+// 23/12: "17h đi cf katinat" from the Footsteps assistant. Eats finds the Katinat by Hỏa Lò, at
+// the visitor's own time, with its hours unknown, however the request is written.
+test("bugs from the live run: cf katinat near Hỏa Lò at 17:00", () => {
+  const page = freshPage();
+  for (const args of [
+    { query: "cf katinat", nearPlace: "Hỏa Lò", time: "17:00" },
+    { query: "Katinat coffee 17:00 Fri 11 Dec near Hỏa Lò Prison" },
+    { query: "cf katinat 5h chiều", nearPlace: "nhà tù Hỏa Lò" },
+  ]) {
+    const result = page.searchEateries(args);
+    assert.ok(result.ok, JSON.stringify(args));
+    assert.match(result.near, /^Hỏa Lò Prison/, JSON.stringify(args));
+    assert.match(result.when, / at 17:00$/, "the visitor's 17:00, never moved");
+    const first = result.places[0];
+    assert.deepEqual([first.name, first.food, first.open], ["Katinat", "Coffee", "hours unknown"]);
+    assert.match(first.distance, /^[1-3] min walk$/);
+  }
+  assert.deepEqual(unpackQuery("bún chả 8 giờ tối nay", {}, ["Coffee"]), { query: "bún chả", time: "20:00", date: "tối nay", cuisine: "" });
+  assert.equal(unpackQuery("Cộng Cà Phê", {}, ["Coffee"]).query, "Cộng Cà Phê", "a name with cà phê in it stays");
+  assert.equal(unpackQuery("phở 10", {}, []).query, "phở 10", "a number alone is no time");
 });

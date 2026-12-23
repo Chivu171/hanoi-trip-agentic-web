@@ -72,6 +72,10 @@ export class EatsPage {
    * the time asked for: "open", "closed" or "hours unknown".
    */
   searchEateries({ query = "", cuisine = "", near = "lake", nearPlace = "", date = "", time = "", openOnly = false, vegetarian = false, sort = "near" } = {}) {
+    // 23/12: another site's assistant may write the whole ask in query ("Katinat coffee 17:00
+    // Wed 23 Dec near Hỏa Lò Prison", "cf katinat"). The time, day and "coffee" come out of it,
+    // so the place's name is what is searched, at the visitor's own time.
+    ({ query, time, date, cuisine } = unpackQuery(query, { time, date, cuisine }, this.cuisineNames()));
     date = dayOf(date);
     // "Lunch near the Temple of Literature" (X1, 22/12) was checked against the time now, 04:28:
     // a meal named without a time means that meal's usual time.
@@ -470,6 +474,60 @@ function middle(points) {
     return sorted.length % 2 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2;
   };
   return { lat: median(points.map((p) => p.lat)), lng: median(points.map((p) => p.lng)) };
+}
+
+/** Folded words that mean coffee: "cf" is how Vietnamese visitors write cà phê. */
+const COFFEE = new Set(["cf", "coffee", "cafe", "caphe", "ca phe"]);
+/** A time in a query: "17:00", "17h", "17h30", "5pm", "5 giờ". */
+const TIME_IN = /(?<![\d:/.])(\d{1,2})\s*(?::(\d{2})|h(\d{2})?|giờ|gio|\s?(am|pm))(?![\d/])/i;
+/** A day in a query: "Wed 23 Dec", "23/12", "tomorrow", "ngày mai", "tối nay". */
+const DAY_IN = [
+  /\b(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*,?\s+\d{1,2}\s+[a-z]{3,9}(?:\s+\d{4})?\b/i,
+  /(?<![\d:])\d{1,2}\/\d{1,2}(?:\/\d{2,4})?(?![\d:])/,
+  /\b(?:today|tonight|tomorrow)\b/i,
+  /(?:hôm nay|tối nay|ngày mai|sáng mai|trưa mai|tối mai|thứ\s*[2-7]|chủ nhật)/i,
+];
+
+/**
+ * Take the time, the day and "coffee" out of a query a partner wrote as a sentence. What is
+ * already in its own field stays; the rest of the query is the place's name or food.
+ */
+export function unpackQuery(query, { time = "", date = "", cuisine = "" }, cuisines = []) {
+  let text = String(query ?? "");
+  if (!time) {
+    const found = TIME_IN.exec(text);
+    if (found) {
+      let hours = Number(found[1]);
+      const minutes = Number(found[2] ?? found[3] ?? 0);
+      // "7h sáng", "5h chiều", "8 giờ tối": the part of the day goes too, and sets am or pm.
+      const part = /^\s*(sáng|trưa|chiều|tối|đêm)(?!\s*(?:nay|mai))/i.exec(text.slice(found.index + found[0].length));
+      const evening = /^\s*(chiều|tối|đêm)/i.test(text.slice(found.index + found[0].length));
+      if ((found[4]?.toLowerCase() === "pm" || evening) && hours < 12) hours += 12;
+      if (hours <= 23 && minutes <= 59) {
+        time = `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+        text = text.replace(found[0] + (part?.[0] ?? ""), " ");
+      }
+    }
+  }
+  if (!date) {
+    for (const pattern of DAY_IN) {
+      const found = pattern.exec(text);
+      if (found) {
+        date = found[0];
+        text = text.replace(found[0], " ");
+        break;
+      }
+    }
+  }
+  const folded = words(text);
+  const coffee = folded.filter((w, i) => COFFEE.has(w) || (w === "ca" && folded[i + 1] === "phe") || (w === "phe" && folded[i - 1] === "ca"));
+  if (coffee.length && cuisines.includes("Coffee")) {
+    if (!cuisine) cuisine = "Coffee";
+    const rest = folded.filter((w) => !coffee.includes(w));
+    // Only when the coffee word is not part of the name the visitor gave ("Cộng Cà Phê" stays).
+    if (rest.length !== folded.length && !/c[oộ]ng\s+c[aà]\s*ph[eê]/i.test(text)) text = rest.join(" ");
+  }
+  return { query: text.replace(/\s+/g, " ").trim(), time, date, cuisine };
 }
 
 /** The pages of the sister sites, to send the visitor there. */

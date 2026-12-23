@@ -419,3 +419,58 @@ test("footsteps agent: bugs from the live run of 22/12, one check each", async (
   // F12: a search shows the diets a tour offers, so "vegetarian" is answered from the result.
   assert.ok(page.searchTours({ people: 3 }).tours.find((t) => t.name === "Water Puppets & Family Dinner").diets.includes("Vegetarian"));
 });
+
+// 23/12, seen by the owner: "cho t lên plan 15h đi nhà tù hoả lò sau đó 17h đi cf katinat được ko"
+// was answered without asking Hanoi Eats: a walk "qua Quán Sứ" was invented and 17:00 became 16:30.
+test("bugs from the live run: 15h Hỏa Lò → 17h Katinat asks Hanoi Eats at 17:00, never guesses", async () => {
+  const page = freshPage();
+  const loaded = await load();
+  // The rule, in all three front agents.
+  for (const [site, network, front] of [["tours", "hanoi_footsteps", "footsteps_guide"], ["stays", "hanoi_stays", "stays_desk"], ["eats", "hanoi_eats", "eats_guide"]]) {
+    const config = JSON.parse(await readFile(new URL(`../sites/${site}/${network}.network.json`, import.meta.url), "utf8"));
+    const { instructions } = new AgentNetwork(config, network).getAgentSpec(front);
+    assert.match(instructions, /A place another site knows \([^)]*\): ask that partner, never guess\. Keep the visitor's own times and order; never invent routes or walks\./, site);
+  }
+  // Footsteps' own reads refuse the café and point to Hanoi Eats.
+  for (const refused of [page.place({ place: "cf katinat" }), page.searchPlaces({ near: "cf katinat" })]) {
+    assert.equal(refused.ok, false);
+    assert.match(refused.reason, /Hanoi Eats knows places to eat and drink.*Ask hanoi_eats about it .*Keep the visitor's own times and order, and never invent a route or a walk\./);
+  }
+  // The guide reads Hỏa Lò, then asks Hanoi Eats with the visitor's 17:00. The card gets it
+  // unchanged before anything is fetched; declined, nothing is fetched at all.
+  const request = "Katinat coffee 17:00 Thu 10 Dec near Hỏa Lò Prison";
+  const run = async (decision) => {
+    const cards = [];
+    const fetched = [];
+    const model = new ScriptedModel([
+      { tool: "website_get_place", arguments: { place: "nhà tù hoả lò", date: "today" } },
+      { tool: "hanoi_eats", arguments: { request } },
+      { text: "Hỏa Lò at 15:00, then Katinat at 17:00." },
+    ]);
+    const ctx = {
+      ...context(loaded, await registry(), model, decline),
+      requestConsent: async (card) => { cards.push({ ...card, fetchedBefore: fetched.length }); return decision; },
+      resolveRemote: async (url) => {
+        fetched.push(url);
+        return { invoke: async (sent) => ({ result: { cruse: 1, text: `Katinat (Coffee), 2 min walk from Hỏa Lò Prison, hours unknown. Asked: ${sent.user_message.text}; sly: ${JSON.stringify(sent.sly_data)}` }, slyData: {} }) };
+      },
+    };
+    await runAgent(ctx, ctx.frontMan, "cho t lên plan 15h đi nhà tù hoả lò sau đó 17h đi cf katinat được ko", null, []);
+    return { cards, fetched, model };
+  };
+  const declined = await run("decline");
+  assert.equal(declined.model.toolResults(1)[0].result.name, "Hỏa Lò Prison");
+  assert.equal(declined.cards.length, 1);
+  assert.equal(declined.cards[0].peerLabel, "Hanoi Eats");
+  assert.equal(declined.cards[0].requestText, request, "the card shows 17:00 as the visitor said it");
+  assert.ok(declined.cards[0].requestText.length < 140);
+  assert.deepEqual(declined.fetched, [], "declined: Hanoi Eats is never contacted");
+  const toolText = (model, call) => model.calls[call].messages.filter((m) => m.role === "tool").map((m) => m.content).join("\n");
+  assert.match(toolText(declined.model, 2), /The user declined to contact/);
+  const allowed = await run("allow");
+  assert.equal(allowed.cards[0].fetchedBefore, 0, "the card comes before any fetch");
+  assert.deepEqual(allowed.fetched, [EATS]);
+  const answer = toolText(allowed.model, 2);
+  assert.match(answer, /Asked: Katinat coffee 17:00/, "Hanoi Eats gets 17:00 unchanged");
+  assert.match(answer, /sly: \{\}/, "no private context goes to the partner");
+});
