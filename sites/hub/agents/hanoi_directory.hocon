@@ -36,7 +36,8 @@
     "link_labels": {
         "http://localhost:8001/hanoi_stays": "Hanoi Stays · via Hanoi Trip Directory",
         "http://127.0.0.1:8002/hanoi_footsteps": "Hanoi Footsteps · via Hanoi Trip Directory",
-        "http://[::1]:8003/hanoi_eats": "Hanoi Eats · via Hanoi Trip Directory"
+        "http://[::1]:8003/hanoi_eats": "Hanoi Eats · via Hanoi Trip Directory",
+        "http://127.0.0.1:8004/hanoi_events": "Hanoi Events · via Hanoi Trip Directory"
     },
 
     "commondefs": {
@@ -89,6 +90,7 @@ Members (tool: what it answers):
 - hanoi_stays: homestays in Hà Nội and their rooms: free dates, prices, booking requests
 - hanoi_footsteps: sights with hours and tickets, guided tours to book, weather and air quality
 - hanoi_eats: places to eat and drink by food, area and time, with opening hours
+- hanoi_events: what's on by date and area: festivals, New Year countdown, Tết, walking streets, public holidays and what closes
 How to work:
 - "What can you do", "which sites", "what is on this network": website_list_members once; give each member's name, what it offers, its status and link.
 - Anything else: pick the ONE member whose line fits and call it at once, in the visitor's language, with exact dates, places and numbers of people. No website_list_members first. Not sure which fits: website_find_member with the topic.
@@ -104,7 +106,8 @@ How to work:
                 "website_list_members", "website_find_member",
                 "http://localhost:8001/hanoi_stays",
                 "http://127.0.0.1:8002/hanoi_footsteps",
-                "http://[::1]:8003/hanoi_eats"
+                "http://[::1]:8003/hanoi_eats",
+                "http://127.0.0.1:8004/hanoi_events"
             ]
         }
     ]

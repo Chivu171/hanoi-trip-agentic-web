@@ -11,7 +11,7 @@
     "UPSTREAM": "https://openrouter.ai/api/v1",
     "REASONING_EFFORT": "none",
     "MAX_TOKENS": "1024",
-    "ALLOWED_ORIGINS": "http://localhost:8000,http://localhost:8001,http://127.0.0.1:8002,http://[::1]:8003"
+    "ALLOWED_ORIGINS": "http://localhost:8000,http://localhost:8001,http://127.0.0.1:8002,http://[::1]:8003,http://127.0.0.1:8004"
   },
   // Workers Rate Limiting binding: 20 calls per 60 seconds for each visitor IP (the key the
   // Worker passes). The period may be 10 or 60. Check the current Cloudflare docs before deploy.

@@ -33,6 +33,16 @@
       "words": ["food", "eat", "pho", "bun cha", "coffee", "cafe", "restaurant", "dinner", "lunch", "breakfast", "an", "quan", "ca phe"],
       "founding": true,
       "joined": "2026-12-08"
+    },
+    {
+      "id": "events",
+      "name": "Hanoi Events",
+      "network": "hanoi_events",
+      "dev": "http://127.0.0.1:8004",
+      "deployed": "https://hanoi-events.hanoi-trip-agentic-web.workers.dev",
+      "offers": "what's on by date and area: festivals, New Year countdown, Tết, walking streets, public holidays and what closes",
+      "words": ["event", "events", "festival", "what s on", "holiday", "closed", "closes", "fireworks", "countdown", "christmas", "noel", "tet", "giao thua", "new year", "walking street", "night market", "le hoi", "nghi le", "phao hoa", "pho di bo", "su kien", "co gi vui"],
+      "joined": "2026-12-24"
     }
   ]
 }
