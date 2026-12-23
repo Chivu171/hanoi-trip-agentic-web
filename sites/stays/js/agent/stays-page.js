@@ -83,7 +83,12 @@ export class StaysPage {
     }
     const stay = this.stayOf(noDates ? { ...dates, checkIn: "today" } : dates);
     if (!stay.ok) return stay;
-    const from = near ? this.locate(near) : null;
+    let from = near ? this.locate(near) : null;
+    // "homestay gan pho co" became near "Gan Pho" with area "Old Quarter" (N11 live, 24/12): the
+    // whole search was refused. A place it cannot put on the map, next to an area it knows:
+    // search that area, and say so.
+    const unplaced = from && !from.ok && this.areas().includes(area) ? near : "";
+    if (unplaced) from = null;
     if (from && !from.ok) return from;
     const most = Math.max(...this.service.listings.all().flatMap((l) => l.rooms.map((r) => r.maxGuests)));
     if (stay.stay.guests > most) {
@@ -106,6 +111,7 @@ export class StaysPage {
       ok: true, ...stayView(stay.stay), ...stay.assumed,
       ...(noDates ? { datesAssumed: "No check-in day was given: these are free tonight, for 1 night. If the visitor named a day (\"tối mai\", \"thứ 6\"), search again with it as checkIn; else say so and ask for their dates." } : {}),
       ...(from && homestays.length ? { near: from.name, nearest: `${homestays[0].name}, ${homestays[0].walk}` } : from ? { near: from.name } : {}),
+      ...(unplaced ? { nearNotPlaced: `"${unplaced}" could not be placed: these are in the ${area} area. Say so.` } : {}),
       found: found.items.length, homestays,
       ...(homestays.length ? {} : { note: "No homestay has a free room that fits. Offer other dates, fewer guests or fewer filters." }),
       links: partnerLinks(),

@@ -391,3 +391,15 @@ test("stays agent: a room named with \"phòng\" or \"the … room\" is found (E3
   }
   assert.equal(page.quoteStay({ ...STAY, checkIn: "2026-12-24", room: "Phòng Presidential Suite" }).ok, false);
 });
+
+test("stays agent: a place it cannot put on the map, next to an area it knows, searches that area and says so (N11 live, 24/12)", () => {
+  const page = freshPage();
+  const area = page.areas()[0];
+  const found = page.searchStays({ near: "Xyz Nowhere", area, checkIn: "tomorrow", guests: 2 });
+  assert.equal(found.ok, true, found.reason);
+  assert.ok(found.homestays.length && found.homestays.every((h) => h.area === area));
+  assert.match(found.nearNotPlaced, /"Xyz Nowhere" could not be placed/);
+  // Without an area it knows, the refusal stands.
+  assert.equal(page.searchStays({ near: "Xyz Nowhere", checkIn: "tomorrow" }).ok, false);
+  assert.equal(page.searchStays({ near: "Xyz Nowhere", area: "Atlantis", checkIn: "tomorrow" }).ok, false);
+});
