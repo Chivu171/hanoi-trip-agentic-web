@@ -32,7 +32,7 @@ export async function bridgePage(items) {
   const listings = new Repository(items);
   const ledger = new RequestLedger({ storage: new MemoryStorage(), prefix: "HS" });
   const availability = new RoomAvailability(listings, () => []);
-  return new StaysPage({ service: new StayService({ listings, availability, ledger }) });
+  return new StaysPage({ service: new StayService({ listings, availability, ledger }), bridged: true });
 }
 
 /** The bridge calls this export. `items` is for tests, which have no server to fetch from. */

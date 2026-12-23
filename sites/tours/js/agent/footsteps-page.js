@@ -362,14 +362,14 @@ export class FootstepsPage {
   // ---- names to records ----
 
   /**
-   * What a refusal adds for a name this site does not know. Called by another site (EF1, EF2
-   * live, 23/12: Eats asked about sights near its own restaurant and was told to ask hanoi_eats),
-   * the caller is asked for the place's street or point instead.
+   * What a refusal adds for a name this site does not know: the partner that knows it. Called
+   * by another site, that partner may be the one asking (EF1, EF2 live, 23/12: Eats asked about
+   * sights near its own restaurant and was told to ask hanoi_eats), so it is asked for the
+   * place's street or point too.
    */
   notHere(text) {
-    return this.bridged
-      ? `If it is a place the site asking knows (a place to eat, a homestay), ask it again with that place's street or lat,lng.`
-      : askPartnerHint(text, "tours");
+    const hint = askPartnerHint(text, "tours");
+    return this.bridged ? `${hint} If that site is the one asking, it should ask again with the place's street or lat,lng.` : hint;
   }
 
   /** A sight by its id, its English or Vietnamese name, a name visitors use, or a misspelling. */

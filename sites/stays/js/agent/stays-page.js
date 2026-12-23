@@ -38,9 +38,17 @@ export class StaysPage {
    * @param {object} o
    * @param {import("../services/stay-service.js").StayService} o.service
    */
-  constructor({ service }) {
+  /** `bridged`: built by the bridge for another site's assistant, which a partner hint cannot help. */
+  constructor({ service, bridged = false }) {
     this.service = service;
+    this.bridged = bridged;
     this.contact = null;
+  }
+
+  /** What a refusal adds for a name this site does not know (as Footsteps' notHere, EF1 live, 23/12). */
+  notHere(text) {
+    const hint = askPartnerHint(text, "stays");
+    return this.bridged ? `${hint} If that site is the one asking, it should ask again with the place's street or lat,lng.` : hint;
   }
 
   /** Areas and amenity ids in the data, for the search action's enums. */
@@ -257,7 +265,7 @@ export class StaysPage {
       return wanted.every((w) => name.some((n) => n.startsWith(w))) ? 2 : wanted.some((w) => w.length > 3 && name.includes(w)) ? 1 : 0;
     };
     const best = Math.max(...listings.map(score));
-    if (best === 0) return refuse({ homestay: `We have no homestay called "${text}". Search first and use a name from the result. ${askPartnerHint(text, "stays")}` });
+    if (best === 0) return refuse({ homestay: `We have no homestay called "${text}". Search first and use a name from the result. ${this.notHere(text)}` });
     const top = listings.filter((l) => score(l) === best);
     if (top.length === 1) return { ok: true, listing: top[0] };
     return {
@@ -330,7 +338,7 @@ export class StaysPage {
     if (sightStreet) return { ok: true, point: sightStreet.point, name: `${sightStreet.street} street` };
     const eatsStreet = streetPointIn(said);
     if (eatsStreet) return { ok: true, point: eatsStreet.point, name: `${eatsStreet.street} street` };
-    return refuse({ near: `We can't place "${said}". Use a sight's name, a street (such as Lò Đúc) or lat,lng. ${askPartnerHint(said, "stays")}` });
+    return refuse({ near: `We can't place "${said}". Use a sight's name, a street (such as Lò Đúc) or lat,lng. ${this.notHere(said)}` });
   }
 
   // ---- helpers ----

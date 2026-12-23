@@ -283,3 +283,11 @@ test("a room or tour read shared with another site says it is booked only on its
   assert.match(found.bookOn, /only on the Hanoi Footsteps page, http:\/\/127\.0\.0\.1:8002\//);
   assert.equal((await tours.find((d) => d.name === "get_weather").execute({ date: "2026-12-12" })).bookOn, undefined, "weather books nothing");
 });
+
+test("stays through the bridge: an unknown place also asks a calling partner for its street (live run 2)", async () => {
+  const defs = [];
+  await staysBridge.registerActions({ register: (d) => defs.push(d) }, dataset("sites/stays/data/homestays.json").items);
+  const refused = await defs.find((d) => d.name === "search_stays").execute({ near: "Quán Ăn Ngon Xyz" });
+  assert.equal(refused.ok, false);
+  assert.match(refused.reason, /Ask hanoi_eats about it.+If that site is the one asking, it should ask again with the place's street or lat,lng\./);
+});
