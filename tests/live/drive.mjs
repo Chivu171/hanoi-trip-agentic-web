@@ -8,7 +8,8 @@
 // - "geo": [lat, lon] grants and overrides the browser location and presses the map's Near me.
 // - "needs": a label whose case must run first in the same chat (only when it was not picked).
 // - Logs per case: cards, what the browser fetched from partners, the dialog, the reply, the page's
-//   own calls, the ledger / plan before and after, and the time.
+//   own calls, the ledger / plan before and after, and the time. A case whose page could not
+//   reach the model at all runs once more after 30 s.
 // Usage: node tests/live/drive.mjs <cases.json> <out.json>
 // Env: ONLY_CASES=N1,N2 (label or its first word; "N15" picks N15a and N15b), REPO (default: this
 // repo), SCRATCH (where the throwaway Edge profile goes; default the OS temp dir), EDGE, CDP.
@@ -120,7 +121,7 @@ try {
     await js(`import('/js/app.js').then(async ({ App }) => { await App.ready; window.__calls = []; for (const m of ${JSON.stringify(SITE[key].methods.split(","))}) { if (!App.page[m]) continue; const f = App.page[m].bind(App.page); App.page[m] = (...a) => { const note = (r) => { window.__calls.push({ m, a: JSON.stringify(a[0] ?? {}).slice(0, 300), r: r && r.ok === false ? 'REFUSED: ' + String(r.reason).slice(0, 200) : 'ok' }); return r; }; const r = f(...a); return r && typeof r.then === 'function' ? r.then(note) : note(r); }; } return 1; })`);
   }
 
-  for (const c of cases) {
+  for (const c of cases) for (let attempt = 0; ; attempt++) {
     await startServer(c.only ?? "");
     const key = c.site;
     if (c.only || c.geo) await openSite(key, true); else await openSite(key, openKey !== key || c.reload === true);
@@ -172,6 +173,11 @@ try {
     // finish so the next case does not wait behind it.
     if (/did not finish within the 90 seconds/.test(reply)) { console.log("(cool-down 60 s)"); await sleep(60000); }
     if (c.geo) await send("Emulation.clearGeolocationOverride");
+    // The page could not reach the model at all (infra, not the agent): once more after 30 s.
+    if (attempt === 0 && c.newChat !== false && /Couldn’t connect to the AI router/.test(reply)) {
+      results.pop(); console.log("(model not reached: once more in 30 s)"); await sleep(30000); continue;
+    }
+    break;
   }
   console.log("errors:", errors.length ? errors.slice(0, 10) : "none");
   ws.close();
