@@ -565,3 +565,19 @@ test("eats agent: 'food near a place' all in query is split, and a query that is
   // A named place is still searched by its name.
   assert.match(page.searchEateries({ query: "Phở 10 Lý Quốc Sư" }).places[0].name, /Phở 10/);
 });
+
+test("eats agent: a street in other words is that street, and 'street food' names no place (FE5, EF4 live, 24/12)", () => {
+  const page = freshPage();
+  for (const said of ["Hàng Bè street", "Hang Be St", "Hàng Bè food street"]) {
+    const found = page.searchEateries({ cuisine: "Coffee", nearPlace: said });
+    assert.equal(found.ok, true, `${said}: ${found.reason}`);
+    assert.equal(found.near, "Hàng Bè (street)", said);
+  }
+  // A name with two branches still asks which one; a street nobody lists is still refused.
+  assert.ok(page.searchEateries({ nearPlace: "Bún Chả Hương Liên" }).choices?.length >= 2);
+  assert.equal(page.searchEateries({ nearPlace: "Fake Road street" }).ok, false);
+  // "street food" is any place nearby, nearest first, not names that hold "street" or "food".
+  const street = page.searchEateries({ query: "local street food", nearPlace: "Hàng Bè" });
+  const any = page.searchEateries({ nearPlace: "Hàng Bè" });
+  assert.deepEqual(street.places.map((p) => p.id), any.places.map((p) => p.id));
+});

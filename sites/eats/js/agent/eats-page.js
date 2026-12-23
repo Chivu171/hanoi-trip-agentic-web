@@ -3,6 +3,7 @@ import { dayOf, words } from "../shared/core/day-words.js";
 import { Geo } from "../shared/core/geo.js";
 import { stayPlaceIn } from "../shared/core/stay-places.js";
 import { sightPlaceIn, sightNames } from "../shared/core/sight-places.js";
+import { streetPointIn } from "../shared/core/street-points.js";
 import { OpeningHours } from "../shared/core/opening-hours.js";
 import { siteUrl } from "../shared/core/sites.js";
 import { EateryFilter } from "../domain/eatery-filter.js";
@@ -22,7 +23,7 @@ const HANOI_RADIUS_KM = 40;
 const SELF = new Set(["t", "tao", "toi", "minh", "em", "anh", "chi", "me", "i", "myself", "my location", "here", "day", "cho toi", "cho t", "cho minh", "cho tao", "vi tri toi", "vi tri t", "vi tri minh", "where i am"]);
 const NOT_FOOD = new Set(["near", "gan", "quanh", "around", "by", "the", "at", "a", "for", "to", "in", "of", "place", "places", "food", "eat",
   "eating", "lunch", "dinner", "breakfast", "an", "trua", "sang", "toi", "quan", "cho", "o", "dau", "today", "tonight", "tomorrow",
-  "on", "after", "this", "nearby", "good", "some", "any"]);
+  "on", "after", "this", "nearby", "good", "some", "any", "street", "local"]);
 
 /** A meal in a query, and the time to check opening hours at when none is given. */
 const MEAL_TIMES = [[/ (breakfast|an sang|bua sang) /, "07:00"], [/ (lunch|an trua|bua trua) /, "12:00"], [/ (dinner|supper|an toi|bua toi) /, "19:00"]];
@@ -411,6 +412,10 @@ export class EatsPage {
       const streets = [corner[1], corner[2]].map((s) => this.street(s.replace(/^(phố|pho|đường|duong|street)\s+/i, ""))).filter(Boolean);
       if (streets.length) return { ok: true, point: middle(streets.map((s) => s.point)), name: `${String(text).trim()} (street corner)` };
     }
+    // A street in other words: "Đinh Tiên Hoàng street", "Tạ Hiện beer street", "Ta Hien St"
+    // (FE5, ES5 live, 24/12: a partner wrote the street so, and Eats found no place called that).
+    const onStreet = streetPointIn(text);
+    if (onStreet) return { ok: true, point: onStreet.point, name: `${onStreet.street} (street)` };
     return first;
   }
 
