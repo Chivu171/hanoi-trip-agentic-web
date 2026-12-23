@@ -1,0 +1,26 @@
+// Cloudflare Worker config for the site-paid LLM proxy (llm-proxy/README.md, docs/deploy.md).
+// No secret here: the provider key is a Worker secret, set with `wrangler secret put PROVIDER_KEY`.
+// ALLOWED_ORIGINS is written by `node scripts/partners.mjs` from shared/js/core/sites.js
+// (this machine's dev origins until the sites have their https origins).
+{
+  "name": "hanoi-trip-llm-proxy",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "vars": {
+    "MODEL": "nvidia/nemotron-3.5-lightning:free",
+    "UPSTREAM": "https://openrouter.ai/api/v1",
+    "REASONING_EFFORT": "none",
+    "MAX_TOKENS": "1024",
+    "ALLOWED_ORIGINS": "http://localhost:8001,http://127.0.0.1:8002,http://[::1]:8003"
+  },
+  // Workers Rate Limiting binding: 20 calls per 60 seconds for each visitor IP (the key the
+  // Worker passes). The period may be 10 or 60. Check the current Cloudflare docs before deploy.
+  "ratelimits": [
+    {
+      "name": "RATE_LIMITER",
+      "namespace_id": "1001",
+      "simple": { "limit": 20, "period": 60 }
+    }
+  ],
+  "observability": { "enabled": false }
+}

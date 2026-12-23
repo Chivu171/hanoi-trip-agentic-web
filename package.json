@@ -14,6 +14,7 @@
     "data:sights": "node scripts/data/sights.mjs",
     "agents": "./scripts/build-agents.sh",
     "runtime": "./scripts/copy-runtime.sh",
-    "data:streets": "node scripts/data/streets.mjs"
+    "data:streets": "node scripts/data/streets.mjs",
+    "partners": "node scripts/partners.mjs"
   }
 }
