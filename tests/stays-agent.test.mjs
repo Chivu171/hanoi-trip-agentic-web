@@ -382,3 +382,12 @@ test("stays agent: an area given as near is placed, not refused (A4 live, 23/12)
     assert.equal(found.ok, true, `${near}: ${found.reason}`);
   }
 });
+
+test("stays agent: a room named with \"phòng\" or \"the … room\" is found (E3 live, 23/12)", () => {
+  const page = freshPage();
+  for (const room of ["Phòng Courtyard Double", "the courtyard double room", "loại phòng Family Attic"]) {
+    const quote = page.quoteStay({ ...STAY, checkIn: "2026-12-24", room });
+    assert.equal(quote.ok, true, `${room}: ${quote.reason}`);
+  }
+  assert.equal(page.quoteStay({ ...STAY, checkIn: "2026-12-24", room: "Phòng Presidential Suite" }).ok, false);
+});

@@ -290,7 +290,8 @@ export class StaysPage {
     if (text) {
       const exact = rooms.find((r) => r.id === String(text).trim());
       if (exact) return { ok: true, room: exact };
-      const wanted = words(text).filter((w) => w !== "room");
+      // "Phòng City-view Twin" (E3 live, 23/12): "phòng" is "room", as are the visitor's "the" and "loại".
+      const wanted = words(text).filter((w) => !["room", "phong", "the", "loai"].includes(w));
       const matches = rooms.filter((r) => wanted.length && wanted.every((w) => words(r.name).some((n) => n.startsWith(w))));
       if (matches.length === 1) return { ok: true, room: matches[0] };
       if (!matches.length) return { ...refuse({ room: `${listing.name} has no room called "${text}".` }), rooms: rooms.map((r) => r.name) };
