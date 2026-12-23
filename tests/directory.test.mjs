@@ -215,3 +215,24 @@ test("loops: a member already in the chain is hidden inside the directory, and s
   // The card labels say the directory is asking.
   for (const entry of [...top.values()].filter((e) => e.kind === "remote")) assert.match(entry.label, / · via Hanoi Trip Directory$/);
 });
+
+test("hub page: the numbers it shows are the data files' numbers, and the stale draft text is gone", () => {
+  const html = read("sites/hub/index.html");
+  const shown = Object.fromEntries([...html.matchAll(/data-count="(\w+)">([\d,]+)</g)].map(([, key, n]) => [key, Number(n.replace(/,/g, ""))]));
+  const count = (path) => JSON.parse(read(path)).items.length;
+  assert.deepEqual(shown, {
+    homestays: count("sites/stays/data/homestays.json"),
+    sights: count("sites/tours/data/places.json"),
+    tours: count("sites/tours/data/tours.json"),
+    eateries: count("sites/eats/data/eateries.json"),
+    events: count("sites/events/data/events.json"),
+  });
+  assert.doesNotMatch(html, /first draft|Draft actions|table requests|dozens of places/);
+  for (const id of ["member-grid", "member-count", "agent-app", "assistant-status"]) assert.match(html, new RegExp(`id="${id}"`), id);
+});
+
+test("find_member: a Vietnamese question about Tết or giao thừa finds Hanoi Events once it is a member", () => {
+  for (const topic of ["có gì vui đêm giao thừa", "Tết 2027 nghỉ mấy ngày", "New Year fireworks", "is the walking street on Saturday"]) {
+    assert.equal(find(FILE.members, topic)[0]?.member.id, "events", topic);
+  }
+});

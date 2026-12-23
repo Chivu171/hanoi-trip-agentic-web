@@ -44,6 +44,11 @@ async function start(doc) {
     if (count) count.textContent = `${list.length} member sites · ${list.filter((m) => m.status === "up").length} answering now`;
   };
   const mode = modeFor();
+  // Cards of members that are not in shared/js/core/sites.js point at their page here.
+  for (const link of doc.querySelectorAll("a[data-member]")) {
+    const member = file.members.find((m) => m.id === link.dataset.member);
+    if (member) link.setAttribute("href", `${modeFor() === "deploy" ? member.deployed : member.dev}/`);
+  }
   draw(file.members.map((m) => ({ name: m.name, tool: m.network, offers: m.offers, link: `${mode === "deploy" ? m.deployed : m.dev}/`, status: "checking", founding: Boolean(m.founding), joined: m.joined })));
   listMembers(file.members, { mode }).then(draw);
   return { members: file.members };

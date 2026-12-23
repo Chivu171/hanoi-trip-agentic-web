@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Hanoi Trip: where to stay, what to see and where to eat in Hà Nội. Three independent sites whose AI agents run in your browser and, with your OK, borrow each other.">
-    <title>Hanoi Trip · An agentic web of three sites</title>
+    <meta name="description" content="Hanoi Trip: the front door to Hà Nội's agent sites. One directory knows where to stay, what to see, where to eat and what is on, and asks the right site's assistant, in your browser, after you agree.">
+    <title>Hanoi Trip · The directory of Hà Nội's agent sites</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="hub.css">
     <script type="module" src="js/app.js"></script>
@@ -18,11 +18,12 @@
 
     <main>
       <section class="intro">
-        <p class="kicker">Three sites · dozens of places · one conversation</p>
+        <p class="kicker">One directory · four sites · one conversation</p>
         <h1>Find a room, a tour and dinner in Hà Nội <span class="grad">from one chat.</span></h1>
-        <p class="lead">Homestays on a map, sights and tours, and places to eat, each on its own site for visitors to
-          Hà Nội. Each site has its own AI assistant that runs <strong>in the guest's browser</strong>. When a question is outside its job, it asks
-          the guest, then borrows the neighbour's assistant. No central server, and the neighbour never sees the key.</p>
+        <p class="lead">Homestays, sights and tours, places to eat, and what is on from Christmas to Tết: each on its own site for visitors to
+          Hà Nội, each with its own AI assistant that runs <strong>in the guest's browser</strong>. This hub is the directory: it knows every member
+          site from one file and asks the one that answers, after the guest agrees on a card. A new business joins with one entry in that file,
+          and the other sites never change. No central server, and no member ever sees the key.</p>
       </section>
 
       <section class="map" aria-labelledby="map-heading">
@@ -93,31 +94,38 @@
       </section>
 
       <section class="sites" aria-labelledby="sites-heading">
-        <h2 id="sites-heading">The three sites</h2>
+        <h2 id="sites-heading">The sites</h2>
         <div class="site-grid">
           <a class="site-card stays" data-site="stays" href="#">
-            <span class="badge">Host in the demo</span>
+            <span class="badge">Founding member</span>
             <h3>Hanoi Stays</h3>
-            <p>12 homestays on a map, from Old Quarter tube houses to West Lake gardens. Filter, compare rooms and send a booking request.</p>
-            <dl><dt>Agent network</dt><dd><code>hanoi_stays</code></dd><dt>Draft actions</dt><dd>search · rooms · quote · request · look up · cancel</dd></dl>
+            <p><b data-count="homestays">12</b> sample homestays on a map, from Old Quarter tube houses to West Lake gardens. Filter, compare rooms and send a booking request.</p>
+            <dl><dt>Agent network</dt><dd><code>hanoi_stays</code></dd><dt>Actions</dt><dd>search · one homestay · quote · my requests · request · cancel</dd></dl>
             <span class="open">Open site →</span>
           </a>
           <a class="site-card tours" data-site="tours" href="#">
-            <span class="badge">Borrowed</span>
+            <span class="badge">Founding member</span>
             <h3>Hanoi Footsteps</h3>
-            <p>15 real sights with hours, tickets and tips, plus 8 tours with schedules and seats left.</p>
+            <p><b data-count="sights">15</b> real sights with hours, tickets and tips, plus <b data-count="tours">8</b> sample tours with schedules and seats left.</p>
             <dl><dt>Agent network</dt><dd><code>hanoi_footsteps</code></dd><dt>Actions</dt><dd>sights · one sight · tours · one tour · weather + air · my requests · request · cancel</dd></dl>
             <span class="open">Open site →</span>
           </a>
           <a class="site-card eats" data-site="eats" href="#">
-            <span class="badge">Borrowed</span>
+            <span class="badge">Founding member</span>
             <h3>Hanoi Eats</h3>
-            <p>15 places to eat, from phở stalls to sit-down dinners: menus in English, open-now, veggie options and table requests.</p>
-            <dl><dt>Agent network</dt><dd><code>hanoi_eats</code></dd><dt>Draft actions</dt><dd>search · menu · free times · request · look up · cancel</dd></dl>
+            <p><b data-count="eateries">2,321</b> real places to eat and drink from OpenStreetMap and Wikivoyage, with opening hours where known, and a plan of where to eat each day.</p>
+            <dl><dt>Agent network</dt><dd><code>hanoi_eats</code></dd><dt>Actions</dt><dd>search · one place · food day · my plan · save · remove · calendar file</dd></dl>
+            <span class="open">Open site →</span>
+          </a>
+          <a class="site-card events" data-member="events" href="#">
+            <span class="badge">Joined 24 Dec 2026</span>
+            <h3>Hanoi Events</h3>
+            <p><b data-count="events">26</b> dated records from 24 Dec 2026 to 21 Feb 2027: public holidays and what closes, the New Year countdown, Tết, weekend walking streets. Every one links its source.</p>
+            <dl><dt>Agent network</dt><dd><code>hanoi_events</code></dd><dt>Actions</dt><dd>events by date and place · one day</dd></dl>
             <span class="open">Open site →</span>
           </a>
         </div>
-        <p class="map-note">Agents and actions are a first draft; the network design comes next.</p>
+        <p class="map-note">Every assistant also reaches the directory below, which finds the others.</p>
       </section>
 
       <section class="members" aria-labelledby="members-heading">
@@ -146,14 +154,14 @@
       </section>
 
       <section class="story" aria-labelledby="story-heading">
-        <h2 id="story-heading">The demo, in five beats</h2>
-        <blockquote>“A room near the lake for 2 nights. Is there a food tour on Saturday night? And a vegetarian dinner on Sunday.”</blockquote>
+        <h2 id="story-heading">The demo: a new business joins</h2>
+        <blockquote>“Có gì vui đêm giao thừa ở Hồ Gươm?” (What's on for New Year's Eve at Hoàn Kiếm Lake?), asked on Hanoi Stays.</blockquote>
         <ol class="steps">
-          <li><span class="n">1</span><h3>Own data</h3><p>The Hanoi Stays agent searches homestays with its own site actions and shortlists rooms near Hoàn Kiếm.</p></li>
-          <li><span class="n">2</span><h3>Consent</h3><p>Tours are outside its job. It asks: <em>“Ask Hanoi Footsteps and Hanoi Eats?”</em> The guest taps Allow.</p></li>
-          <li><span class="n">3</span><h3>Borrow</h3><p>The browser loads <code>hanoi_footsteps</code> from the tours origin and runs it locally, with Hanoi Stays' model. Same for <code>hanoi_eats</code>.</p></li>
-          <li><span class="n">4</span><h3>Confirm writes</h3><p>Each request (room, tour, table) needs the guest's click. The model can't confirm for them.</p></li>
-          <li><span class="n">5</span><h3>Prove it</h3><p>DevTools → Network: no key and no guest details go to the other sites. Then the error cases.</p></li>
+          <li><span class="n">1</span><h3>Before</h3><p>Stays asks the directory, after the guest's card. No member covers events yet, and the directory says so.</p></li>
+          <li><span class="n">2</span><h3>One entry</h3><p>Hanoi Events is added to <code>members.json</code>, and <code>npm run agents</code> rebuilds the directory. <code>git diff</code>: Stays, Footsteps and Eats are unchanged.</p></li>
+          <li><span class="n">3</span><h3>Two cards</h3><p>The same question: “Contact Hanoi Trip Directory?”, then “Contact Hanoi Events · via Hanoi Trip Directory?”. The guest allows each.</p></li>
+          <li><span class="n">4</span><h3>Real dates</h3><p>The countdown at Hồ Gươm, fireworks at midnight, marked “planned”, with the source. Times nobody announced stay blank.</p></li>
+          <li><span class="n">5</span><h3>A member down</h3><p>Stop Events: its card here turns “down”, and the chat says it did not answer and gives its link.</p></li>
         </ol>
       </section>
 
@@ -163,10 +171,11 @@
 # hub      http://localhost:8000
 # stays    http://localhost:8001
 # tours    http://127.0.0.1:8002
-# eats     http://[::1]:8003</code></pre>
+# eats     http://[::1]:8003
+# events   http://127.0.0.1:8004</code></pre>
       </section>
     </main>
 
-    <footer>Homestays, tours and eateries are fictional samples; the sights are real places. Nothing is booked or charged.</footer>
+    <footer>Homestays and tours are fictional samples; the sights, places to eat and events are real, with their sources. Nothing is booked or charged.</footer>
   </body>
 </html>
