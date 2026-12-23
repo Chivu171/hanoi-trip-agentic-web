@@ -91,7 +91,7 @@ test("eats agent: the network is valid and keeps its grounding and Hà Nội foo
     "Do not ask the visitor to confirm an irreversible action",
     "Use few tool calls. Never repeat a call with the same input.", "run tours (food tours: Hanoi Footsteps)",
     "Results of earlier messages are gone: name the place, without asking.",
-    "several places match the name the visitor gave, list them with where each is and ask which one",
+    "several places match the name given, list them with where each is and ask which one",
     "Name only places that are in a tool result in this message; never list places from memory.",
     "Never ask the visitor for an id.",
   ]) assert.ok(instructions.includes(rule), `instructions lost: ${rule}`);
