@@ -294,7 +294,7 @@ Từ 23/12 Stays **được** cả Footsteps lẫn Eats gọi (trước chỉ đ
   phòng vẫn bắt buộc có ngày.
 - **Eats đổi sang `http://[::1]:8003/hanoi_eats`** (mỗi site một host name). Footsteps giữ
   `http://127.0.0.1:8002`, Stays mở ở `http://localhost:8001`.
-- **Lời dặn `stays_desk`** (4420 → 4854 ký tự): luật bước 2, "phòng gần điểm/phố/quán: dùng
+- **Lời dặn `stays_desk`** (4420 → 4936 ký tự): luật bước 2, "phòng gần điểm/phố/quán: dùng
   `near`", "được site khác gọi thì không gọi tiếp ai; thiếu tool đối tác thì nói site đó trả lời".
 - **Đọc không thấy tên homestay:** lời từ chối nói site nào biết tên đó (vd. "Katinat" → Hanoi Eats).
 

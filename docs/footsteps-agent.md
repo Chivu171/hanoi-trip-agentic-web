@@ -399,6 +399,6 @@ Chi tiết và kết quả chạy thật: [cross-site.md](cross-site.md).
     knows places to eat and drink… Ask hanoi_eats"; Eats tách "cf" và "17:00" khỏi câu.
   - Test: "bugs from the live run: 15h Hỏa Lò → 17h Katinat…" (model giả lập: thẻ nhận đúng
     "17:00" trước mọi lần tải; từ chối thẻ thì không tải gì; không gửi `sly_data`).
-- **Lời dặn `footsteps_guide`** 4993 → 4960 ký tự: agent này chỉ đọc nên dùng `read_rules` ngắn
+- **Lời dặn `footsteps_guide`** 4993 → 4985 ký tự: agent này chỉ đọc nên dùng `read_rules` ngắn
   (không có "cancelled"/"unknown"); `footsteps_bookings` giữ `result_rules`. Gộp hai dòng "gần một
   điểm" (ăn + phòng), thêm dòng "Partners:", "được site khác gọi thì không gọi tiếp ai".

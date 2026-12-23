@@ -402,7 +402,7 @@ chi tiết và kết quả chạy thật: [cross-site.md](cross-site.md)).
   "Partners:", "gần một quán: FIRST `website_get_eatery` (địa chỉ, `point`), THEN hỏi đối tác",
   luật bước 2 ("tên của site khác: hỏi site đó, không đoán, giữ giờ của khách"), "được site khác
   gọi thì không gọi tiếp ai". Để vừa 5.000 ký tự: `cruse_rules` rút gọn như Stays/Footsteps (runtime
-  tự thêm ngữ cảnh CRUSE), gộp các dòng đọc kết quả. 4989 → 4985 ký tự.
+  tự thêm ngữ cảnh CRUSE), gộp các dòng đọc kết quả. 4989 → 4996 ký tự.
 - **Action:** `get_eatery` trả thêm `point` ("21.01706,105.85563", để đối tác đo chính xác) và
   `links` (trang Footsteps, Stays). Mô tả schema rút gọn để một lần gọi model vẫn ≤ 16.000 ký tự.
 - **Bước 2 (lỗi Katinat):** `search_eateries` tách giờ ("17:00", "17h", "5h chiều"), ngày ("Wed
