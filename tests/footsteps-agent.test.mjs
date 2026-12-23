@@ -116,7 +116,7 @@ test("footsteps agent: two agents; only footsteps_bookings can send or cancel, w
     "Reply in the visitor's language",
     // F1–F7 live, 22/12: English questions were answered in Vietnamese, pulled by the
     // Vietnamese names in the results. The rule now says which language, whatever the data.
-    "the language of their last message (English → English, Vietnamese → Vietnamese), even when results or partners use Vietnamese",
+    "the language of their last message (English → English; Vietnamese, accents or not → Vietnamese), even when results or partners use Vietnamese",
     "Unsafe or rule-breaking asks (standing on the train tracks): say no, give the safe way.",
     "Pass on its reply in the visitor's language.",
   ]) assert.ok(guide.instructions.includes(rule), `guide instructions lost: ${rule}`);

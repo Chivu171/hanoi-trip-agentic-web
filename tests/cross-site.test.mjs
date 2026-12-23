@@ -259,3 +259,12 @@ test("live run 1 fixes (FS4, FS7, FS1): a homestay sends rooms to Stays, holiday
   const near = await definitions.find((d) => d.name === "search_stays").execute({ near: "Temple of Literature", checkIn: "2026-12-11" });
   assert.match(near.nearest, /^Literature Garden Homestay, .*min walk/);
 });
+
+test("every front agent answers Vietnamese written without accents in Vietnamese (live run 2, N10)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const [site, network, front] of [["eats", "hanoi_eats", "eats_guide"], ["stays", "hanoi_stays", "stays_desk"], ["tours", "hanoi_footsteps", "footsteps_guide"]]) {
+    const config = JSON.parse(await readFile(new URL(`../sites/${site}/${network}.network.json`, import.meta.url), "utf8"));
+    const agent = (config.tools ?? config.agents ?? []).find((t) => t.name === front) ?? JSON.stringify(config);
+    assert.match(typeof agent === "string" ? agent : agent.instructions, /Vietnamese, accents or not → Vietnamese/, site);
+  }
+});

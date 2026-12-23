@@ -103,7 +103,7 @@ test("stays agent: two agents; only stays_bookings can send or cancel, and the d
     "FIRST call website_get_homestay for its street, THEN ask with that street and the homestay's name as written (never translated), in the visitor's language",
     "hanoi_footsteps for every tour (a food tour too: hanoi_eats has no tours), sight, weather, air and sunrise; hanoi_eats only for places to eat and drink.",
     "This site cannot book tours: never offer to; give the Hanoi Footsteps link.",
-    "the language of their last message (English → English, Vietnamese → Vietnamese), even when results or partners use Vietnamese",
+    "the language of their last message (English → English; Vietnamese, accents or not → Vietnamese), even when results or partners use Vietnamese",
     "Tour bookings: Hanoi Footsteps.",
     "One room per request: for two rooms, ask it twice.",
     "Never ask for the year or a format: the site works it out.",
