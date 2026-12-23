@@ -371,8 +371,16 @@ export class EatsPage {
     if (!text) return refuse({ place: "Say which place: its name and street, or its id from a search." });
     const byId = this.service.eatery(text);
     if (byId.ok) return { ok: true, eatery: byId.eatery };
-    return pick(this.service.search({ query: text }).items.map((item) => item.eatery), text,
+    const found = pick(this.service.search({ query: text }).items.map((item) => item.eatery), text,
       `No place called "${text}" is in Hanoi Eats' list. Search with fewer words, or tell the visitor it is not listed.`);
+    // "Lưu Phở 24 Trần Kim Xuyến" (EA9 live, 24/12): the model passed the visitor's verb along
+    // with the name. Only when nothing is called that: the name without the verb.
+    const verb = /^(lưu|luu|save|add|thêm|them|xoá|xóa|xoa|remove|delete|bỏ|bo)\s+(.+)$/i.exec(text);
+    if (!found.ok && !found.choices && verb) {
+      const again = this.resolve(verb[2]);
+      if (again.ok || again.choices) return again;
+    }
+    return found;
   }
 
   /** As resolve(), among the places saved for that day first: "remove Phở Lâm" means the one saved. */

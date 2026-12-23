@@ -593,3 +593,16 @@ test("eats agent: words many names share are a kind, nearest first; one place's 
   assert.match(page.searchEateries({ query: "Phở 10 Lý Quốc Sư" }).places[0].name, /Phở 10/);
   assert.match(page.searchEateries({ query: "phê la", nearPlace: "Hàng Bè" }).places[0].name, /^Phê La$/);
 });
+
+test("eats agent: a place named with the visitor's verb ('Lưu …', 'Save …', 'Xoá …') is still that place (EA9 live, 24/12)", () => {
+  const page = freshPage();
+  const plain = page.resolve("Phở 10 Lý Quốc Sư");
+  assert.equal(plain.ok, true);
+  for (const said of ["Lưu Phở 10 Lý Quốc Sư", "save Phở 10 Lý Quốc Sư", "Xoá Phở 10 Lý Quốc Sư"]) {
+    assert.equal(page.resolve(said).eatery?.id, plain.eatery.id, said);
+  }
+  assert.equal(page.checkSave({ place: "Lưu Phở 10 Lý Quốc Sư", date: "tomorrow", time: "19:00" }).ok, true);
+  // Several branches still come back as choices; a made-up name is still refused.
+  assert.ok(page.resolve("Lưu Bún Chả Hương Liên").choices?.length >= 2);
+  assert.equal(page.resolve("Lưu Quán Không Có Thật").ok, false);
+});
