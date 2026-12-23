@@ -395,6 +395,14 @@ export class EatsPage {
       const found = this.locateOnce(part);
       if (found.ok) return found;
     }
+    // A tour's meeting point at a street corner: "Corner of Hàng Bạc and Mã Mây", "góc Hàng Bạc
+    // – Mã Mây" (X13 live, 23/12: Eats found no place called that). Between the two streets.
+    const corner = /^(?:the\s+)?(?:corner of|góc(?:\s+(?:phố|đường))?|ngã tư|ngã ba|junction of)\s+(.+?)\s+(?:and|&|và|x|–|-|\/)\s+(.+?)$/i
+      .exec(String(text ?? "").trim().replace(/[.,;]+$/, ""));
+    if (corner) {
+      const streets = [corner[1], corner[2]].map((s) => this.street(s.replace(/^(phố|đường|street)\s+/i, ""))).filter(Boolean);
+      if (streets.length) return { ok: true, point: middle(streets.map((s) => s.point)), name: `${String(text).trim()} (street corner)` };
+    }
     return first;
   }
 

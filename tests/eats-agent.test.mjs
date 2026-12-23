@@ -530,3 +530,15 @@ test("eats agent: 'gần t', 'near me', 'chỗ mình' mean the visitor, never a 
   assert.equal(pho.near, "you");
   assert.ok(pho.places.length > 0 && pho.places.every((p) => !/^T[.+ ]/.test(p.name)), "phở places near the visitor, not names starting with T");
 });
+
+test("eats agent: a street corner is between its two streets, not 'no place called' (X13 live, 23/12)", () => {
+  const page = freshPage();
+  for (const corner of ["góc Hàng Gai và Hàng Trống", "Corner of Lương Văn Can & Hàng Gai", "ngã tư Hàng Gai – Hàng Trống."]) {
+    const found = page.searchEateries({ query: "coffee", nearPlace: corner });
+    assert.equal(found.ok, true, corner);
+    assert.match(found.near, /street corner/, corner);
+    assert.ok(found.places.length > 0, corner);
+  }
+  // Two streets nobody lists are still refused in the page's own words.
+  assert.equal(page.searchEateries({ nearPlace: "corner of Nowhere Street and Fake Road" }).ok, false);
+});
