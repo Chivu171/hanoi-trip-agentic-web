@@ -14,10 +14,12 @@ const labels = new Set(args.filter((a) => !a.endsWith(".json")));
 if (!files.length) { console.error("usage: node tests/live/check.mjs [--show] <results.json> [LABEL ...]"); process.exit(2); }
 
 const VI = /[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i;
-const viShare = (s) => { const w = String(s).split(/\s+/).filter((x) => /\p{L}/u.test(x)); return w.length ? w.filter((x) => VI.test(x)).length / w.length : 0; };
-// The visitor's language: Vietnamese if it has Vietnamese letters, or reads as Vietnamese without them.
+// Table rows (tab-separated) are left out: they are mostly place and street names.
+const viShare = (s) => { const w = String(s).split("\n").filter((l) => !l.includes("\t")).join(" ").split(/\s+/).filter((x) => /\p{L}/u.test(x)); return w.length ? w.filter((x) => VI.test(x)).length / w.length : 0; };
+// The visitor's language: Vietnamese if a quarter of the words have Vietnamese letters (not just a
+// place name), or it reads as Vietnamese without accents.
 const NO_ACCENT_VI = /\b(gan|quan|cho|nguoi|ngay|mai|toi|dem|pho co|ho guom|an|di|nao|khong|co)\b/i;
-const visitorVi = (t) => VI.test(t) || (NO_ACCENT_VI.test(t) && !/\b(the|is|any|near|for|what|how|me)\b/i.test(t));
+const visitorVi = (t) => viShare(t) > 0.4 || (NO_ACCENT_VI.test(t) && !/\b(the|is|any|near|for|what|how|me)\b/i.test(t));
 const lastAnswer = (reply) => String(reply ?? "").split("\n---\n").filter((p) => !/^🔗 Contact/.test(p)).at(-1) ?? "";
 const PERSONAL = /test\.guest@example\.com|@[a-z0-9-]+\.[a-z]{2,}|\bTest Guest\b|\b\d{9,11}\b|\b[A-Z]{2,4}-[A-Z0-9]{4,}\b/;
 

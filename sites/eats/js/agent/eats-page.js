@@ -74,7 +74,7 @@ export class EatsPage {
    * Places to eat, nearest first (or the guide's picks first), with whether each is open at
    * the time asked for: "open", "closed" or "hours unknown".
    */
-  searchEateries({ query = "", cuisine = "", near = "lake", nearPlace = "", date = "", time = "", openOnly = false, vegetarian = false, sort = "near" } = {}) {
+  searchEateries({ query = "", cuisine = "", near = "", nearPlace = "", date = "", time = "", openOnly = false, vegetarian = false, sort = "near" } = {}) {
     // 23/12: another site's assistant may write the whole ask in query ("Katinat coffee 17:00
     // Wed 23 Dec near Hỏa Lò Prison", "cf katinat"). The time, day and "coffee" come out of it,
     // so the place's name is what is searched, at the visitor's own time.
@@ -250,7 +250,7 @@ export class EatsPage {
    * A day of eating near somewhere: for each meal, a place of the right kind open at that
    * time, a short walk from the stop before, and two other choices. Saves nothing.
    */
-  foodDay({ date = "", near = "lake", nearPlace = "", meals = DEFAULT_MEALS, vegetarian = false } = {}) {
+  foodDay({ date = "", near = "", nearPlace = "", meals = DEFAULT_MEALS, vegetarian = false } = {}) {
     const day = dayOf(date) || Calendar.today();
     if (!Calendar.isDate(day)) return refuse({ date: "Write the day like 2026-12-24." });
     if (day < Calendar.today()) return refuse({ date: "That day has passed." });
@@ -458,8 +458,13 @@ export class EatsPage {
     return { ok: true, point: middle(on.map((e) => e.location)), name: `${text.replace(/^(số\s*)?\d+[a-z]?\s*/i, "")} (street)` };
   }
 
-  /** "lake" → the landmark; "me" → the visitor, if they shared where they are. */
+  /**
+   * "lake" → the landmark; "me" → the visitor, if they shared where they are. Nothing said: the
+   * visitor once they pressed Near me (N2 live, 23/12: "gần t có quán phở" with Near me on was
+   * measured from the lake), else the lake.
+   */
   where(near) {
+    if (!near) near = this.visitor() ? "me" : "lake";
     if (near === "me") {
       const point = this.visitor();
       return point ? { ok: true, point, name: "you" } : refuse({ near: "The visitor has not shared where they are. Ask them to press Near me on the page, or to name a place." });

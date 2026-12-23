@@ -542,3 +542,14 @@ test("eats agent: a street corner is between its two streets, not 'no place call
   // Two streets nobody lists are still refused in the page's own words.
   assert.equal(page.searchEateries({ nearPlace: "corner of Nowhere Street and Fake Road" }).ok, false);
 });
+
+test("eats agent: with Near me on, a search that names no place is measured from the visitor (N2 live, 23/12)", () => {
+  const atTheTemple = { lat: 21.0277, lng: 105.8355 };
+  const on = freshPage({ visitor: atTheTemple });
+  assert.equal(on.searchEateries({ cuisine: "Coffee" }).near, "you");
+  assert.equal(on.foodDay({ date: "tomorrow" }).ok, true);
+  // A landmark or a place the visitor names still wins, and with Near me off it is the lake.
+  assert.equal(on.searchEateries({ cuisine: "Coffee", near: "lake" }).near, "Hoàn Kiếm Lake");
+  assert.notEqual(on.searchEateries({ cuisine: "Coffee", nearPlace: "Hàng Bè" }).near, "you");
+  assert.equal(freshPage().searchEateries({ cuisine: "Coffee" }).near, "Hoàn Kiếm Lake");
+});
