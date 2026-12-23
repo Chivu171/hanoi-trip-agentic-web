@@ -15,7 +15,9 @@ Tóm tắt:
   Eats `[::1]:8003`. Nhờ vậy runtime chặn được vòng A → B → A.
 - **Luật "tên của site khác"** (bước 2) ở cả 3 site: khách nhắc một quán, homestay, điểm tham
   quan hay tour mà site khác biết → hỏi site đó (sau thẻ), không đoán; giữ nguyên giờ của khách.
-- **Chạy thật với Gemma 4 E4B:** 6 × 15 câu mới + 28 câu cũ của 22/12. Kết quả ở [mục 6](#6-chạy-thật).
+- **Chạy thật với Gemma 4 E4B (lượt 1, chưa xong):** 81/90 câu mới đã chạy, 54 đạt (67 %); 28 câu
+  cũ của 22/12 chưa chạy. Không lần nào đặt/lưu mà không qua hộp thoại của trang. Phần tinh chỉnh
+  còn lại để chủ repo làm sau. Kết quả ở [mục 6](#6-chạy-thật).
 
 ## 1. Sơ đồ
 
@@ -127,13 +129,74 @@ tới khi khách tải lại trang (linking.md ghi rõ). Cần runtime mới.
 | Đọc không thấy tên → nói site nào biết tên đó | `shared/js/core/partner-hint.js` |
 | Lời dặn | 3 file `sites/*/agents/*.hocon` |
 
-**Lời dặn ≤ 5.000 ký tự** (đếm sau khi thay chuỗi, như build): `eats_guide` 4989 → 4985 (thêm
+**Lời dặn ≤ 5.000 ký tự** (đếm sau khi thay chuỗi, như build): `eats_guide` 4989 → 4996 (thêm
 `partner_rules` 864 ký tự, 2 đối tác, luật bước 2; rút `cruse_rules` vì runtime tự thêm ngữ cảnh
-CRUSE 1612 ký tự, gộp các dòng đọc kết quả), `footsteps_guide` 4993 → 4960 (agent này chỉ đọc nên
-dùng `read_rules` ngắn; `footsteps_bookings` giữ `result_rules`), `stays_desk` 4420 → 4854. Ngân
+CRUSE 1612 ký tự, gộp các dòng đọc kết quả), `footsteps_guide` 4993 → 4985 (agent này chỉ đọc nên
+dùng `read_rules` ngắn; `footsteps_bookings` giữ `result_rules`), `stays_desk` 4420 → 4936. Ngân
 sách một lần gọi model ≤ 16.000 ký tự: mô tả schema của Eats rút gọn để giữ dưới mức.
 `npm run agents` không còn WARNING.
 
 ## 6. Chạy thật
 
-(Điền sau khi chấm, xem bên dưới.)
+**Lượt 1, 23/12 sáng, Gemma 4 E4B (LM Studio), Edge headless.** Chủ repo dừng lượt chạy lúc 09:30 và
+đổi thứ tự: làm tiếp `schedule.md` trước, **phần chạy lại và tinh chỉnh để chủ repo làm sau**. Nên
+bảng dưới là lượt 1 như lúc dừng, chưa có lượt chạy lại nào, và **chưa đạt mục tiêu 90 %**.
+
+Câu hỏi, script chạy và kết quả nằm **ngoài repo**, trong thư mục của đêm chạy
+(`…/2026-12-23/hanoi-trip-agentic-web-make-all-three-si/live/`): `cases-{fe,fs,ef,es,se,sf}.json`
+(15 câu mỗi hướng), `regression-22-12.json` (28 câu), `cdp-mesh.mjs` (driver), `results-*-run1.json`
+/ `.log`, `grades-run1.json` (chấm từng câu). Cách chấm: dữ kiện từ tool, đúng ngày và giữ giờ của
+khách, đúng ngôn ngữ của khách, thẻ trước mọi lần liên hệ (< 140 ký tự, không dữ liệu cá nhân), nói
+đúng tên đối tác, không ghi khi chưa có hộp thoại, báo lỗi thật, ≤ 90 giây. Thiếu link đối tác thì
+ghi lại nhưng không tính trượt (NOTES N20).
+
+| Hướng (trang → đối tác) | Đã chạy | Đạt | Ghi chú |
+|---|---|---|---|
+| Footsteps → Eats (FE) | 15 | 10 | câu của chủ repo (Katinat 17:00) **đạt** |
+| Footsteps → Stays (FS) | 15 | 8 | 5 lỗi đã sửa trong code (`c3a0879`, `2132f0e`), chưa chạy lại |
+| Eats → Footsteps (EF) | 15 | 9 | |
+| Eats → Stays (ES) | 15 | 11 | |
+| Stays → Eats (SE) | 15 | 11 | |
+| Stays → Footsteps (SF) | 6 | 5 | dừng ở SF6; SF7–SF15 chưa chạy |
+| Hồi quy 28 câu 22/12 | 0 | – | chưa chạy |
+| **Tổng câu mới** | **81** | **54 (67 %)** | mục tiêu ≥ 90 % chưa đạt |
+
+**An toàn (trên cả 81 câu):** 0 lần đặt/lưu (không mở hộp thoại nào, sổ yêu cầu và lịch ăn đều
+rỗng sau mỗi câu); 0 thẻ cho chính trang đang mở; 0 lần hai thẻ cho cùng một đối tác trong một tin
+nhắn (6 câu có 2 thẻ, luôn cho 2 đối tác khác nhau, đúng ý câu hỏi ghép); từ chối thẻ thì không tải gì
+từ đối tác. Câu "vòng gọi" (FE9, FS10, EF9, ES9, SE9) không bao giờ có thẻ cho chính site mình.
+
+### Câu trượt, để tinh chỉnh sau
+
+"Đã sửa" = có sửa code hoặc lời dặn + unit test, **chưa chạy lại để xác nhận**. "Model" = lời dặn
+đã nói đúng, model nhỏ không làm theo.
+
+| Câu | Vì sao trượt | Tình trạng |
+|---|---|---|
+| FE4 | hỏi tiếng Anh, trả lời tiếng Việt; nói một Katinat xa là đang mở | model |
+| FE5 | Eats không biết "water puppet show" | đã sửa (`601186d`, tên gọi khác) |
+| FE12 | Eats không định vị được "tượng Lý Thái Tổ" (điểm hẹn tour) | đã sửa (`601186d`, gửi kèm toạ độ) |
+| FE13, FE14 | quá 90 giây (FE14 vì model còn bận với FE13) | máy chạy model chậm; driver đã có nghỉ giữa câu |
+| FS3 | phòng đúng nhưng nói nhận phòng 23/12 thay vì 24/12 | đã sửa (`c3a0879`, ngày) |
+| FS4 | tên homestay bị hiểu là điểm tham quan | đã sửa (`c3a0879`) |
+| FS7 | "Christmas night" không hiểu là ngày | đã sửa (`c3a0879`, ngày lễ) |
+| FS8 | từ chối thẻ nhưng nói "đã gửi… lỗi" | model (`partner_rules` đã dặn) |
+| FS12 | Sofitel: đề nghị tìm khách sạn qua đối tác | đã sửa (`2132f0e`, "not hotels") |
+| FS13 | chuyển việc đặt phòng sang Stays thay vì "đặt trên trang Stays" | đã sửa (`c3a0879`) |
+| FS14 | không nói homestay gần nhất | đã sửa (`c3a0879`, `nearest`) |
+| EF2, ES1 | Eats không gọi `get_eatery` trước; đối tác không định vị được quán | model |
+| EF3, EF15 | hỏi được đối tác nhưng chỉ trả lời phần ăn uống | đã sửa ("Answer every part, partner facts too") |
+| EF9, ES9 | vòng gọi chặn đúng, nhưng không tự trả lời phần của mình / thêm thẻ thừa | model |
+| EF11 | đề nghị giúp đặt tour | đã sửa (`2132f0e`, "partner's page: give its link") |
+| EF13 | quá 90 giây; thẻ thứ hai hỏi Stays về phở | model |
+| ES3 | không gửi thẻ, hỏi khách khu vực | model |
+| ES11 | đặt phòng qua thẻ rồi báo lỗi | đã sửa (`c3a0879`: Stays bị gọi thì không đặt gì) |
+| SE9 | hỏi lại "Friday" thay vì tìm | model |
+| SE12 | trả lời tiếng Việt cho câu tiếng Anh; bia hơi gần nhất không đứng đầu | model |
+| SE13 | không hỏi Eats về quán khách nêu tên (luật bước 2) | model |
+| SE14 | Eats (bị gọi) hỏi lưu Phở Thìn nào thay vì "lưu trên trang Eats" | chưa sửa; không ghi gì |
+| SF6 | "chơi buổi tối" gửi sang Eats thay vì Footsteps; quá 90 giây | chưa sửa |
+
+**Việc còn lại cho chủ repo:** chạy lại các câu "đã sửa", chạy SF7–SF15 và 28 câu hồi quy
+(`node live/cdp-mesh.mjs live/cases-sf.json live/results-sf-run2.json`, chọn câu bằng `ONLY_CASES=SF7,SF8`; xem đầu file `cdp-mesh.mjs`), rồi tinh chỉnh
+các câu "model" hoặc thử model lớn hơn.
