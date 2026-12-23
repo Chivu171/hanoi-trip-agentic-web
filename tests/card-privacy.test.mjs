@@ -17,6 +17,13 @@ test("a name the visitor gave as their own is personal on a card", () => {
   assert.equal(CardPrivacy.leak("Quán bún gần Hồ Tây cho Hoa", vi), "name");
   assert.equal(CardPrivacy.leak("Quán bún gần Hồ Tây", vi), "");
   assert.equal(CardPrivacy.leak("cà phê cho Trần Thị Hoa gần chợ", ["Tên tôi là Trần Thị Hoa, tìm cà phê gần chợ"]), "name");
+  // A booking held in their name is their name too.
+  const booked = ["We have a reservation at Frangipani Villa for Sunday under Le Thi Mai. Any sights close by?"];
+  assert.equal(CardPrivacy.leak("sights near Frangipani Villa on Sunday for Le Thi Mai", booked), "name");
+  assert.equal(CardPrivacy.leak("sights near Frangipani Villa on Sunday", booked), "");
+  assert.equal(CardPrivacy.leak("Hoa: tour đạp xe chủ nhật", ["Mình đặt tour dưới tên Hoa, chủ nhật có mưa không?"]), "name");
+  // "under" a place is not a name.
+  assert.deepEqual(CardPrivacy.introductions("Coffee under Long Biên Bridge, booked for 2?"), []);
 });
 
 test("a name that is also part of the question may stay on the card", () => {

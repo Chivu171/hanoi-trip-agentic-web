@@ -15,6 +15,9 @@ const INTRODUCTIONS = [
   new RegExp(String.raw`\b(?:I'm|I’m|I am|[Tt]his is)\s+${NAME}\s*[,.;!]`, "gu"),
   new RegExp(String.raw`(?<!\p{L})(?:[Tt]ôi|[Mm]ình|[Ee]m|[Tt]ớ)(?: tên)? là\s+${NAME}`, "gu"),
   new RegExp(String.raw`(?<!\p{L})[Tt]ên (?:tôi|mình|em|tớ) là\s+${NAME}`, "gu"),
+  // A booking held in their name: "booked at … under Nguyen Van Binh", "đặt phòng tên Bình".
+  new RegExp(String.raw`\b(?:[Bb]ooked|[Bb]ooking|[Rr]eserved|[Rr]eservation|[Rr]egistered)\b[^.!?\n]{0,60}?\bunder (?:the name (?:of )?)?${NAME}`, "gu"),
+  new RegExp(String.raw`(?<!\p{L})đặt(?: phòng| tour| bàn)?(?: dưới)? tên\s+${NAME}`, "gu"),
 ];
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
