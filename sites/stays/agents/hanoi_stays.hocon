@@ -25,7 +25,7 @@
     # OpenRouter default, on the manifest's router. Phase 5 puts the site-paid proxy in front.
     # The dev server swaps in the home machine's model (config.local.json, never committed).
     "llm_config": {
-        "model_name": "nvidia/nemotron-3.5-lightning:free"
+        "model_name": "nvidia/nemotron-3-ultra-550b-a55b:free"
     },
 
     # Few steps: each model call counts against the message's 90 seconds (architecture 7.1).

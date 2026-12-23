@@ -515,3 +515,18 @@ test("bugs from the live run: cf katinat near Hỏa Lò at 17:00", () => {
   assert.equal(unpackQuery("Cộng Cà Phê", {}, ["Coffee"]).query, "Cộng Cà Phê", "a name with cà phê in it stays");
   assert.equal(unpackQuery("phở 10", {}, []).query, "phở 10", "a number alone is no time");
 });
+
+test("eats agent: 'gần t', 'near me', 'chỗ mình' mean the visitor, never a place called T (23/12)", () => {
+  const away = freshPage();
+  for (const said of ["t", "tôi", "gần t", "chỗ mình", "near me", "my location"]) {
+    const result = away.searchEateries({ cuisine: "Phở", nearPlace: said });
+    assert.equal(result.ok, false, said);
+    assert.match(result.reason, /Near me/, `${said}: ask the visitor to press Near me`);
+  }
+  assert.match(away.searchEateries({ cuisine: "Phở", nearPlace: "ab" }).reason, /is not a place/);
+  const here = freshPage({ visitor: { lat: 21.0285, lng: 105.8542 } });
+  const pho = here.searchEateries({ cuisine: "Phở", nearPlace: "gần t" });
+  assert.equal(pho.ok, true);
+  assert.equal(pho.near, "you");
+  assert.ok(pho.places.length > 0 && pho.places.every((p) => !/^T[.+ ]/.test(p.name)), "phở places near the visitor, not names starting with T");
+});

@@ -77,7 +77,7 @@ Key không nằm trong repo, trong câu trả lời hay trong log. Trần chi ti
 - Proxy: https://hanoi-trip-llm-proxy.hanoi-trip-agentic-web.workers.dev (`./scripts/deploy.sh proxy`,
   `ALLOWED_ORIGINS` = 3 site đã deploy). Key OpenRouter là secret `PROVIDER_KEY` của Worker, đặt bằng
   `wrangler secret put`, không nằm trong file nào.
-- Model: `nvidia/nemotron-3.5-lightning:free`, `reasoning_effort: none`. Thử thẳng: 1,4 s. Chat trên
+- Model (đổi chiều 23/12): `nvidia/nemotron-3-ultra-550b-a55b:free`, `reasoning_effort: none`. Thử 12 model free có tool calling: Ultra đúng nhất ("gần t" → near me; "tối thứ 6 7h" → 25/12 19:00), 1,2–1,4 s, NVIDIA tự host nên không bị 429; Lightning hiểu "tối 7h" thành 07:00; Gemma 4, GLM 5.3, Intellect-4, Particle bị 429 hoặc bắt buộc suy nghĩ. Trên Eats (BYOK Ultra): 3/3 câu khó đạt, 8–23 s. Trước đó dùng `nemotron-3.5-lightning:free`. Thử thẳng: 1,4 s. Chat trên
   Footsteps bản deploy, trình duyệt mới không có key: 2 câu đúng, 9 s và 5 s.
 - Kiểm tra: preflight từ site mình 204, origin lạ 403.
 - 3 `agent-manifest.json`: `llm_router.base_url` = proxy + `/v1`, `publisher_funded: true`,

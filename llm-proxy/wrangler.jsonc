@@ -7,7 +7,7 @@
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "vars": {
-    "MODEL": "nvidia/nemotron-3.5-lightning:free",
+    "MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
     "UPSTREAM": "https://openrouter.ai/api/v1",
     "REASONING_EFFORT": "none",
     "MAX_TOKENS": "1024",

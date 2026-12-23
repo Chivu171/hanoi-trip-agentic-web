@@ -18,6 +18,8 @@ export const SEARCH_LIMIT = 8;
 const HANOI_RADIUS_KM = 40;
 
 /** Words around a sight's name in a query that name no food: "lunch near the …", "ăn trưa gần …". */
+// What a visitor calls themself when they say where: "gần t", "near me", "chỗ mình".
+const SELF = new Set(["t", "tao", "toi", "minh", "em", "anh", "chi", "me", "i", "myself", "my location", "here", "day", "cho toi", "cho t", "cho minh", "cho tao", "vi tri toi", "vi tri t", "vi tri minh", "where i am"]);
 const NOT_FOOD = new Set(["near", "gan", "quanh", "around", "by", "the", "at", "a", "for", "to", "in", "of", "place", "places", "food", "eat",
   "eating", "lunch", "dinner", "breakfast", "an", "trua", "sang", "toi", "quan", "cho", "o", "dau", "today", "tonight", "tomorrow",
   "on", "after", "this", "nearby", "good", "some", "any"]);
@@ -399,6 +401,11 @@ export class EatsPage {
   locateOnce(text) {
     const said = String(text ?? "").trim();
     if (!said) return refuse({ nearPlace: "Say where: a place to eat, a street, a district or lat,lng." });
+    // "Gần t có quán phở nào", "near me", "chỗ mình": the visitor themself, not a place called
+    // "t" (23/12: a small model searched names starting with T).
+    const plain = words(said).filter((w) => !["gan", "near", "quanh", "around", "o", "cua", "of"].includes(w)).join(" ");
+    if (SELF.has(plain)) return this.where("me");
+    if (plain.replace(/\s/g, "").length < 3 && !/\d/.test(said)) return refuse({ nearPlace: `"${said}" is not a place. If the visitor means themself, use near "me"; else ask where.` });
     const coords = /^(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)$/.exec(said);
     if (coords) {
       const point = { lat: Number(coords[1]), lng: Number(coords[2]) };
