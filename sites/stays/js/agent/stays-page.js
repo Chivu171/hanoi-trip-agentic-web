@@ -33,6 +33,13 @@ const KEY_AMENITIES = ["breakfast", "lake-view", "lift", "step-free", "kitchen",
  *
  * Refusals come back as {ok: false, reason, field, errors}, never as a throw.
  */
+/** Areas a visitor names as "near", with a middle point (as footsteps-page.js AREAS). */
+const AREAS = [
+  { names: ["old quarter", "pho co", "36 pho phuong"], name: "the Old Quarter", point: { lat: 21.0345, lng: 105.851 } },
+  { names: ["french quarter", "khu pho phap"], name: "the French Quarter", point: { lat: 21.0245, lng: 105.8575 } },
+  { names: ["west lake", "ho tay"], name: "West Lake", point: { lat: 21.0583, lng: 105.8247 } },
+];
+
 export class StaysPage {
   /**
    * @param {object} o
@@ -333,6 +340,9 @@ export class StaysPage {
     const sight = sightPlaceIn(said);
     if (sight) return { ok: true, point: sight.point, name: sight.name };
     const folded = ` ${words(said).join(" ")} `;
+    // "gần phố cổ" passed as near (A4 live, 23/12: "We can't place Phố Cổ"): the areas Footsteps knows.
+    const area = AREAS.find((a) => a.names.some((n) => folded.includes(` ${n} `)));
+    if (area) return { ok: true, point: area.point, name: area.name };
     const street = (name) => words(name).filter((w) => !["pho", "street", "st", "duong"].includes(w)).join(" ");
     const sightStreet = SIGHT_PLACES.find((s) => folded.includes(` ${street(s.street)} `));
     if (sightStreet) return { ok: true, point: sightStreet.point, name: `${sightStreet.street} street` };

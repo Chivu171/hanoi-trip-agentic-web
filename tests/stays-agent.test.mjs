@@ -374,3 +374,11 @@ test("stays agent: 'my homestay' is read from My requests, then placed by its st
   assert.equal(home.ok, true);
   assert.match(JSON.stringify(home), /Hàng Bạc/);
 });
+
+test("stays agent: an area given as near is placed, not refused (A4 live, 23/12)", () => {
+  const page = freshPage();
+  for (const near of ["Phố Cổ", "gan pho co", "the French Quarter"]) {
+    const found = page.searchStays({ checkIn: "2026-12-30", nights: 3, guests: 2, near });
+    assert.equal(found.ok, true, `${near}: ${found.reason}`);
+  }
+});
