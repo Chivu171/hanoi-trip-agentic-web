@@ -53,6 +53,16 @@ const FILLERS = new Set(["this", "on", "the", "of", "next", "coming", "toi", "sa
  * → the same day next to come (nobody books a past year; the result and the dialog show
  * the day it became). Anything else as it is, so the site's own check refuses it in its words.
  */
+/** Days visitors name by their holiday, folded, as MM-DD. */
+const HOLIDAYS = new Map([
+  ["christmas", "12-25"], ["xmas", "12-25"], ["noel", "12-25"], ["giang sinh", "12-25"],
+  ["christmas eve", "12-24"], ["xmas eve", "12-24"], ["dem noel", "12-24"], ["dem giang sinh", "12-24"], ["dem chua giang sinh", "12-24"],
+  ["new year eve", "12-31"], ["new years eve", "12-31"], ["new year s eve", "12-31"], ["giao thua duong lich", "12-31"],
+  ["new year", "01-01"], ["new years", "01-01"], ["new year s", "01-01"], ["tet duong lich", "01-01"],
+]);
+/** Words around a holiday that change nothing: "Christmas night", "ngày Noel". */
+const HOLIDAY_FILLERS = new Set(["day", "night", "morning", "evening", "ngay", "toi", "sang", "le"]);
+
 export function dayOf(date) {
   const all = words(date);
   const key = all.filter((w) => !FILLERS.has(w)).join(" ");
@@ -71,6 +81,9 @@ export function dayOf(date) {
   if (["week", "tuan sau", "tuan toi"].includes(all.filter((w) => w !== "next" && w !== "the").join(" ")) || all.join(" ") === "next week") {
     return Calendar.addDays(today, ((8 - Calendar.weekday(today)) % 7) || 7);
   }
+  // "Christmas night", "đêm Noel", "New Year's Eve" (FS7 live, 23/12: "Christmas night" was no date).
+  const holiday = HOLIDAYS.get(all.join(" ")) ?? HOLIDAYS.get(all.filter((w) => !FILLERS.has(w) && !HOLIDAY_FILLERS.has(w)).join(" "));
+  if (holiday) date = `0000-${holiday}`;
   const dmy = /^(\d{1,2})\/(\d{1,2})(?:\/(\d{4}))?$/.exec(String(date ?? "").trim());
   if (dmy) date = `${dmy[3] ?? "0000"}-${dmy[2].padStart(2, "0")}-${dmy[1].padStart(2, "0")}`;
   else {

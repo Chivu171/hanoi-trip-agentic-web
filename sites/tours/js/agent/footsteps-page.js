@@ -119,6 +119,8 @@ export class FootstepsPage {
       ok: true, today: todayText(), date: dayText(day.date), ...(isToday ? { now: Calendar.toTime(Calendar.nowMinutes()) } : {}),
       found: items.length, places,
       ...(places.length ? {} : { note: "No sight matches. Offer other filters or another day." }),
+      // FS4 live, 23/12: "Is Lantern Lane House free on 26/12?" became free sights near it.
+      ...(from?.stay ? { homestay: `${from.stay} is a Hanoi Stays homestay: for its rooms, prices or free nights, ask hanoi_stays.` } : {}),
     };
   }
 
@@ -449,7 +451,7 @@ export class FootstepsPage {
   locateOnce(said) {
     const folded = ` ${words(said).join(" ")} `;
     const stay = stayPlaceIn(said);
-    if (stay) return { ok: true, point: stay.point, name: `${stay.name} (${stay.street})` };
+    if (stay) return { ok: true, point: stay.point, name: `${stay.name} (${stay.street})`, stay: stay.name };
     const sight = sightPlaceIn(said);
     if (sight) return { ok: true, point: this.places.places.byId(sight.id)?.location ?? sight.point, name: sight.name };
     const area = AREAS.find((a) => a.names.some((n) => folded.includes(` ${n} `)));

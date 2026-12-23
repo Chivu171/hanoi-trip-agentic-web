@@ -85,7 +85,7 @@ export class StaysPage {
     return {
       ok: true, ...stayView(stay.stay), ...stay.assumed,
       ...(noDates ? { datesAssumed: "No check-in day was given: these are free tonight, for 1 night. Say so, and ask for their dates to check those." } : {}),
-      ...(from ? { near: from.name } : {}),
+      ...(from && homestays.length ? { near: from.name, nearest: `${homestays[0].name}, ${homestays[0].walk}` } : from ? { near: from.name } : {}),
       found: found.items.length, homestays,
       ...(homestays.length ? {} : { note: "No homestay has a free room that fits. Offer other dates, fewer guests or fewer filters." }),
       links: partnerLinks(),

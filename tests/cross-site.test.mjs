@@ -236,3 +236,20 @@ test("partner hint: a name that is not this site's points to the partner that kn
   assert.match(askPartnerHint("xyz", "stays"), /ask hanoi_eats .* or hanoi_footsteps/);
   assert.match(askPartnerHint("cf katinat", "tours"), /Keep the visitor's own times and order/);
 });
+
+test("live run 1 fixes (FS4, FS7, FS1): a homestay sends rooms to Stays, holidays are dates, the nearest is named", async () => {
+  // FS4: "Is Lantern Lane House free on 26/12?" became free sights near it.
+  const lantern = footsteps().searchPlaces({ near: "Lantern Lane House" });
+  assert.ok(lantern.ok, lantern.reason);
+  assert.match(lantern.homestay, /Lantern Lane House is a Hanoi Stays homestay: .*ask hanoi_stays/);
+  // FS7: "Christmas night" was no date; the year is the next to come.
+  const { dayOf } = await import("../shared/js/core/day-words.js");
+  for (const [said, day] of [["Christmas night", "-12-25"], ["đêm Noel", "-12-24"], ["Giáng sinh", "-12-25"], ["New Year's Eve", "-12-31"], ["Tết dương lịch", "-01-01"]]) {
+    assert.ok(dayOf(said).endsWith(day), `${said} → ${dayOf(said)}`);
+  }
+  // FS1: Stays names the nearest homestay with its walk, so the model leads with it.
+  const definitions = [];
+  await staysBridge.registerActions({ register: (d) => definitions.push(d) }, dataset("sites/stays/data/homestays.json").items);
+  const near = await definitions.find((d) => d.name === "search_stays").execute({ near: "Temple of Literature", checkIn: "2026-12-11" });
+  assert.match(near.nearest, /^Literature Garden Homestay, .*min walk/);
+});
