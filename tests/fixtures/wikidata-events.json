@@ -1,0 +1,4 @@
+{"entities":{
+ "Q1923783":{"labels":{"en":{"value":"St. Joseph's Cathedral"}},"claims":{"P625":[{"rank":"normal","mainsnak":{"datavalue":{"value":{"latitude":21.0286,"longitude":105.849}}}}]}},
+ "Q1151254":{"labels":{"en":{"value":"Hoàn Kiếm Lake"}},"claims":{"P625":[{"rank":"normal","mainsnak":{"datavalue":{"value":{"latitude":21.028889,"longitude":105.8525}}}}]}}
+}}

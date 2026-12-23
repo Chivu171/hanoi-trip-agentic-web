@@ -15,6 +15,7 @@
     "agents": "./scripts/build-agents.sh",
     "runtime": "./scripts/copy-runtime.sh",
     "data:streets": "node scripts/data/streets.mjs",
+    "data:events": "node scripts/data/events.mjs",
     "partners": "node scripts/partners.mjs"
   }
 }

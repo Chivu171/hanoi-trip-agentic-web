@@ -1,0 +1,157 @@
+{
+  "about": "Hanoi Events seed (docs/agent-directory.md). Facts typed by hand from official or state-media pages, each with its link and the day it was seen; venues placed from Wikidata (CC0) where they have a Q id. A time nobody announced stays null and says so. Built by scripts/data/events.mjs into sites/events/data/events.json.",
+  "range": { "from": "2026-12-24", "to": "2027-02-21" },
+  "sources": {
+    "vietnamplus-xmas": { "title": "VietnamPlus: Không khí chào đón Giáng sinh 2026 ngập tràn phố phường Hà Nội", "url": "https://www.vietnamplus.vn/khong-khi-chao-don-giang-sinh-2026-ngap-tran-pho-phuong-ha-noi-post1155230.vnp", "seen": "2026-12-24" },
+    "vietnamplus-newyear": { "title": "VietnamPlus: Hà Nội lên kế hoạch tổ chức các hoạt động đón năm mới 2027", "url": "https://www.vietnamplus.vn/ha-noi-len-ke-hoach-to-chuc-cac-hoat-dong-don-nam-moi-2027-post1152192.vnp", "seen": "2026-12-24" },
+    "labour-code": { "title": "Bộ luật Lao động 2019 (45/2019/QH14), Điều 112: public holidays", "url": "https://thuvienphapluat.vn/hoi-dap-phap-luat/cac-ngay-nghi-le-tet-trong-nam-119127.html", "seen": "2026-12-24" },
+    "vtc-tet": { "title": "VTC News: Tết Nguyên đán 2027 là ngày nào dương lịch", "url": "https://vtcnews.vn/tet-nguyen-dan-2027-la-ngay-nao-duong-lich-ar1053523.html", "seen": "2026-12-24" },
+    "vpcp-tet": { "title": "Văn phòng Chính phủ, Công văn 10065/VPCP-KGVX (02/10/2026): 7 days off for Tết", "url": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/9/10065_vpcp-kgvx_02102026_1-signed.signed.pdf", "seen": "2026-12-24" },
+    "vnexpress-walking": { "title": "VnExpress International: Hoan Kiem walking street, where Hanoi comes alive during weekends", "url": "https://e.vnexpress.net/news/places/hoan-kiem-walking-street-where-hanoi-comes-alive-during-weekends-4641597.html", "seen": "2026-12-24" },
+    "vna-night-market": { "title": "Vietnam Airlines travel guide: Hanoi night market", "url": "https://www.vietnamairlines.com/es/en/plan-book/travel/travel-guide/hanoi-night-market", "seen": "2026-12-24" }
+  },
+  "venues": {
+    "st-josephs-cathedral": { "name": "St Joseph's Cathedral", "nameVi": "Nhà thờ Lớn Hà Nội", "street": "Nhà Chung", "area": "Hoàn Kiếm", "wikidata": "Q1923783" },
+    "hoan-kiem-lake": { "name": "Hoàn Kiếm Lake walking street", "nameVi": "Phố đi bộ Hồ Gươm", "street": "Đinh Tiên Hoàng", "area": "Hoàn Kiếm", "wikidata": "Q1151254" },
+    "dong-kinh-nghia-thuc-square": { "name": "Đông Kinh Nghĩa Thục Square", "nameVi": "Quảng trường Đông Kinh Nghĩa Thục", "street": "Đinh Tiên Hoàng", "area": "Hoàn Kiếm", "location": { "lat": 21.0322, "lng": 105.8522 }, "locationSource": "placed by hand at the north shore of Hoàn Kiếm Lake" },
+    "old-quarter-night-market": { "name": "Old Quarter night market (Hàng Đào → Đồng Xuân)", "nameVi": "Chợ đêm phố cổ Hàng Đào – Đồng Xuân", "street": "Hàng Đào", "area": "Hoàn Kiếm", "location": { "lat": 21.036, "lng": 105.8507 }, "locationSource": "Hanoi Footsteps' place for the night market (sites/tours/data/places.json)" }
+  },
+  "events": [
+    {
+      "id": "christmas-eve-cathedral",
+      "kind": "religious",
+      "name": "Christmas Eve at St Joseph's Cathedral",
+      "nameVi": "Đêm Giáng sinh ở Nhà thờ Lớn",
+      "start": "2026-12-24", "end": "2026-12-24",
+      "time": null,
+      "timeNote": "Evening crowds and decorations every year. The 2026 Mass times were not announced (seen 24/12/2026): check at the cathedral.",
+      "venue": "st-josephs-cathedral",
+      "status": "annual",
+      "summary": "The square in front of the cathedral is decorated (\"NOEL 2026\" on the bell tower) and crowded on the evening of 24 December.",
+      "sources": ["vietnamplus-xmas"]
+    },
+    {
+      "id": "christmas-day-working-day",
+      "kind": "day-note",
+      "name": "Christmas Day is a normal working day",
+      "nameVi": "Ngày Giáng sinh không phải ngày nghỉ lễ",
+      "start": "2026-12-25", "end": "2026-12-25",
+      "time": null,
+      "venue": null,
+      "area": "all Hà Nội",
+      "status": "confirmed",
+      "summary": "25 December is not a public holiday in Việt Nam: offices and banks work as usual.",
+      "sources": ["labour-code"]
+    },
+    {
+      "id": "new-year-countdown-2027",
+      "kind": "countdown",
+      "name": "New Year's Eve countdown and fireworks",
+      "nameVi": "Đếm ngược và bắn pháo hoa đón năm mới 2027",
+      "start": "2026-12-31", "end": "2027-01-01",
+      "time": "00:00",
+      "timeNote": "Fireworks at midnight (00:00 on 1 January 2027), not earlier, per the city's plan. Programme times and how long the fireworks last were not announced (seen 24/12/2026).",
+      "venue": "dong-kinh-nghia-thuc-square",
+      "places": ["Đông Kinh Nghĩa Thục Square and the Hồ Gươm walking street (countdown)", "the F1 track area, Nam Từ Liêm (countdown)", "fireworks at four points: Hoàn Kiếm, Tây Hồ, Mỹ Đình, Văn Quán"],
+      "status": "planned",
+      "summary": "Hà Nội plans countdown events at Hồ Gươm and in Nam Từ Liêm, and fireworks at four points at midnight.",
+      "sources": ["vietnamplus-newyear"]
+    },
+    {
+      "id": "new-year-day-2027",
+      "kind": "holiday",
+      "name": "New Year's Day (public holiday)",
+      "nameVi": "Tết Dương lịch",
+      "start": "2027-01-01", "end": "2027-01-03",
+      "time": null,
+      "venue": null,
+      "area": "all Hà Nội",
+      "status": "confirmed",
+      "summary": "Friday 1 January 2027 is a public holiday; with the weekend, offices have Friday to Sunday off.",
+      "closes": "Government offices and banks are closed Fri 1 – Sun 3 Jan. Sights, shops and restaurants set their own hours: check before going.",
+      "sources": ["labour-code"]
+    },
+    {
+      "id": "ong-cong-ong-tao-2027",
+      "kind": "tradition",
+      "name": "Kitchen Gods' Day (carp release at the lakes)",
+      "nameVi": "Ông Công Ông Táo (23 tháng Chạp)",
+      "start": "2027-01-30", "end": "2027-01-30",
+      "time": null,
+      "venue": null,
+      "area": "all Hà Nội",
+      "status": "tradition",
+      "summary": "On 23 Chạp families send the Kitchen Gods to heaven and release live carp into lakes and rivers. Counted from Tết on 6 February 2027.",
+      "sources": ["vtc-tet"]
+    },
+    {
+      "id": "giao-thua-tet-2027",
+      "kind": "tradition",
+      "name": "Lunar New Year's Eve (Giao thừa)",
+      "nameVi": "Giao thừa Tết Đinh Mùi",
+      "start": "2027-02-05", "end": "2027-02-06",
+      "time": "00:00",
+      "timeNote": "The new lunar year starts at midnight. Fireworks for Tết 2027 were not announced yet (seen 24/12/2026).",
+      "venue": null,
+      "area": "all Hà Nội",
+      "status": "tradition",
+      "summary": "The evening of Friday 5 February 2027 is giao thừa, the eve of Tết Đinh Mùi.",
+      "sources": ["vtc-tet"]
+    },
+    {
+      "id": "tet-2027",
+      "kind": "holiday",
+      "name": "Tết (Lunar New Year) holiday",
+      "nameVi": "Tết Nguyên đán Đinh Mùi",
+      "start": "2027-02-04", "end": "2027-02-10",
+      "time": null,
+      "venue": null,
+      "area": "all Hà Nội",
+      "status": "confirmed",
+      "summary": "Tết Đinh Mùi (mùng 1) is Saturday 6 February 2027. The government approved 7 days off: Thu 4 – Wed 10 February (28 Chạp – mùng 5), as the press reports the Bộ Nội vụ notice.",
+      "closes": "Government offices are closed Thu 4 – Wed 10 Feb. Shops, markets, sights and restaurants set their own days off around Tết: check before going.",
+      "sources": ["vpcp-tet", "vtc-tet"]
+    },
+    {
+      "id": "ram-thang-gieng-2027",
+      "kind": "tradition",
+      "name": "First full moon of the lunar year (Rằm tháng Giêng)",
+      "nameVi": "Rằm tháng Giêng (Tết Nguyên tiêu)",
+      "start": "2027-02-20", "end": "2027-02-20",
+      "time": null,
+      "venue": null,
+      "area": "all Hà Nội",
+      "status": "tradition",
+      "summary": "Families visit pagodas and temples on the first full moon of the year. Counted from Tết on 6 February 2027.",
+      "sources": ["vtc-tet"]
+    }
+  ],
+  "weekly": [
+    {
+      "id": "walking-street",
+      "kind": "weekly",
+      "name": "Hồ Gươm walking street",
+      "nameVi": "Phố đi bộ Hồ Gươm",
+      "from": "fri", "to": "sun",
+      "startTime": "19:00", "endTime": "24:00",
+      "timeNote": "Fri 19:00 to Sun 24:00, every weekend; the streets around Hoàn Kiếm Lake are closed to traffic. It may be extended on public holidays: changes for New Year and Tết were not announced (seen 24/12/2026).",
+      "venue": "hoan-kiem-lake",
+      "status": "recurring",
+      "summary": "Street performers, games and crowds on the car-free streets around Hoàn Kiếm Lake.",
+      "sources": ["vnexpress-walking"]
+    },
+    {
+      "id": "night-market",
+      "kind": "market",
+      "name": "Old Quarter weekend night market",
+      "nameVi": "Chợ đêm phố cổ",
+      "from": "fri", "to": "sun",
+      "startTime": null, "endTime": null,
+      "timeNote": "Friday to Sunday evenings. Sources disagree on the hours: it starts at 18:00 or 19:00 and ends at 23:00 or 24:00. Check on the day.",
+      "venue": "old-quarter-night-market",
+      "status": "recurring",
+      "summary": "Stalls of clothes, souvenirs and snacks along Hàng Đào to Đồng Xuân Market.",
+      "sources": ["vna-night-market"]
+    }
+  ]
+}
