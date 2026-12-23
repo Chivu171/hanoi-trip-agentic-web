@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "hanoi_directory",
+      "front_man": "directory_desk",
+      "aliases": [
+        "hanoi_directory",
+        "directory_desk"
+      ],
+      "url": "hanoi_directory"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -23,7 +23,7 @@ for arg in "$@"; do [ "$arg" = "--dry-run" ] && dry=(--dry-run) || picked+=("$ar
 export WRANGLER_HIDE_BANNER=true
 
 export AGENTIC_WEB="${AGENTIC_WEB:-$root/../agentic-web}"
-to_mode() { (cd "$root" && node scripts/partners.mjs ${1:+"$1"} >/dev/null && ./scripts/build-agents.sh >/dev/null); }
+to_mode() { (cd "$root" && node scripts/partners.mjs ${1:+"$1"} >/dev/null && PARTNERS_MODE="${1:+deploy}" ./scripts/build-agents.sh >/dev/null); }
 if [ ${#dry[@]} -eq 0 ]; then
   to_mode --deploy
   trap 'to_mode; echo "Partner URLs back to dev mode."' EXIT

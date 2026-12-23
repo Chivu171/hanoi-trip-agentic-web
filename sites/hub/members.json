@@ -1,0 +1,38 @@
+{
+  "about": "The members of the Hanoi Trip Directory (sites/hub). One entry per member site, then npm run agents rebuilds the directory's partner tools, card labels and allowed_peers from this file (scripts/directory.mjs, docs/agent-directory.md). Public: the hub page and the directory's list_members read it.",
+  "members": [
+    {
+      "id": "stays",
+      "name": "Hanoi Stays",
+      "network": "hanoi_stays",
+      "dev": "http://localhost:8001",
+      "deployed": "https://hanoi-stays.hanoi-trip-agentic-web.workers.dev",
+      "offers": "homestays in Hà Nội and their rooms: free dates, prices, booking requests",
+      "words": ["room", "rooms", "homestay", "stay", "hotel", "sleep", "night", "phong", "nghi", "khach san"],
+      "founding": true,
+      "joined": "2026-12-08"
+    },
+    {
+      "id": "tours",
+      "name": "Hanoi Footsteps",
+      "network": "hanoi_footsteps",
+      "dev": "http://127.0.0.1:8002",
+      "deployed": "https://hanoi-footsteps.hanoi-trip-agentic-web.workers.dev",
+      "offers": "sights with hours and tickets, guided tours to book, weather and air quality",
+      "words": ["sight", "sights", "museum", "temple", "pagoda", "tour", "tours", "weather", "air", "di choi", "tham quan", "bao tang", "thoi tiet"],
+      "founding": true,
+      "joined": "2026-12-08"
+    },
+    {
+      "id": "eats",
+      "name": "Hanoi Eats",
+      "network": "hanoi_eats",
+      "dev": "http://[::1]:8003",
+      "deployed": "https://hanoi-eats.hanoi-trip-agentic-web.workers.dev",
+      "offers": "places to eat and drink by food, area and time, with opening hours",
+      "words": ["food", "eat", "pho", "bun cha", "coffee", "cafe", "restaurant", "dinner", "lunch", "breakfast", "an", "quan", "ca phe"],
+      "founding": true,
+      "joined": "2026-12-08"
+    }
+  ]
+}

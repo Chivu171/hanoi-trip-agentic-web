@@ -6,7 +6,7 @@ import { readFileSync, existsSync } from "node:fs";
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
 const csp = read("scripts/serve.mjs").match(/const SANDBOX_CSP = "([^"]+)"/)[1];
-const SITES = { stays: "hanoi_stays", tours: "hanoi_footsteps", eats: "hanoi_eats" };
+const SITES = { hub: "hanoi_directory", stays: "hanoi_stays", tours: "hanoi_footsteps", eats: "hanoi_eats" };
 
 for (const [site, network] of Object.entries(SITES)) {
   test(`hosting: sites/${site}/_headers shares the agent files and sets the sandbox CSP`, () => {

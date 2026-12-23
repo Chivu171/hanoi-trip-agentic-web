@@ -1,0 +1,54 @@
+// The hub page: points its links at each site, draws one card per member of the directory from
+// members.json, and shows whether each member's site answers now. site-actions.js waits for
+// App.ready, so the assistant reads the same members list the page shows.
+import { linkSites } from "./shared/core/sites.js";
+import { listMembers, modeFor } from "./domain/members.js";
+
+export const App = {
+  /** Resolves to {members} once members.json is read. Tests set it themselves. */
+  ready: null,
+};
+
+const MEMBERS = new URL("../members.json", import.meta.url).href;
+
+/** One member card: name, what it offers, its tool, its status, a link to its page. */
+export function memberCard(doc, member) {
+  const card = doc.createElement("a");
+  card.className = `member-card${member.founding ? "" : " new"}`;
+  card.href = member.link;
+  const status = doc.createElement("span");
+  status.className = `status ${member.status.replace(/\s+/g, "-")}`;
+  status.textContent = member.status;
+  const title = doc.createElement("h3");
+  title.textContent = member.name;
+  const offers = doc.createElement("p");
+  offers.textContent = member.offers;
+  const meta = doc.createElement("p");
+  meta.className = "member-meta";
+  const tool = doc.createElement("code");
+  tool.textContent = member.tool;
+  meta.append(tool, doc.createTextNode(member.founding ? " · founding member" : ` · joined ${member.joined}`));
+  card.append(status, title, offers, meta);
+  return card;
+}
+
+/** Read members.json, draw the cards as "checking…", then with each status. */
+async function start(doc) {
+  linkSites(doc);
+  const file = await (await fetch(MEMBERS, { cache: "no-store" })).json();
+  const grid = doc.querySelector("#member-grid");
+  const count = doc.querySelector("#member-count");
+  const draw = (list) => {
+    if (!grid) return;
+    grid.replaceChildren(...list.map((m) => memberCard(doc, m)));
+    if (count) count.textContent = `${list.length} member sites · ${list.filter((m) => m.status === "up").length} answering now`;
+  };
+  const mode = modeFor();
+  draw(file.members.map((m) => ({ name: m.name, tool: m.network, offers: m.offers, link: `${mode === "deploy" ? m.deployed : m.dev}/`, status: "checking", founding: Boolean(m.founding), joined: m.joined })));
+  listMembers(file.members, { mode }).then(draw);
+  return { members: file.members };
+}
+
+if (typeof document !== "undefined") {
+  App.ready = start(document);
+}

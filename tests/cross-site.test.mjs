@@ -139,7 +139,7 @@ test("mesh: every agent's instructions stay within 5,000 characters", async () =
 });
 
 test("sites: one dev address per site on this machine; another device keeps its host; deployed wins elsewhere", () => {
-  assert.deepEqual(Object.values(SITES).map((s) => s.dev), ["http://localhost:8001", "http://127.0.0.1:8002", "http://[::1]:8003"]);
+  assert.deepEqual(Object.values(SITES).map((s) => s.dev), ["http://localhost:8001", "http://127.0.0.1:8002", "http://[::1]:8003", "http://localhost:8000"]);
   for (const hostname of ["localhost", "127.0.0.1", "[::1]"]) {
     assert.equal(siteUrl("eats", { hostname }), "http://[::1]:8003/");
     assert.equal(siteUrl("tours", { hostname }), "http://127.0.0.1:8002/");

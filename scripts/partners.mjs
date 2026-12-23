@@ -1,6 +1,7 @@
 // Partner URLs from one config: shared/js/core/sites.js. Writes each site's partner network URLs
-// (the front agent's "tools" and "link_labels" in agents/*.hocon), its manifest's allowed_peers,
-// and the LLM proxy's ALLOWED_ORIGINS (llm-proxy/wrangler.jsonc).
+// (the front agent's "tools" and "link_labels" in agents/*.hocon) and its manifest's
+// allowed_peers. The LLM proxy's ALLOWED_ORIGINS come from the directory's members file
+// (scripts/directory.mjs), which lists these sites too.
 //
 //   node scripts/partners.mjs            # this machine: the `dev` origins (changes nothing today)
 //   node scripts/partners.mjs --deploy   # the `deployed` https origins; refuses while one is empty
@@ -18,7 +19,6 @@ export const LAYOUT = {
   tours: { dir: "sites/tours", hocon: "sites/tours/agents/hanoi_footsteps.hocon", partners: ["eats", "stays"] },
   eats: { dir: "sites/eats", hocon: "sites/eats/agents/hanoi_eats.hocon", partners: ["tours", "stays"] },
 };
-export const WRANGLER = "llm-proxy/wrangler.jsonc";
 
 /** The folder a site is served from, with no "/" at the end, in this mode. */
 export function originOf(key, mode, sites = SITES) {
@@ -57,8 +57,6 @@ export function plan(mode, read = (path) => readFileSync(`${root}${path}`, "utf8
     manifest.allowed_peers = layout.partners.map((partner) => new URL(folders[partner]).origin);
     out[manifestPath] = `${JSON.stringify(manifest, null, 2)}\n`;
   }
-  const origins = [...new Set(Object.keys(LAYOUT).map((key) => new URL(folders[key]).origin))].join(",");
-  out[WRANGLER] = read(WRANGLER).replace(/("ALLOWED_ORIGINS":\s*)"[^"]*"/, `$1"${origins}"`);
   return out;
 }
 

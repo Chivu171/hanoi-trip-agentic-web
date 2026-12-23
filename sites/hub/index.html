@@ -7,7 +7,8 @@
     <title>Hanoi Trip · An agentic web of three sites</title>
     <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="hub.css">
-    <script type="module" src="hub.js"></script>
+    <script type="module" src="js/app.js"></script>
+    <script type="module" src="site.js"></script>
   </head>
   <body>
     <header class="hub-header">
@@ -117,6 +118,31 @@
           </a>
         </div>
         <p class="map-note">Agents and actions are a first draft; the network design comes next.</p>
+      </section>
+
+      <section class="members" aria-labelledby="members-heading">
+        <h2 id="members-heading">The directory's member sites</h2>
+        <p class="map-note" id="member-count">Reading the members list…</p>
+        <div class="member-grid" id="member-grid"></div>
+        <p class="map-note">One entry in <code>sites/hub/members.json</code> adds a member; the directory's assistant then routes to it. Status: whether its site answers now.</p>
+      </section>
+
+      <section id="assistant" class="assistant live" aria-labelledby="assistant-heading">
+        <div class="assistant-copy">
+          <p class="kicker">Ask the directory</p>
+          <h2 id="assistant-heading">Not sure which site to ask?</h2>
+          <p>Ask in English or Vietnamese. The directory's assistant finds the one member site that answers, shows you a card first, and asks it only if you agree.</p>
+          <p class="assistant-note">Your messages go to the AI provider set in the settings below. The member site you allow gets only the short request on its card, never your name, email or phone.</p>
+          <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        </div>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
       </section>
 
       <section class="story" aria-labelledby="story-heading">

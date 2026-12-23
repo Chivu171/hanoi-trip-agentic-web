@@ -1,0 +1,85 @@
+{
+  "brand": "Hanoi Trip Directory",
+  "networks": [
+    {
+      "name": "hanoi_directory",
+      "front_man": "directory_desk",
+      "hocon": "./hanoi_directory.network.json",
+      "description": "The front door of Hanoi Trip: which local agent site answers what in Hà Nội, and asks that member site for the visitor.",
+      "tags": [
+        "agentified-website",
+        "travel",
+        "directory",
+        "hanoi"
+      ],
+      "sample_queries": [
+        "What can the Hanoi Trip sites do for me?",
+        "Có gì vui đêm giao thừa ở Hồ Gươm?",
+        "A homestay near Hoàn Kiếm Lake for 2 people from 28 to 30 December.",
+        "Where can I get phở near the Old Quarter tomorrow morning?",
+        "Can you book me a flight to Đà Nẵng?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://hanoi-trip-llm-proxy.hanoi-trip-agentic-web.workers.dev/v1",
+    "mock": false,
+    "byok_router": "https://openrouter.ai/api/v1",
+    "publisher_funded": true
+  },
+  "allowed_peers": [
+    "http://localhost:8001",
+    "http://127.0.0.1:8002",
+    "http://[::1]:8003"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only its member sites (allowed_peers, from members.json: Hanoi Stays, Hanoi Footsteps, Hanoi Eats), each after the visitor agrees on a card. Other agent sites may call this network's shared reads (the member list)."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "hanoi_directory",
+    "front_man": "directory_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f3a5f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "hanoi_directory",
+        "front_man": "directory_desk",
+        "aliases": [
+          "hanoi_directory",
+          "directory_desk"
+        ],
+        "url": "hanoi_directory"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "list_members",
+      "find_member"
+    ]
+  }
+}
