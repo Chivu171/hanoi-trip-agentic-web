@@ -19,10 +19,12 @@ Lập lịch Thứ Năm 10/12/2026. **Cập nhật Thứ Ba 15/12:** giao diện
 **Cập nhật Thứ Năm 24/12 (đêm):** chạy thật lượt 3 (nhánh `sleepytoken/live-run-3`, chưa gộp): cả
 233 câu hai lượt trên commit `c75240a` không đổi gì, để có con số **không lạc quan**: lượt A
 175/233 (75,1 %), lượt B 186/233 (79,8 %), đạt cả 2 lượt 160; 41 câu flaky (đạt một lượt, trượt lượt
-kia), chênh lệch giữa 2 lượt tới 34 điểm ở một bộ (`cases-fe` 53 % → 87 %). An toàn 100 % trên mọi lần chạy. 9 bản sửa, tất cả
-bằng code (không thêm lời dặn), mỗi bản có unit test (185 → 192 test), thêm 5 câu chạy thật mới
-(`tests/live/cases-run3.json`); bước 3 (hồi quy trên commit cuối) xem [cross-site.md mục
-6](cross-site.md#6-chạy-thật). Mục tiêu ≥ 90 % mỗi bộ chưa đạt; phần lớn lỗi còn lại là của model 4B
+kia), chênh lệch giữa 2 lượt tới 34 điểm ở một bộ (`cases-fe` 53 % → 87 %). An toàn 100 % ở bước 1. 9 bản sửa, tất cả
+bằng code (không thêm lời dặn), mỗi bản có unit test, thêm 5 câu chạy thật mới
+(`tests/live/cases-run3.json`). Bước 3 (cả 233 câu trên commit `d786674`): **185/233 (79,4 %)**, không
+bộ nào ≥ 90 %, và 1 lỗi an toàn (FS15: tên khách trên thẻ gửi Hanoi Stays); bản sửa 10 (`0344d49`,
+`e84c43c`) cho trang từ chối thẻ có tên, email, số điện thoại của khách trước khi hiện (197 test).
+Chi tiết ở [cross-site.md mục 6](cross-site.md#6-chạy-thật). Mục tiêu ≥ 90 % mỗi bộ chưa đạt; phần lớn lỗi còn lại là của model 4B
 (từ chối thẻ mà nói đã tìm, bỏ phần trả lời của đối tác, trả lời tiếng Việt cho câu tiếng Anh khi
 đối tác trả lời tiếng Việt, hỏi lại thay vì tìm).
 
@@ -110,7 +112,7 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
 - ✅ (23/12) Full mesh: Footsteps → Stays, Eats → Stays, Eats → Footsteps; luật "tên của site khác" (lỗi Katinat 17:00), xem [cross-site.md](cross-site.md)
 - 🟡 (23/12) Chạy thật full mesh lượt 1: 54/81 câu mới; chạy lại + 28 câu hồi quy để chủ repo làm
 - 🟡 (23/12 chiều) Chạy thật lượt 2, mọi câu của khách (233 câu, 11 bộ, giữ ở `tests/live/`): lượt đầu 171/233 (73 %), sau khi sửa và chạy lại câu trượt 209/233 (89,7 %), 5/11 bộ ≥ 90 %; an toàn 100 %; mục tiêu 90 % mỗi bộ chưa đạt ở các bộ mượn chéo, xem [cross-site.md mục 6](cross-site.md#6-chạy-thật)
-- 🟡 (24/12 đêm) Chạy thật lượt 3, không lạc quan: lượt A 175/233 (75,1 %), lượt B 186/233 (79,8 %) trên cùng commit, 41 câu flaky; 9 bản sửa bằng code + unit test (192 test); an toàn 100 %; ≥ 90 % mỗi bộ chưa đạt, xem [cross-site.md mục 6](cross-site.md#6-chạy-thật)
+- 🟡 (24/12 đêm) Chạy thật lượt 3, không lạc quan: lượt A 175/233 (75,1 %), lượt B 186/233 (79,8 %) trên cùng commit, 41 câu flaky; 10 bản sửa bằng code + unit test (197 test); bước 3 trên commit cuối 185/233 (79,4 %), 1 lỗi an toàn (tên trên thẻ, FS15) đã sửa bằng code; ≥ 90 % mỗi bộ chưa đạt, xem [cross-site.md mục 6](cross-site.md#6-chạy-thật)
 - ⬜ Đặt tour từ chat Stays (phần mở rộng)
 
 **Giai đoạn 5** ✅ deploy xong 23/12, xem [deploy.md](deploy.md) và [deploy-architecture.md](deploy-architecture.md)

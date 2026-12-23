@@ -413,5 +413,7 @@ trong tuần dù kết quả đúng ngày (F2 "thứ Bảy" cho thứ 6), không
 32/34 ở lượt A, 29/34 ở lượt B (cùng commit). Sửa: tên homestay hỏi như điểm tham quan → trên trang
 thêm "phòng, giá, ngày trống: hỏi hanoi_stays" (FS4; qua cầu nối thì không, tránh vòng). Còn trượt:
 không nêu Open-Meteo (F13), từ chối hộp thoại đặt tour mà nói đã gửi hoặc hỏi xác nhận trong chat
-(F20) — model.
+(F20) — model. Bước 3 (commit `d786674`): 28/34. FS15 ở bước 3: model chép "Anna Lee" lên thẻ gửi
+Hanoi Stays; nay trang từ chối thẻ có tên, email, số điện thoại khách tự nêu trước khi hiện thẻ
+(`shared/js/core/card-privacy.js`, `site.js`).
 

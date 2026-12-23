@@ -423,5 +423,6 @@ chữ khen ("good bánh mì", "ngon nhất") và `query` lặp lại loại món
 tên; chữ mà nhiều tên quán cùng có ("bia hơi") là một loại quán, gần nhất trước; model truyền cả
 động từ ("Lưu Phở 24 …") thì tìm lại tên; kết quả đọc cho site khác có `saveOn` (chỉ lưu trên trang
 Eats). Còn trượt: "trưa nay" không truyền giờ nên ban đêm báo đóng cửa (EA1), lưu rồi xuất lịch
-không gọi tool (EA12) — model.
+không gọi tool (EA12) — model. Bước 3 (commit `d786674`): 13/16. Trang Eats cũng
+được bản sửa 10: thẻ có tên, email, số điện thoại khách tự nêu bị từ chối trước khi hiện.
 

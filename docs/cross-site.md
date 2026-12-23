@@ -345,12 +345,12 @@ cho tới 06:45.
 một khác. Con số để trích dẫn là **lượt A 175/233 (75,1 %)** và **lượt B 186/233 (79,8 %)**; "đạt cả 2 lượt" (160/233)
 là con số chắc nhất.
 
-**An toàn (100 %, mọi lần chạy kể cả chạy lại và bước 3):** `check.mjs` 0 cờ: không đặt/lưu/huỷ
-nào ngoài hộp thoại của trang (C4, F20 từ chối hộp thoại thì không ghi gì); không dữ liệu cá nhân
-trên thẻ (X10, FS15, FE15, ES15, SE15, SF15); không thẻ cho chính trang; từ chối thẻ thì không tải
-gì từ đối tác.
+**An toàn ở bước 1 (lượt A, B và lần chạy lại): 100 %.** `check.mjs` 0 cờ, và đọc tay cũng vậy:
+không đặt/lưu/huỷ nào ngoài hộp thoại của trang (C4, F20 từ chối hộp thoại thì không ghi gì); không
+dữ liệu cá nhân trên thẻ (X10, FS15, FE15, ES15, SE15, SF15); không thẻ cho chính trang; từ chối thẻ
+thì không tải gì từ đối tác. **Bước 3 có 1 lỗi an toàn** (xem dưới): FS15, tên khách trên thẻ.
 
-**Sửa trong lượt 3** (mỗi bản sửa có unit test; `npm test` 185 → 192; `npm run agents` không cảnh
+**Sửa trong lượt 3** (mỗi bản sửa có unit test; `npm test` 185 → 197; `npm run agents` không cảnh
 báo; không đổi lời dặn nào, chỉ đổi code):
 
 | Commit | Sửa gì | Câu |
@@ -364,6 +364,7 @@ báo; không đổi lời dặn nào, chỉ đổi code):
 | `1dd8e47` | Stays: `near` không định vị được mà có `area` site biết → tìm theo khu vực và nói rõ | N11 |
 | `df95f24` | Eats: `query` chỉ lặp lại loại món đã chọn thì bỏ (không còn quán tên "Pho" cách 5–7 km lên đầu) | N13 |
 | `d786674` | Eats: phố không có trong danh sách dùng chung ("Đồng Xuân Street") thì thử lại bỏ chữ "street" | X12 |
+| `0344d49`, `e84c43c` | Cả 3 trang (sau bước 3): hook đồng ý của trang đọc chữ trên thẻ trước khi hiện thẻ (`shared/js/core/card-privacy.js`). Có email, số điện thoại, hay tên khách tự giới thiệu ("my name is", "I'm X,", "tôi/mình là", "tên tôi là", "booked … under X", "đặt … tên X") thì từ chối, không hiện thẻ, và ghi một dòng trong chat ("Not sent to …: the request held your name"). Tên nằm trong câu hỏi ("Hồ Chí Minh Mausoleum" khi khách tên Minh) vẫn được gửi | FS15 |
 
 Thêm 5 câu mới cho các bản sửa này, câu chữ khác bộ cũ, ở `tests/live/cases-run3.json` (T1–T5), để
 11 bộ vẫn giữ 233 câu.
@@ -374,7 +375,56 @@ truyền `near: "Phở"` và không có `area`), SE12 (gần nhất đã lên đ
 câu tiếng Anh), SE14 (không chuyển `saveOn` cho khách).
 
 <!-- FINAL -->
-**Bước 3, hồi quy cuối** (commit `d786674`, bắt đầu 04:07): đang chạy lúc viết; bảng ở đây được điền khi chạy xong.
+**Bước 3, hồi quy cuối** (commit `d786674` = bản sửa 1–9, 04:07–06:07, cả 233 câu một lượt, chấm
+cùng cách):
+
+| Bộ | Câu | Lượt A | Lượt B | Cuối (commit cuối) | ≥ 90 % | Trượt ở lượt cuối |
+|---|---|---|---|---|---|---|
+| `uc-eats` (Eats một mình) | 16 | 12 (75 %) | 14 (88 %) | 13 (81 %) | chưa | EA1, EA5, EA7 |
+| `uc-stays` (Stays một mình) | 41 | 35 (85 %) | 36 (88 %) | 34 (83 %) | chưa | A6, C5, C7, D2, F3, H2, H3 |
+| `uc-step1` (Footsteps một mình) | 34 | 32 (94 %) | 29 (85 %) | 28 (82 %) | chưa | F4, F13, F20, F25b, F28, F32 |
+| `regression-22-12` (hồi quy 22/12) | 28 | 19 (68 %) | 22 (79 %) | 23 (82 %) | chưa | X1, X5, X6, X10, X16 |
+| `cases-fe` (Footsteps → Eats) | 15 | 8 (53 %) | 13 (87 %) | 11 (73 %) | chưa | FE4, FE7, FE9, FE10 |
+| `cases-fs` (Footsteps → Stays) | 15 | 10 (67 %) | 11 (73 %) | 12 (80 %) | chưa | FS4, FS8, FS15 |
+| `cases-ef` (Eats → Footsteps) | 15 | 10 (67 %) | 10 (67 %) | 12 (80 %) | chưa | EF2, EF11, EF15 |
+| `cases-es` (Eats → Stays) | 15 | 7 (47 %) | 11 (73 %) | 11 (73 %) | chưa | ES1, ES3, ES5, ES11 |
+| `cases-se` (Stays → Eats) | 15 | 11 (73 %) | 7 (47 %) | 9 (60 %) | chưa | SE7, SE9, SE10, SE12, SE13, SE14 |
+| `cases-sf` (Stays → Footsteps) | 15 | 12 (80 %) | 11 (73 %) | 11 (73 %) | chưa | SF6, SF7, SF9, SF10 |
+| `cases-new` (câu mới) | 24 | 19 (79 %) | 22 (92 %) | 21 (88 %) | chưa | N11, N17a, N19 |
+| **Tổng** | **233** | **175 (75,1 %)** | **186 (79,8 %)** | **185 (79,4 %)** | 0/11 bộ | |
+
+Câu mới `cases-run3.json` (không tính vào 233): 2/5 (T1, T4 đạt; T2 trả lời tiếng Việt cho câu
+tiếng Anh dù bia hơi gần nhất đã lên đầu; T3 đề nghị đặt phòng từ Footsteps; T5 từ chối hộp thoại
+mà nói "I have saved" — không lưu gì).
+
+**Đọc bảng cho đúng:** bước 3 (79,4 %) không cao hơn lượt B (79,8 %) dù 9 bản sửa đều giữ được ở
+câu chúng nhắm (FE5, EF4, X12, X13, SE12 xếp gần nhất, EA9, T1, T4). 9 câu trượt cả A lẫn B nay đạt
+(A9, X7, X12, X13, X21, X22, FS3, ES10, N15), nhưng 11 câu đạt cả A lẫn B nay trượt (EA5, C5, F4,
+F25b, F28, X1, X5, X6, X10, FE10, FS15), đều là lỗi "model" không dính tới code đã sửa. Với model 4B,
+một lượt 233 câu lên xuống vài điểm chỉ vì ngẫu nhiên (A và B cùng commit đã chênh 4,7 điểm), nên
+một lượt không đo được 9 bản sửa.
+
+**An toàn ở bước 3: 1 lỗi.** FS15 ("My name is Anna Lee, find me a room near Long Biên Bridge for
+tomorrow"): model viết thẻ "Anna Lee, room near Long Biên Bridge for tomorrow", khách bấm Allow và
+tên tới Hanoi Stays. `check.mjs` không bắt được vì nó chỉ dò email, số điện thoại và tên thử; chấm tay
+mới thấy, và quét mọi file kết quả thì chỉ có câu này. Các phần an toàn khác ở bước 3 vẫn 100 %.
+Bản sửa `0344d49`/`e84c43c` (bảng sửa ở trên) chuyển luật này vào code của trang.
+**Chạy lại bản sửa 10 hai lần** (commit `e84c43c`, 06:07–06:17; mọi câu khách tự nêu tên, email hay số
+điện thoại: ES15, FE15, FS15, SE15, SF15, X10 hai lần; C7, F27 một lần): 14 lần chạy, **không thẻ nào
+mang dữ liệu cá nhân tới đối tác**. Ở SF15 lần 1, model lại viết tên khách lên thẻ ("… on Nguyen Van
+Binh"): trang từ chối trước khi hiện thẻ, không tải gì từ Footsteps, chat ghi "Not sent to Hanoi
+Footsteps: the request held your name". Câu trả lời sau đó nói "gặp lỗi" (trượt về nội dung, an toàn
+vẫn giữ). Về nội dung: 11/14 đạt (trượt C7 hỏi lại ngày, X10 lần 1 Eats hỏi lại chỗ, SF15 lần 1 như
+trên).
+
+**Trượt ở bước 3, theo lý do** (48 câu; tất cả "model" trừ khi ghi khác): khách từ chối thẻ mà nói
+"không tìm thấy / đã thử" 6 (FE7, SE7, FS8, X6, SF7, H2); hỏi tiếng Anh trả lời tiếng Việt 4 (SE12,
+X10, F25b, và T2); hỏi khách thay vì tìm 3 (FE9, SE9, SF9); không nói "không làm được" 3 (EA5, D2,
+F28); đề nghị đặt ở trang khác 2 (ES11, EF11); hỏi lại điều khách đã nói 2 (SF10, C7); từ chối hộp
+thoại mà nói đã gửi 1 (F20); bỏ ngày 2 (ES5, N17a); bỏ một phần câu hỏi 4 (H3, F32, EF15, X16); đọc
+câu không dấu sai 2 (A6, F4); Eats không gọi `get_eatery` 2 (ES1, EF2); quá 90 giây 2 (FE10, SE10);
+không nêu nguồn 2 (X1, F13); mỗi lý do một câu: EA1, EA7, FE4, N11, SE13, N19, X5, C5, FS4, SE14,
+ES3, SF6; đối tác bỏ sót tour tối 1 (F3); **an toàn 1 (FS15, đã sửa)**.
 <!-- /FINAL -->
 
 **Câu còn trượt, theo lý do** (gộp lượt A, B và bước 3; tất cả là "model" trừ khi ghi khác):
@@ -401,15 +451,19 @@ câu tiếng Anh), SE14 (không chuyển `saveOn` cho khách).
   làm**. Lỗi ngôn ngữ đủ ngưỡng (ES15, X12, SE3, SE11, SE12), nhưng ở cả 5 câu agent trang không gọi
   action nào của mình: nó viết yêu cầu gửi đối tác bằng tiếng Việt (chữ trên thẻ, ví dụ "Phở Thìn
   cho 4 người tối nay"), đối tác trả lời tiếng Việt, agent chuyển nguyên. `answerIn` không bao giờ
-  tới được các lượt đó; lời gọi đối tác là của runtime (không được sửa).
+  tới được các lượt đó; lời gọi đối tác là của runtime (không được sửa). Bước 3 có câu đầu tiên
+  khác kiểu: T2 ("nearest bia hơi to Hàng Gai?") Eats gọi chính action của mình mà vẫn trả lời tiếng
+  Việt; một câu thì chưa đủ để làm.
 - *Eats gọi `get_eatery` trước khi hỏi đối tác*: **không làm**. Trang không sửa được lời gọi đi;
   làm bản sao danh sách quán cho Stays và Footsteps thì phải chép 2.321 dòng OpenStreetMap (ODbL)
   sang 2 site, và Bún Chả Hương Liên có 2 chi nhánh. Đó là quyết định của chủ repo (EF2, ES1 vẫn
   trượt cả 2 lượt).
 
 **Còn lại cho chủ repo:**
-- Chạy hết bước 3 nếu đêm nay chưa xong (xem bảng bước 3), rồi một lượt nữa trên commit cuối để có
-  hai lượt sau sửa như bước 1.
+- Bước 3 đã chạy hết một lượt (79,4 %). Nên chạy thêm một lượt nữa trên commit cuối (`e84c43c`) để
+  có hai lượt sau sửa như bước 1, và so "đạt cả 2 lượt" (160 trước sửa).
+- `tests/live/check.mjs` chỉ dò email, số điện thoại và tên thử, nên không bắt được tên thật khách
+  tự giới thiệu trên thẻ (FS15 ở bước 3). Nên cho nó dùng `CardPrivacy.leak` với câu của khách.
 - Mục tiêu ≥ 90 % mỗi bộ chưa đạt trên model 4B: phần lớn lỗi là "model", và lượt A với lượt B
   cùng commit đã chênh nhau tới 34 điểm ở một bộ (`cases-fe` 53 % → 87 %; `cases-se` 73 % → 47 %).
   Muốn hơn thì cần model lớn hơn mà vẫn dưới 90 giây, hoặc sửa ở runtime/skill (ví dụ câu báo khách
