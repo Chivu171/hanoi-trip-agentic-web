@@ -178,6 +178,8 @@ Theo luật Devpost: giám khảo phải dùng được site **miễn phí, khô
 **Chốt 23/12/2026: tất cả lên Cloudflare**, mỗi site là một Worker chỉ phục vụ file tĩnh của nó
 (Workers static assets). Bản 16/12 định để Hub + Stays trên GitHub Pages; sáng 23/12 định dùng
 Cloudflare Pages, nhưng wrangler 4.177 đã gộp Pages vào Workers (xem sự cố ở [deploy.md](deploy.md)).
+Sơ đồ deploy, lý do chọn Cloudflare thay vì GitHub Pages, Vercel, Fly.io, và đường đi của dữ liệu:
+[deploy-architecture.md](deploy-architecture.md).
 
 | Phần | Địa chỉ | Cấu hình |
 |---|---|---|

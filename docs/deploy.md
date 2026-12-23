@@ -5,6 +5,8 @@ khoản, chưa deploy, chưa gọi API Cloudflare, chưa tốn tiền. Danh sác
 làm khi đưa 3 site lên mạng. Thiết kế: [architecture.md](architecture.md) mục 5–6; spec: mục 6 của
 [challenge-overview.md](challenge-overview.md#-checklist-chấm-spec-mục-6).
 
+Sơ đồ và lý do chọn công nghệ: [deploy-architecture.md](deploy-architecture.md).
+
 Hạn: site và proxy phải chạy, còn tiền **đến 19/01/2027 08:00 giờ VN** (hết kỳ chấm).
 
 ## 0. Đã có trong repo

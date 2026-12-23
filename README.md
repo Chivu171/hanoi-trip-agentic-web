@@ -125,7 +125,7 @@ Edit shared code in `shared/`, then run `./scripts/sync-shared.sh`.
 
 ## Status
 
-Schedule: [docs/schedule.md](docs/schedule.md).
+Schedule: [docs/schedule.md](docs/schedule.md). Where everything runs, why Cloudflare, and how the data gets from the pipelines to the sites: [docs/deploy-architecture.md](docs/deploy-architecture.md).
 
 - [x] UI for the three sites + hub: aggregators with map, filters, details, booking requests (no agents yet)
 - [ ] Run the upstream example `marrow_point_pizza_agentified` locally
