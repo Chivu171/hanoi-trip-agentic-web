@@ -153,13 +153,14 @@ test("list_members: status up, down and slow or down, all checked at once, each 
     return new Promise((_, reject) => signal.addEventListener("abort", () => reject(new Error("aborted"))));
   };
   const started = Date.now();
-  const list = await listMembers(FILE.members, { fetch, timeoutMs: 50 });
+  const founding = FILE.members.filter((m) => m.founding);
+  const list = await listMembers(founding, { fetch, timeoutMs: 50 });
   assert.ok(Date.now() - started < 1000, "one timeout for all, not one each");
   assert.deepEqual(list.map((m) => m.status), ["up", "down", "slow or down"]);
   assert.deepEqual(list.map((m) => m.link), ["http://localhost:8001/", "http://127.0.0.1:8002/", "http://[::1]:8003/"]);
   assert.equal(await statusOf(FILE.members[0], { fetch: async () => ({ ok: false, status: 404 }) }), "down");
   // The action wraps it, and says what a down member means.
-  const action = DirectoryActions.list(FILE.members, { fetch, timeoutMs: 50, mode: "dev" });
+  const action = DirectoryActions.list(founding, { fetch, timeoutMs: 50, mode: "dev" });
   const result = await action.execute({});
   assert.equal(result.ok, true);
   assert.equal(result.members[1].status, "down");
@@ -206,7 +207,7 @@ test("loops: a member already in the chain is hidden inside the directory, and s
   const hub = keyOf(HUB, NETWORK);
   // The hub's own page: every member can be asked.
   const top = await deskTools([hub]);
-  assert.deepEqual([...top].filter(([, e]) => e.kind === "remote").map(([name]) => name).sort(), ["hanoi_eats", "hanoi_footsteps", "hanoi_stays"]);
+  assert.deepEqual([...top].filter(([, e]) => e.kind === "remote").map(([name]) => name).sort(), FILE.members.map((m) => m.network).sort());
   // Stays' page → the directory: no call back to Stays.
   const fromStays = await deskTools([keyOf(SITES.stays.dev, "hanoi_stays"), hub]);
   assert.ok(!fromStays.has("hanoi_stays"));
