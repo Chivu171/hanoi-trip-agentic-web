@@ -501,3 +501,11 @@ test("footsteps agent: a place to eat named with its street points to searching 
   assert.equal(bridged.ok, false);
   assert.match(bridged.reason, /Ask hanoi_eats about it.+If that site is the one asking, it should ask again with the place's street or lat,lng\./);
 });
+
+test("footsteps agent: a tour asked for as a sight says to read the tour (FE13 live, 23/12)", () => {
+  const page = freshPage();
+  const refused = page.place({ place: "west lake morning by bike" });
+  assert.equal(refused.ok, false);
+  assert.match(refused.reason, /"West Lake Morning by Bike" is a tour, not a sight: call website_get_tour/);
+  assert.equal(page.place({ place: "Hoàn Kiếm Lake" }).ok, true, "a sight is still a sight");
+});

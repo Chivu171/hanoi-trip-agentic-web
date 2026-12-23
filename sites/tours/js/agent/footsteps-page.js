@@ -388,6 +388,12 @@ export class FootstepsPage {
     if (stay) {
       return refuse({ place: `"${stay.name}" is a Hanoi Stays homestay on ${stay.street}, not a sight. For sights near it, search places with near "${stay.name}"; tours start at their meeting points.` });
     }
+    // A tour asked for as a sight (FE13 live, 23/12: get_place "The 36 Streets on Foot" got the
+    // list of sights, so the tour's end and meeting point were never read).
+    const tour = !best.length && this.resolveTour(text);
+    if (tour?.ok) {
+      return refuse({ place: `"${tour.tour.name}" is a tour, not a sight: call website_get_tour with it for its start, length and meeting point.` });
+    }
     // "Phở Thìn Lò Đúc": not a sight, but on a street this site can measure from.
     const onStreet = !best.length && streetPointIn(text);
     if (onStreet) {
