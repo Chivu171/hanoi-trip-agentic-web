@@ -5,6 +5,7 @@
 #
 #   ./scripts/deploy.sh                  # all four: hub, stays, tours, eats
 #   ./scripts/deploy.sh stays eats       # only these
+#   ./scripts/deploy.sh proxy            # the LLM proxy (llm-proxy/), with the deployed origins
 #   ./scripts/deploy.sh --dry-run ...    # build and list, upload nothing
 #
 # The repo stays in dev mode (partners on this machine). For the upload, the script switches the
@@ -37,6 +38,11 @@ if [ ${#dry[@]} -eq 0 ]; then
 fi
 
 for site in "${picked[@]}"; do
+  if [ "$site" = proxy ]; then
+    echo "── proxy: llm-proxy/worker.js (ALLOWED_ORIGINS = the deployed sites)"
+    (cd "$root/llm-proxy" && npx --yes wrangler deploy --config wrangler.jsonc ${dry[@]+"${dry[@]}"})
+    continue
+  fi
   config="$root/deploy/$site.jsonc"
   [ -f "$config" ] || { echo "Unknown site $site (use hub, stays, tours, eats)" >&2; exit 1; }
   dir="$root/sites/$site"; [ "$site" = hub ] && { build_hub; dir="$root/dist/hub"; }

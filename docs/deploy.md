@@ -72,6 +72,19 @@ Key không nằm trong repo, trong câu trả lời hay trong log. Trần chi ti
 - [ ] Thử: `curl -i -X OPTIONS -H "Origin: https://<site>" <worker>/v1/chat/completions` → 204;
       origin lạ → 403; gọi quá 20 lần / phút → 429.
 
+## 2b. Proxy đã deploy (23/12/2026, trưa)
+
+- Proxy: https://hanoi-trip-llm-proxy.hanoi-trip-agentic-web.workers.dev (`./scripts/deploy.sh proxy`,
+  `ALLOWED_ORIGINS` = 3 site đã deploy). Key OpenRouter là secret `PROVIDER_KEY` của Worker, đặt bằng
+  `wrangler secret put`, không nằm trong file nào.
+- Model: `nvidia/nemotron-3.5-lightning:free`, `reasoning_effort: none`. Thử thẳng: 1,4 s. Chat trên
+  Footsteps bản deploy, trình duyệt mới không có key: 2 câu đúng, 9 s và 5 s.
+- Kiểm tra: preflight từ site mình 204, origin lạ 403.
+- 3 `agent-manifest.json`: `llm_router.base_url` = proxy + `/v1`, `publisher_funded: true`,
+  `byok_router` vẫn là OpenRouter. Ở máy, `scripts/serve.mjs` vẫn đổi về LM Studio ở nhà.
+- **Còn thiếu:** tài khoản OpenRouter **chưa nạp tiền** (gói free: giới hạn lượt gọi model `:free`
+  mỗi ngày rất thấp) và key **chưa có trần chi tiêu**. Nạp tiền và đặt trần trước kỳ chấm.
+
 ## 3. File tĩnh và header
 
 - [x] `_headers` cho Cloudflare Pages (`sites/<site>/_headers`, test `tests/hosting.test.mjs`): CORS `*` cho `agent-manifest.json`, `*.network.json`,

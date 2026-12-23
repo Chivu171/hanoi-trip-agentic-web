@@ -22,9 +22,10 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://openrouter.ai/api/v1",
+    "base_url": "https://hanoi-trip-llm-proxy.hanoi-trip-agentic-web.workers.dev/v1",
     "mock": false,
-    "byok_router": "https://openrouter.ai/api/v1"
+    "byok_router": "https://openrouter.ai/api/v1",
+    "publisher_funded": true
   },
   "allowed_peers": [
     "http://127.0.0.1:8002",
