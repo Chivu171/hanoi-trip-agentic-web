@@ -573,6 +573,12 @@ test("eats agent: a street in other words is that street, and 'street food' name
     assert.equal(found.ok, true, `${said}: ${found.reason}`);
     assert.equal(found.near, "Hàng Bè (street)", said);
   }
+  // A street the shared list lacks is found on Eats' own places without the word (X12 live, 24/12).
+  for (const said of ["Đồng Xuân Street", "Dong Xuan St"]) {
+    const found = page.searchEateries({ nearPlace: said });
+    assert.equal(found.ok, true, `${said}: ${found.reason}`);
+    assert.match(found.near, /street/, said);
+  }
   // A name with two branches still asks which one; a street nobody lists is still refused.
   assert.ok(page.searchEateries({ nearPlace: "Bún Chả Hương Liên" }).choices?.length >= 2);
   assert.equal(page.searchEateries({ nearPlace: "Fake Road street" }).ok, false);

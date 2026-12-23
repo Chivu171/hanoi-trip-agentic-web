@@ -437,6 +437,12 @@ export class EatsPage {
     // (FE5, ES5 live, 24/12: a partner wrote the street so, and Eats found no place called that).
     const onStreet = streetPointIn(text);
     if (onStreet) return { ok: true, point: onStreet.point, name: `${onStreet.street} (street)` };
+    // A street the shared list lacks ("Đồng Xuân Street", X12 live, 24/12): once more without the word.
+    const bare = String(text ?? "").trim().replace(/^(?:phố|pho|đường|duong|street)\s+|\s+(?:street|st\.?|road|rd\.?)$/i, "");
+    if (bare && bare !== String(text ?? "").trim()) {
+      const again = this.locateOnce(bare);
+      if (again.ok) return again;
+    }
     return first;
   }
 
