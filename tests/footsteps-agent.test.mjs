@@ -486,3 +486,19 @@ test("footsteps agent: a Hanoi Stays homestay named as a place says to search ne
   const near = page.searchPlaces({ near: "Bamboo Shutters Stay" });
   assert.equal(near.ok, true, near.reason);
 });
+
+test("footsteps agent: a place to eat named with its street points to searching near it; called by another site, no hint to ask that site back (EF1, EF2 live, 23/12)", async () => {
+  const page = freshPage();
+  const onStreet = page.place({ place: "Bánh Mì 25 Hàng Cá" });
+  assert.equal(onStreet.ok, false);
+  assert.match(onStreet.reason, /is not a sight; it is on Hàng Cá\. For sights near it, search places with near/);
+  // On the page, an unknown restaurant still says which partner knows it.
+  assert.match(page.searchPlaces({ near: "Quán Ăn Ngon Xyz" }).reason, /Ask hanoi_eats/);
+  // Through the bridge (Eats is the one asking), it asks the caller for the street instead.
+  const defs = [];
+  await bridge.registerActions({ register: (d) => defs.push(d) }, { places: PLACES, tours: TOURS });
+  const bridged = await defs.find((d) => d.name === "search_places").execute({ near: "Quán Ăn Ngon Xyz" });
+  assert.equal(bridged.ok, false);
+  assert.doesNotMatch(bridged.reason, /Ask hanoi_eats/);
+  assert.match(bridged.reason, /ask it again with that place's street or lat,lng/);
+});

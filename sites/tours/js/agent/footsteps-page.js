@@ -66,7 +66,9 @@ export class FootstepsPage {
    * @param {WeatherService} [o.weather]
    * @param {AirQualityService} [o.air]
    */
-  constructor({ places, tours, weather = new WeatherService(), air = new AirQualityService() }) {
+  /** `bridged`: built by the bridge for another site's assistant, which a partner hint cannot help. */
+  constructor({ places, tours, weather = new WeatherService(), air = new AirQualityService(), bridged = false }) {
+    this.bridged = bridged;
     this.places = places;
     this.tours = tours;
     this.weather = weather;
@@ -359,6 +361,17 @@ export class FootstepsPage {
 
   // ---- names to records ----
 
+  /**
+   * What a refusal adds for a name this site does not know. Called by another site (EF1, EF2
+   * live, 23/12: Eats asked about sights near its own restaurant and was told to ask hanoi_eats),
+   * the caller is asked for the place's street or point instead.
+   */
+  notHere(text) {
+    return this.bridged
+      ? `If it is a place the site asking knows (a place to eat, a homestay), ask it again with that place's street or lat,lng.`
+      : askPartnerHint(text, "tours");
+  }
+
   /** A sight by its id, its English or Vietnamese name, a name visitors use, or a misspelling. */
   resolvePlace(text) {
     const all = this.places.places.all();
@@ -375,8 +388,13 @@ export class FootstepsPage {
     if (stay) {
       return refuse({ place: `"${stay.name}" is a Hanoi Stays homestay on ${stay.street}, not a sight. For sights near it, search places with near "${stay.name}"; tours start at their meeting points.` });
     }
+    // "Phở Thìn Lò Đúc": not a sight, but on a street this site can measure from.
+    const onStreet = !best.length && streetPointIn(text);
+    if (onStreet) {
+      return refuse({ place: `"${text}" is not a sight; it is on ${onStreet.street}. For sights near it, search places with near "${text}".` });
+    }
     if (!best.length) {
-      return refuse({ place: `Hanoi Footsteps has no sight called "${text}". It knows: ${all.map((p) => p.name).join("; ")}. ${askPartnerHint(text, "tours")}` });
+      return refuse({ place: `Hanoi Footsteps has no sight called "${text}". It knows: ${all.map((p) => p.name).join("; ")}. ${this.notHere(text)}` });
     }
     if (best.length === 1) return { ok: true, place: best[0] };
     return {
@@ -393,7 +411,7 @@ export class FootstepsPage {
     const names = (tour) => [words(tour.name).join(" "), ...(TOUR_ALIASES[tour.id] ?? [])];
     const best = bestMatches(text, all, names);
     if (!best.length) {
-      return refuse({ tour: `Hanoi Footsteps has no tour called "${text}". Its tours: ${all.map((t) => t.name).join("; ")}. ${askPartnerHint(text, "tours")}` });
+      return refuse({ tour: `Hanoi Footsteps has no tour called "${text}". Its tours: ${all.map((t) => t.name).join("; ")}. ${this.notHere(text)}` });
     }
     if (best.length === 1) return { ok: true, tour: best[0] };
     return {
@@ -451,7 +469,7 @@ export class FootstepsPage {
       const found = this.locateOnce(part);
       if (found.ok) return found;
     }
-    return refuse({ near: `We can't place "${said}". Use a sight's name, a Hanoi Stays homestay or a street (such as Hàng Bạc or Lò Đúc), an area (Old Quarter, French Quarter, West Lake) or lat,lng. ${askPartnerHint(said, "tours")}` });
+    return refuse({ near: `We can't place "${said}". Use a sight's name, a Hanoi Stays homestay or a street (such as Hàng Bạc or Lò Đúc), an area (Old Quarter, French Quarter, West Lake) or lat,lng. ${this.notHere(said)}` });
   }
 
   locateOnce(said) {

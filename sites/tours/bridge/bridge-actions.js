@@ -39,7 +39,7 @@ export async function bridgePage(data) {
   const tours = new Repository(tourItems);
   const ledger = new RequestLedger({ storage: new MemoryStorage(), prefix: "HF" });
   const seats = new SeatInventory(() => []);
-  return new FootstepsPage({ places: new PlaceService({ places, tours }), tours: new TourService({ tours, places, seats, ledger }) });
+  return new FootstepsPage({ places: new PlaceService({ places, tours }), tours: new TourService({ tours, places, seats, ledger }), bridged: true });
 }
 
 /** The bridge calls this export. `data` ({places, tours}) is for tests, which have no server to fetch from. */
