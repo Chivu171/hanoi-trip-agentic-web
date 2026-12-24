@@ -68,7 +68,7 @@ section { padding: 3rem 0 1rem; }
 .map-note { color: var(--muted); font-size: .9rem; text-align: center; margin-top: .6rem; }
 
 /* site cards */
-.site-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.2rem; }
+.site-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.2rem; }
 .site-card {
   position: relative; display: flex; flex-direction: column; gap: .4rem;
   padding: 1.5rem; border-radius: 22px; text-decoration: none;
