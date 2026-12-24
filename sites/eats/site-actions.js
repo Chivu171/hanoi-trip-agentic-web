@@ -7,7 +7,7 @@
 // js/app.js is imported by the same URL index.html loads it from, so there is one page state.
 import { App } from "./js/app.js";
 import { EatsActions } from "./js/agent/eats-actions.js";
-import { eatsBoard } from "./js/agent/eats-board.js";
+import { eatsBoard, withFoodDayBoard } from "./js/agent/eats-board.js";
 import { PartnerLedger } from "./js/shared/core/partner-ledger.js";
 
 /**
@@ -27,8 +27,11 @@ export async function registerActions(actions) {
   const refs = {};
   refs.save = actions.register(EatsActions.save(page));
   actions.register(EatsActions.remove(page));
-  actions.register(EatsActions.foodDay(page));
+  // A food day comes with its board ready (eats-board.js), once the board knows the refs.
+  let board = null;
+  actions.register(EatsActions.foodDay(page, { execute: (args) => withFoodDayBoard(page.foodDay(args), board) }));
   refs.saveDay = actions.register(EatsActions.saveDay(page));
   actions.register(EatsActions.exportPlan(page));
-  actions.register(eatsBoard(page, refs, PartnerLedger.page));
+  board = eatsBoard(page, refs, PartnerLedger.page);
+  actions.register(board);
 }

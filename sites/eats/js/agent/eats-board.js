@@ -38,3 +38,20 @@ export function eatsBoard(page, refs, ledger) {
   };
   return TripBoard.action({ site, own, more, ledger });
 }
+
+/**
+ * plan_food_day on this page, with its day already on a board (result.board): a small model
+ * often answers a food day in Markdown and never calls trip_board (live E1, 24/12), so the code
+ * builds the board from the plan and the model only shows it. The "why" is the meal and the food,
+ * in English, from the data. Never through the bridge: a partner must not show this site's board.
+ *
+ * @param plan  the plan_food_day result
+ * @param board  the trip_board action from eatsBoard()
+ */
+export function withFoodDayBoard(plan, board) {
+  if (!plan?.ok) return plan;
+  const rows = plan.meals.filter((m) => m.place?.id).map((m) => ({ day: plan.date, time: m.time, place: m.place.id, site: "Hanoi Eats", why: `${m.meal}: ${m.place.food}` }));
+  const built = rows.length ? board.execute({ rows }) : null;
+  if (!built?.ok) return plan;
+  return { next: "Call render_cruse with board as the presentation, unchanged; then two short sentences, no table of your own.", ...plan, board: built.presentation };
+}

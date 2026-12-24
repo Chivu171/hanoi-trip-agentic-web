@@ -15,6 +15,11 @@
 //     "none" checks that no banner shows within 20 s.
 //   "lang": "vi" makes navigator.language Vietnamese for the case (the prefill follows it).
 // - "needs": a label whose case must run first in the same chat (only when it was not picked).
+// - The trip board (docs/cruse-trip-board.md, cases-cruse.json): every case records the board it
+//   got (its text, its buttons, the page's "changed" note) and any CRUSE form. "board": "expect" |
+//   "none" is graded by check.mjs. "form": {"Check-in": "2026-12-26", "Guests": 2} fills the last
+//   form by its labels and submits it (a new turn). "click": n presses the n-th button under the
+//   last board and answers the page's dialog with "dialog", like a dialog in a turn.
 // - Logs per case: cards, what the browser fetched from partners, the dialog, the reply, the page's
 //   own calls, the ledger / plan before and after, and the time. A case whose page could not
 //   reach the model at all runs once more after 30 s.
@@ -133,11 +138,12 @@ try {
   }
 
   // One visitor message, until the turn ends: cards and dialogs answered as the case says.
-  async function runTurn(text, c, key) {
+  async function runTurn(text, c, key, send = null) {
     const before = await js(`document.querySelectorAll('#ns-msgs .ns-msg').length`);
     await js(`window.__calls = []`);
     serverLines = [];
-    await js(`(() => { const i = document.getElementById('ns-input'); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', {bubbles:true})); document.getElementById('ns-send').click(); })()`);
+    if (send) await js(send);
+    else await js(`(() => { const i = document.getElementById('ns-input'); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', {bubbles:true})); document.getElementById('ns-send').click(); })()`);
     const start = Date.now(); let dialog = null, dialogAnswer = null, done = false; const cards = []; const decisions = [].concat(c.consent ?? "allow");
     while (Date.now() - start < 170000) {
       await sleep(1000);
@@ -216,6 +222,46 @@ try {
     const { seconds, done, cards, dialog, dialogAnswer, reply } = skip
       ? { seconds: 0, done: true, cards: [], dialog: null, dialogAnswer: null, reply: setup && !setup.ok ? "SETUP FAILED" : c.banner === "none" ? "(no message: checks the banner only)" : "BANNER MISSING" }
       : await runTurn(text, c, key);
+    // The trip board and any form in this case's part of the chat.
+    const boardNow = () => js(`(() => { const b = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(p => p.querySelector('[data-component-id="trip-board"]')).at(-1);
+      if (!b || b.dataset.seen === ${JSON.stringify(c.label)}) return null; b.dataset.seen = ${JSON.stringify(c.label)};
+      const w = b.querySelector('[data-component-id="trip-board"]');
+      const text = [...w.querySelectorAll('tr')].map(tr => [...tr.children].map(c => c.textContent.trim()).join(' | ')).concat([...w.querySelectorAll('p')].map(p => p.textContent.trim())).join('\\n');
+      return { text, buttons: [...b.querySelectorAll('.ns-widget .ns-w-btn')].map(x => x.closest('.ns-widget').querySelector('.ns-w-head').innerText + ' → ' + x.textContent),
+        changed: !!(b.nextElementSibling && b.nextElementSibling.classList.contains('board-changed')) }; })()`);
+    let board = skip ? null : await boardNow();
+    let form = skip ? null : await js(`!!document.querySelector('#ns-msgs .ns-presentation:last-of-type [data-component-id="stay-details"]')`);
+    let formTurn = null, click = null;
+    if (c.form && form) {
+      // Fill the form by its labels and send it: the values come back as the visitor's next turn.
+      const fill = `(() => { const f = [...document.querySelectorAll('#ns-msgs [data-component-id="stay-details"]')].at(-1);
+        for (const [label, value] of Object.entries(${JSON.stringify(c.form)})) { const row = [...f.querySelectorAll('.ns-w-row')].find(r => r.querySelector('.ns-w-label').textContent.replace(' *', '').trim() === label); const i = row?.querySelector('input,select'); if (i) { i.value = String(value); i.dispatchEvent(new Event('input', {bubbles:true})); } }
+        f.querySelector('button[type=submit], .ns-w-btn').click(); return 1; })()`;
+      formTurn = await runTurn("(form)", c, key, fill);
+      board = board ?? await boardNow();
+    }
+    if (c.click && board) {
+      // Press the n-th button under the board; the page's own dialog opens (or not).
+      const label = await js(`(() => { const b = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(p => p.querySelector('[data-component-id="trip-board"]')).at(-1); const x = b?.querySelectorAll('.ns-widget .ns-w-btn')[${c.click - 1}]; if (!x) return null; x.click(); return x.textContent; })()`);
+      let clickDialog = null, clickAnswer = null;
+      for (let i = 0; label && i < 15 && !clickDialog; i++) {
+        await sleep(1000);
+        clickDialog = await js(`(() => { const d = document.querySelector('dialog.assistant-review[open]'); return d ? d.innerText : null; })()`);
+      }
+      if (clickDialog) {
+        clickAnswer = c.dialog === "decline" ? "decline" : "send";
+        await js(`(() => { const f = { firstName: "Test", lastName: "Guest", email: "test.guest@example.com" };
+          for (const [k, v] of Object.entries(f)) { const i = document.querySelector('dialog.assistant-review[open] [name=' + k + ']'); if (i) i.value = v; }
+          document.querySelector(${c.dialog === "decline" ? "'dialog.assistant-review[open] .assistant-decline'" : "'dialog.assistant-review[open] button:not(.assistant-decline)'"}).click(); })()`);
+      }
+      await sleep(2500);
+      const receipt = await js(`[...document.querySelectorAll('#ns-msgs .ns-msg.bot')].at(-1)?.innerText.slice(0, 300) ?? ''`);
+      click = { n: c.click, label, dialog: clickDialog, answer: clickAnswer, receipt };
+      console.log(`[click ${c.click}] ${label ?? "no such button"} → ${clickDialog ? `dialog ${clickAnswer}` : "no dialog"}`);
+    }
+    // The model's own tool calls in this case (the runtime's trace), with how each ended.
+    const tools = await js(`(() => { const t = window.__nsweb?.trace; if (!t) return []; const from = window.__toolsFrom ?? 0; window.__toolsFrom = t.events.length;
+      return t.events.slice(from).filter(e => e.kind === 'tool' && e.phase === 'end').map(e => e.tool + (e.status === 'error' ? ' ERROR ' + String(e.error).slice(0, 160) : '')); })()`);
     const panel = await js(`document.querySelector('.ns-agents')?.innerText.replace(/\\s+/g,' ').slice(0,400)`);
     // After a swap the plan check runs again: the banner should be gone (or changed).
     const bannerAfter = c.banner || c.setup || c.needs ? (await sleep(2000), await js(`(() => { const b = document.querySelector('.risk-banner:not([hidden])'); return b ? b.innerText.replace(/\\s+/g, ' ') : null; })()`)) : undefined;
@@ -225,9 +271,12 @@ try {
     // What the browser fetched from the other sites' servers during this case (the card comes first).
     const partnerFetches = serverLines.filter((l) => /^:800[0-4] /.test(l) && !l.startsWith(`:${SITE[key].port} `) && /agent-manifest|network\.json|bridge/.test(l));
     const ownHostCard = cards.some((t) => t.includes(new URL(SITE[key].url).host));
-    const r = { label: c.label, site: key, text, setup, banner, prefill, bannerWanted: c.banner, bannerAfter, lang: c.lang, expect: c.expect, only: c.only, geo: c.geo, consent: c.consent, seconds, done, cards, ownHostCard, partnerFetches,
+    const r = { label: c.label, site: key, tools, chained: c.newChat === false, boardWanted: c.board, formWanted: c.formWanted, board, form, formTurn, click, text, setup, banner, prefill, bannerWanted: c.banner, bannerAfter, lang: c.lang, expect: c.expect, only: c.only, geo: c.geo, consent: c.consent, seconds, done, cards, ownHostCard, partnerFetches,
       dialog, dialogAnswer, reply, stateBefore, state, privateNote, panel, calls: JSON.parse(calls || "[]") };
     results.push(r);
+    console.log(`[tools] ${(tools ?? []).join(" ; ")}`);
+    if (board) console.log(`[board]${board.changed ? " (changed note)" : ""}\n${board.text}\n[buttons] ${board.buttons.join(" | ")}`);
+    if (form) console.log(`[form] stay-details${formTurn ? ` sent (${formTurn.seconds}s): ${formTurn.reply.slice(0, 300)}` : ""}`);
     console.log(`\n=== ${c.label} ${key} (${seconds}s${done ? "" : ", NOT DONE"}) ===\n> ${text}\n${cards.map((t) => `[card] ${t}`).join("\n")}\n[fetched from partners] ${partnerFetches.length ? partnerFetches.join(" ; ") : "nothing"}\n${dialog ? `[dialog ${dialogAnswer}] ${dialog.replace(/\s+/g, " ").slice(0, 200)}\n` : ""}${reply}\n[calls] ${calls}\n[expect] ${c.expect ?? ""}\n[state] ${stateBefore} -> ${state}${privateNote ? `\n[private] ${privateNote}` : ""}`);
     writeFileSync(outFile, JSON.stringify({ meta: { ...meta, model: modelLine }, results }, null, 2));
     // After the runtime's 90 s limit the home model is still generating the dropped call; let it

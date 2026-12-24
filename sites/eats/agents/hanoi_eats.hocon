@@ -76,7 +76,7 @@ Hà Nội places to eat:
             # Short: the runtime adds the full CRUSE context to every agent (+1612 characters),
             # as Hanoi Stays and Hanoi Footsteps do.
             "cruse_rules": """
-PRESENTATION: Reply in short Markdown; a Markdown table needs no tool call. Plan over sites or days: website_trip_board, then render_cruse with its presentation unchanged.
+PRESENTATION: Reply in short Markdown. Plan over sites or days: website_trip_board. A board from it or in a result: render_cruse with it unchanged, never your own table.
 Do not ask the visitor to confirm an irreversible action, in chat or with a confirm component: the browser asks them when you call the tool.
 """
         }

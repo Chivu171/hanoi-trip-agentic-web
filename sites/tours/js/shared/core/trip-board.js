@@ -212,8 +212,8 @@ export class TripBoard {
       });
     }
     components.push(...more(kept.filter((r) => r.own)));
-    return { ok: true, presentation: { version: 1, components }, shown: kept.length, left_off: leftOff,
-      next: "Call render_cruse with this presentation, unchanged. Then say in one or two sentences what is on the board and what was left off." };
+    return { ok: true, next: "Call render_cruse with this presentation, unchanged; then say in one or two sentences what is on the board and what was left off. Never write the board as your own table.",
+      presentation: { version: 1, components }, shown: kept.length, left_off: leftOff };
   }
 
   /** The board's Markdown in a presentation, or null. */

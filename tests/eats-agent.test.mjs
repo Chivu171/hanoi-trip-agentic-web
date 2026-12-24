@@ -716,5 +716,24 @@ test("eats board: trip_board is a read on this page only, never shared through t
   assert.ok(!definitions.some((d) => d.name === "trip_board"));
   const loaded = await load();
   assert.ok(loaded.network.getAgentSpec("eats_guide").tools.includes("website_trip_board"));
-  assert.match(loaded.network.getAgentSpec("eats_guide").instructions, /website_trip_board, then render_cruse with its presentation unchanged/);
+  assert.match(loaded.network.getAgentSpec("eats_guide").instructions, /A board from it or in a result: render_cruse with it unchanged, never your own table\./);
+});
+
+test("eats board: a food day on this page comes with its board ready; through the bridge it never does", async () => {
+  freshPage();
+  const r = await registry();
+  PartnerLedger.page.clear();
+  const day = await r.entries.get(`${BASE}/${NETWORK}#plan_food_day`).execute({ date: "2026-12-11", meals: ["breakfast", "lunch", "dinner"] });
+  assert.equal(day.ok, true);
+  const { presentation, issues } = normalizePresentation(day.board, "t");
+  assert.deepEqual(issues, []);
+  const ids = presentation.components.map((c) => c.id);
+  assert.equal(ids[0], "trip-board");
+  assert.ok(ids.includes("row-1") && ids.includes("save-all"), ids.join());
+  assert.match(presentation.components[0].markdown, /\| 1 \| Fri 11 Dec \| 07:30 \| .+ \| Hanoi Eats \| breakfast: /);
+  assert.match(day.next, /render_cruse with board as the presentation, unchanged/);
+  const definitions = [];
+  await bridge.registerActions({ register: (d) => definitions.push(d) }, ITEMS);
+  const shared = await definitions.find((d) => d.name === "plan_food_day").execute({ date: "2026-12-11" });
+  assert.equal(shared.board, undefined);
 });
