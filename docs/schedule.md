@@ -113,6 +113,7 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
 - 🟡 (23/12) Chạy thật full mesh lượt 1: 54/81 câu mới; chạy lại + 28 câu hồi quy để chủ repo làm
 - 🟡 (23/12 chiều) Chạy thật lượt 2, mọi câu của khách (233 câu, 11 bộ, giữ ở `tests/live/`): lượt đầu 171/233 (73 %), sau khi sửa và chạy lại câu trượt 209/233 (89,7 %), 5/11 bộ ≥ 90 %; an toàn 100 %; mục tiêu 90 % mỗi bộ chưa đạt ở các bộ mượn chéo, xem [cross-site.md mục 6](cross-site.md#6-chạy-thật)
 - 🟡 (24/12 đêm) Chạy thật lượt 3, không lạc quan: lượt A 175/233 (75,1 %), lượt B 186/233 (79,8 %) trên cùng commit, 41 câu flaky; 10 bản sửa bằng code + unit test (197 test); bước 3 trên commit cuối 185/233 (79,4 %), 1 lỗi an toàn (tên trên thẻ, FS15) đã sửa bằng code; ≥ 90 % mỗi bộ chưa đạt, xem [cross-site.md mục 6](cross-site.md#6-chạy-thật)
+- ✅ (24/12) Ý tưởng 2: hub thành **danh bạ agent** (`hanoi_directory`, một file `sites/hub/members.json`) và site thứ tư **Hanoi Events** (sự kiện, ngày lễ, cái gì đóng cửa, 24/12/2026 – 21/02/2027, có nguồn). Events vào mạng bằng một commit chỉ chạm `sites/hub/*` và proxy; ba site không đổi. Conformance PASS cả 5 site (hub hết FAIL S1), `check_partner` 10/10, 228 test, chạy thật 24 câu: 14 đạt, 4 một phần, 0 cờ an toàn. Xem [agent-directory.md](agent-directory.md)
 - ⬜ Đặt tour từ chat Stays (phần mở rộng)
 
 **Giai đoạn 5** ✅ deploy xong 23/12, xem [deploy.md](deploy.md) và [deploy-architecture.md](deploy-architecture.md)

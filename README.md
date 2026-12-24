@@ -35,13 +35,14 @@ guest for consent, then loads `hanoi_footsteps` and `hanoi_eats` from the other 
 - Hanoi Eats has its assistant working: see [docs/eats-agent.md](docs/eats-agent.md) for the diagram, the actions and a test run with a real model.
 - Hanoi Stays has a two-agent assistant (`stays_desk` + `stays_bookings`) that books with the guest's confirmation and asks Hanoi Eats with their consent: see [docs/stays-agent.md](docs/stays-agent.md). The guest types their name and email in the confirmation dialog, never in the chat, and the booking code reaches only them (`sly_data`).
 - Hanoi Footsteps has a two-agent assistant (`footsteps_guide` + `footsteps_bookings`): sights with hours and tickets on the visitor's day, tours with free seats, weather, sunrise and air quality from Open-Meteo, and tour requests after the guest confirms. It asks Hanoi Eats for food near a sight, and Hanoi Stays asks it what to see near a homestay: see [docs/footsteps-agent.md](docs/footsteps-agent.md).
+- The hub is the front door: an agent directory (`hanoi_directory`) that knows every member site from one file, `sites/hub/members.json`. A new business joins with one entry there and `npm run agents`, without any change to the three sites. The fourth site, Hanoi Events (events, public holidays and what closes, 24 Dec 2026 – 21 Feb 2027, real dates with sources), joined that way: see [docs/agent-directory.md](docs/agent-directory.md).
 - Site actions (`website_*`) are JS functions with JSON Schema. Write actions need the guest's confirmation.
 - No server and no API keys in the repo. Hosted on GitHub Pages over HTTPS.
 
 ## Run locally
 
 ```shell
-npm run serve        # hub :8000, stays :8001, tours :8002, eats :8003
+npm run serve        # hub :8000, stays :8001, tours :8002, eats :8003, events :8004
 LOCAL_LLM=off npm run serve   # as deployed: ignore config.local.json, visitors bring a key in ⚙
 npm run data         # Eats: places to eat from OpenStreetMap and Wikivoyage
 npm run data:sights  # Footsteps: the 15 sights' facts from Wikidata, OSM, Wikivoyage, official sites
@@ -53,7 +54,7 @@ node scripts/fetch-photos.mjs eats    # dish photos (Eats); add --force or --onl
 ```
 
 Each site has one address on this machine, for its page and for its partners alike: Stays
-`http://localhost:8001`, Footsteps `http://127.0.0.1:8002`, Eats `http://[::1]:8003` (the server
+`http://localhost:8001`, Footsteps `http://127.0.0.1:8002`, Eats `http://[::1]:8003`, the hub `http://localhost:8000`, Events `http://127.0.0.1:8004` (the server
 binds `127.0.0.1` and `::1`). Open each site under that name: the three assistants call each
 other there, and the runtime then knows which site the visitor is on (docs/cross-site.md).
 `ONLY=hub,stays,tours npm run serve` serves some sites only, e.g. to try a partner that is down.
@@ -81,7 +82,7 @@ a rule. Every operation returns `{ok: true, ...}` or `{ok: false, errors: {field
 changes nothing when it refuses, which is what the agents' site actions will wrap.
 
 ```
-index.html, hub.*         hub page: network map and demo storyboard
+sites/hub/                 the hub: agent directory (members.json), network map, member cards
 shared/                   the one place to edit shared code; copied into each site
   js/core/                no DOM: calendar, money, geo, opening hours, weather (Open-Meteo),
                           request ledger, host simulator, storage, repository, dataset loader, site list
@@ -89,7 +90,7 @@ shared/                   the one place to edit shared code; copied into each si
                           contact fields, request list, …
   css/base.css            shared styles (each site adds css/theme.css)
   vendor/maplibre/        MapLibre GL JS 5.24.2 (BSD-3); map style in js/ui/map-style.js (OpenFreeMap, no key)
-sites/<site>/             stays | tours | eats, each deployable on its own
+sites/<site>/             stays | tours | eats | events, each deployable on its own
   index.html, css/theme.css, favicon.svg
   data/*.json             {source: {name, url, license, fetchedAt, sample}, items: [...]}
   img/places/, img/dishes/   sight photos (tours), dish photos (eats); credits in data/photos.json
@@ -103,7 +104,7 @@ sites/<site>/             stays | tours | eats, each deployable on its own
   site-actions.js, site.js, bridge/   register actions, mount the chat, share reads with other sites
   runtime/                the challenge's agent runtime, copied by npm run runtime (don't edit)
 scripts/
-  serve.mjs               serve hub + 3 sites (Node, no dependencies)
+  serve.mjs               serve the hub + 4 sites (Node, no dependencies)
   fetch-photos.mjs        fetch free-licence photos; which ones: photo-sources.mjs
   sync-shared.sh          copy shared/ into every site
   copy-runtime.sh         npm run runtime

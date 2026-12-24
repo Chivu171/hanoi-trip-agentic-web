@@ -8,6 +8,9 @@ Chốt ngày 15/12/2026 (giai đoạn 1). Dựa trên MVP Profile 0.3
 18/12): kiến trúc không đổi. Phần skill chỉ khác bản đọc hôm 15/12 (`be495ff`) ở 4 commit runtime;
 xem [mục 7.1](#71-phiên-bản-skill-và-runtime).
 
+**Danh bạ agent trên hub và site thứ tư Hanoi Events (24/12):** mục 11 và
+[agent-directory.md](agent-directory.md).
+
 **Agent Hanoi Eats đã chạy (19/12):** sơ đồ, từng lớp code, kết quả chạy thật ở
 [eats-agent.md](eats-agent.md). **Agent Hanoi Stays (20/12)**, 2 agent và gọi sang Eats:
 [stays-agent.md](stays-agent.md).
@@ -294,3 +297,28 @@ mạng thật.
 - [x] Đọc trang luật trên Devpost (16/12, tóm tắt ở [challenge-overview.md](challenge-overview.md)).
 - [x] Chạy example `guesthouse_agentified` (15/12, Gemma 4 E4B qua LM Studio): chạy được cả site action lẫn mượn agent đối tác. Model nhỏ tính sai ngày tương đối, nên action đọc của mình phải trả kèm ngày hôm nay và nhận ngày dạng `YYYY-MM-DD`, không để model tự cộng ngày.
 - [ ] Chọn model cuối cùng sau khi đo (giai đoạn 3).
+
+## 11. Danh bạ agent trên hub (24/12)
+
+Chi tiết, sơ đồ và các bước quay video: [agent-directory.md](agent-directory.md).
+
+- **Hub là một site** (`sites/hub/`, cùng layout với các site khác; `:8000` không còn phục vụ gốc
+  repo). Nó có mạng `hanoi_directory`, một agent `directory_desk`, hai action đọc chia sẻ `"*"`:
+  `list_members` (trạng thái sống, chờ 3 giây) và `find_member`.
+- **Một file thành viên** `sites/hub/members.json`. `npm run agents` chạy `scripts/directory.mjs`
+  trước: nó sinh công cụ đối tác, nhãn thẻ ("<name> · via Hanoi Trip Directory") và dòng lời dặn
+  cho mỗi thành viên, `allowed_peers` của hub và `ALLOWED_ORIGINS` của proxy. `scripts/partners.mjs`
+  không ghi `ALLOWED_ORIGINS` nữa.
+- **Ba site lấy danh bạ làm đối tác thứ ba, một lần**: công cụ, nhãn, `allowed_peers` và luật
+  "Anything else in Hà Nội (events, holidays, other businesses): hanoi_directory." Chúng không đổi
+  nữa khi có thành viên mới.
+- **Hanoi Events** (`sites/events`, `http://127.0.0.1:8004`): một agent `events_guide`, hai action đọc
+  `find_events` và `day_info`, một đối tác là danh bạ. URL của nó không nằm trong
+  `shared/js/core/sites.js`.
+- Mọi mạng vẫn `closed`, không `link_slots`. Chuỗi Stays → danh bạ → Events có hai thẻ; giới hạn
+  runtime 4 lần gọi đối tác, 1 mỗi mạng, 90 giây mỗi tin nhắn.
+
+| Site | Mạng | Dev | Deploy |
+|---|---|---|---|
+| Hub (danh bạ) | `hanoi_directory` | `http://localhost:8000` | `https://hanoi-trip.hanoi-trip-agentic-web.workers.dev` |
+| Hanoi Events | `hanoi_events` | `http://127.0.0.1:8004` | `https://hanoi-events.hanoi-trip-agentic-web.workers.dev` (chưa deploy) |
