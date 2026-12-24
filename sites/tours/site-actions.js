@@ -8,6 +8,8 @@
 // loads it from, so there is one page state.
 import { App } from "./js/app.js";
 import { FootstepsActions } from "./js/agent/footsteps-actions.js";
+import { footstepsBoard } from "./js/agent/footsteps-board.js";
+import { PartnerLedger } from "./js/shared/core/partner-ledger.js";
 
 /**
  * Register the actions once the page has its data: five reads other sites may also use
@@ -25,6 +27,7 @@ export async function registerActions(actions) {
   actions.register(FootstepsActions.tour(page));
   actions.register(FootstepsActions.weather(page));
   actions.register(FootstepsActions.myRequests(page));
-  actions.register(FootstepsActions.request(page));
+  const refs = { request: actions.register(FootstepsActions.request(page)) };
   actions.register(FootstepsActions.cancel(page));
+  actions.register(footstepsBoard(page, refs, PartnerLedger.page));
 }

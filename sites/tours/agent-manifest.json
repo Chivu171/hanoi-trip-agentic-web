@@ -86,7 +86,8 @@
       "get_weather",
       "get_my_tour_requests",
       "request_tour_booking",
-      "cancel_tour_booking"
+      "cancel_tour_booking",
+      "trip_board"
     ]
   }
 }

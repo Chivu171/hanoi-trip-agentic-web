@@ -6,6 +6,7 @@
 import { App } from "./js/app.js";
 import { CardPrivacy } from "./js/shared/core/card-privacy.js";
 import { labelChatTables } from "./js/shared/ui/chat-tables.js";
+import { startBoardChat } from "./js/shared/ui/board-chat.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -63,6 +64,8 @@ export class AssistantMount {
       booted.engine.onConsent = AssistantMount.consent;
       // Chat tables stack on a phone: each cell gets its column's name (look only).
       labelChatTables(document.querySelector("#ns-msgs"));
+      // The trip board: what partners answered in this chat, and the check of each board shown.
+      startBoardChat(document, booted.engine, { name: "Hanoi Footsteps", network: "hanoi_footsteps" });
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."

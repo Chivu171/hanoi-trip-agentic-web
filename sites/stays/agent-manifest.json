@@ -84,7 +84,8 @@
       "quote_stay",
       "get_my_requests",
       "request_booking",
-      "cancel_booking"
+      "cancel_booking",
+      "trip_board"
     ]
   }
 }

@@ -23,6 +23,8 @@ import { App } from "../sites/stays/js/app.js";
 import { registerActions } from "../sites/stays/site-actions.js";
 import * as bridge from "../sites/stays/bridge/bridge-actions.js";
 import { AssistantMount } from "../sites/stays/site.js";
+import { PartnerLedger } from "../sites/stays/js/shared/core/partner-ledger.js";
+import { normalizePresentation } from "../sites/stays/runtime/cruse.js";
 
 await pinClock([Calendar]); // Thursday 10 Dec 2026, 09:30
 
@@ -137,14 +139,14 @@ test("stays agent: the booking code is private: kept for the chat, never sent to
   assert.deepEqual([footsteps.kind, footsteps.url, footsteps.label], ["remote", FOOTSTEPS, "Hanoi Footsteps"]);
 });
 
-test("stays agent: six actions, local-only; only sending and cancelling ask first", async () => {
+test("stays agent: seven actions, local-only; only sending and cancelling ask first", async () => {
   freshPage();
   const { manifest } = await load();
   const catalog = new Map((await registry()).catalog(scope).map((e) => [e.name, e]));
   assert.deepEqual([...catalog.keys()].sort(), [...manifest.actions.agentTools].sort());
   for (const [name, entry] of catalog) assert.equal(entry.availability, "local-only", name);
   assert.deepEqual([...catalog].filter(([, e]) => e.effect === "irreversible").map(([n]) => n).sort(), ["cancel_booking", "request_booking"]);
-  assert.deepEqual([...catalog].filter(([, e]) => e.effect === "read").map(([n]) => n).sort(), ["get_homestay", "get_my_requests", "quote_stay", "search_stays"]);
+  assert.deepEqual([...catalog].filter(([, e]) => e.effect === "read").map(([n]) => n).sort(), ["get_homestay", "get_my_requests", "quote_stay", "search_stays", "trip_board"]);
   assert.deepEqual(StaysActions.request(App.page).slyData.writes, ["stay_code"]);
   // No action takes the guest's name or email: the dialog asks for them.
   for (const [name, entry] of catalog) {
@@ -402,4 +404,63 @@ test("stays agent: a place it cannot put on the map, next to an area it knows, s
   // Without an area it knows, the refusal stands.
   assert.equal(page.searchStays({ near: "Xyz Nowhere", checkIn: "tomorrow" }).ok, false);
   assert.equal(page.searchStays({ near: "Xyz Nowhere", area: "Atlantis", checkIn: "tomorrow" }).ok, false);
+});
+
+// ---- the trip board (docs/cruse-trip-board.md) ----
+
+async function board(rows, answers = []) {
+  const page = freshPage();
+  const r = await registry();
+  PartnerLedger.page.clear();
+  for (const a of answers) PartnerLedger.page.take({ phase: "note", kind: "agent_result", ...a });
+  return { page, r, out: await r.entries.get(`${BASE}/${NETWORK}#trip_board`).execute({ rows }) };
+}
+const EATS_ANSWER = { network: "hanoi_eats", agent: "eats_guide", text: "For a vegetarian dinner at 19:00 try Uu Dam Chay (34 Hàng Bài), 6 min walk." };
+
+test("stays board: a stay with guests and check-out gets Request this stay, which the runtime keeps; without them, no button", async () => {
+  const { r, out } = await board([
+    { day: "2026-12-11", time: "14:00", place: "Lantern Lane House", site: "Hanoi Stays", why: "near the lake", people: 2, until: "2026-12-13" },
+    { day: "2026-12-12", time: "14:00", place: "Lantern Lane House", site: "Hanoi Stays", why: "no dates yet" },
+    { day: "2026-12-11", time: "19:00", place: "Uu Dam Chay", site: "Hanoi Eats", why: "vegetarian" },
+  ], [EATS_ANSWER]);
+  assert.equal(out.ok, true, JSON.stringify(out.left_off));
+  const { presentation, issues } = normalizePresentation(out.presentation, "t");
+  assert.deepEqual(issues, []);
+  const result = { presentation };
+  r.validatePresentation(result, new Set(r.catalog(scope).map((a) => a.ref)));
+  assert.equal(result.presentationIssues, undefined);
+  assert.deepEqual(result.presentation.components.map((c) => c.id), ["trip-board", "row-1"]);
+  const button = result.presentation.components[1];
+  assert.equal(button.action, `${BASE}/${NETWORK}#request_booking`);
+  assert.equal(button.label, "Request this stay");
+  assert.equal(button.arguments.checkIn, "2026-12-11");
+  assert.equal(button.arguments.checkOut, "2026-12-13");
+  assert.equal(button.arguments.guests, 2);
+  const md = presentation.components[0].markdown;
+  assert.match(md, /Hanoi Stays data \(dates and guests needed to request\)/);
+  assert.match(md, /\| Uu Dam Chay \| \[Hanoi Eats ↗\]\(http:\/\/\[::1\]:8003\/\) \| vegetarian \| Hanoi Eats's answer/);
+});
+
+test("stays board: the button opens the page's request dialog; no sends nothing, yes sends one request", async () => {
+  const { page, r, out } = await board([{ day: "2026-12-11", time: "14:00", place: "Lantern Lane House", site: "Hanoi Stays", why: "x", people: 2, until: "2026-12-13" }]);
+  const button = out.presentation.components[1];
+  let asked = null;
+  const ask = (answer) => async (items) => { asked = AssistantMount.dialogContent(items[0]); if (answer) page.rememberContact(GUEST); return answer; };
+  assert.equal(await r.execute(r.prepare(button), ask(false), "t1"), null);
+  assert.equal(asked.title, "Send this booking request to the host?");
+  assert.equal(page.myRequests().requests.length, 0, "declined: nothing sent");
+  const receipts = await r.execute(r.prepare(button), ask(true), "t2");
+  assert.equal(receipts[0].status, "succeeded");
+  assert.equal(receipts[0].result.ok, true, JSON.stringify(receipts[0].result));
+  assert.ok(!JSON.stringify(receipts[0].result).includes(GUEST.email), "the guest's email is not in what the chat shows");
+  assert.equal(page.myRequests().requests.length, 1);
+});
+
+test("stays board: a visitor's own details on a row keep it off the board, and trip_board is never in the bridge", async () => {
+  const { out } = await board([{ day: "2026-12-11", time: "14:00", place: "Lantern Lane House", site: "Hanoi Stays", why: `for ${GUEST.email}` }]);
+  assert.equal(out.ok, false);
+  assert.ok(!JSON.stringify(out).includes(GUEST.email));
+  const definitions = [];
+  await bridge.registerActions({ register: (d) => definitions.push(d) }, ITEMS);
+  assert.ok(!definitions.some((d) => d.name === "trip_board"));
 });

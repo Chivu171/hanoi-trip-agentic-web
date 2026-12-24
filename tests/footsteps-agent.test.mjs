@@ -24,6 +24,8 @@ import { App } from "../sites/tours/js/app.js";
 import { registerActions } from "../sites/tours/site-actions.js";
 import * as bridge from "../sites/tours/bridge/bridge-actions.js";
 import { AssistantMount } from "../sites/tours/site.js";
+import { PartnerLedger } from "../sites/tours/js/shared/core/partner-ledger.js";
+import { normalizePresentation } from "../sites/tours/runtime/cruse.js";
 
 await pinClock([Calendar]); // Thursday 10 Dec 2026, 09:30
 
@@ -159,7 +161,7 @@ function otherPeers(peers) {
   return peers.filter((peer) => !/^http:\/\/(localhost|127\.0\.0\.1|\[::1\]):800[0-3]$/.test(peer));
 }
 
-test("footsteps agent: eight actions, local-only; only requesting and cancelling ask first; no contact fields", async () => {
+test("footsteps agent: nine actions, local-only; only requesting and cancelling ask first; no contact fields", async () => {
   freshPage();
   const { manifest } = await load();
   const catalog = new Map((await registry()).catalog(scope).map((e) => [e.name, e]));
@@ -512,4 +514,47 @@ test("footsteps agent: a tour asked for as a sight says to read the tour (FE13 l
   assert.equal(refused.ok, false);
   assert.match(refused.reason, /"West Lake Morning by Bike" is a tour, not a sight: call website_get_tour/);
   assert.equal(page.place({ place: "Hoàn Kiếm Lake" }).ok, true, "a sight is still a sight");
+});
+
+// ---- the trip board (docs/cruse-trip-board.md) ----
+
+async function board(rows, answers = []) {
+  const page = freshPage();
+  const r = await registry();
+  PartnerLedger.page.clear();
+  for (const a of answers) PartnerLedger.page.take({ phase: "note", kind: "agent_result", ...a });
+  return { page, r, out: await r.entries.get(`${BASE}/${NETWORK}#trip_board`).execute({ rows }) };
+}
+
+test("footsteps board: a tour with people gets Request seats; a sight never has a button; the runtime keeps them", async () => {
+  const { r, out } = await board([
+    { day: "2026-12-12", time: "08:00", place: "The 36 Streets on Foot", site: "Hanoi Footsteps", why: "walk", people: 2 },
+    { day: "2026-12-12", time: "afternoon", place: "Temple of Literature", site: "Hanoi Footsteps", why: "history" },
+    { day: "2026-12-12", time: "19:00", place: "Chả Cá Thăng Long", site: "Hanoi Eats", why: "dinner" },
+  ], [{ network: "hanoi_eats", agent: "eats_guide", text: "Chả Cá Thăng Long (21 Đường Thành) is open at 19:00." }]);
+  assert.equal(out.ok, true, JSON.stringify(out.left_off));
+  const { presentation, issues } = normalizePresentation(out.presentation, "t");
+  assert.deepEqual(issues, []);
+  const result = { presentation };
+  r.validatePresentation(result, new Set(r.catalog(scope).map((a) => a.ref)));
+  assert.equal(result.presentationIssues, undefined);
+  assert.deepEqual(result.presentation.components.map((c) => c.id), ["trip-board", "row-1"]);
+  const button = result.presentation.components[1];
+  assert.equal(button.action, `${BASE}/${NETWORK}#request_tour_booking`);
+  assert.deepEqual(button.arguments, { tour: "thirty-six-streets", date: "2026-12-12", people: 2 });
+  assert.equal(button.label, "Request seats");
+  assert.match(presentation.components[0].markdown, /\| 2 \| Sat 12 Dec \| afternoon \| Temple of Literature \| Hanoi Footsteps \| history \| Hanoi Footsteps data \|/);
+});
+
+test("footsteps board: Request seats opens the operator dialog; no sends nothing, yes sends one request", async () => {
+  const { page, r, out } = await board([{ day: "2026-12-12", time: "08:00", place: "36 Streets", site: "Hanoi Footsteps", why: "walk", people: 2 }]);
+  const button = out.presentation.components[1];
+  let asked = null;
+  const ask = (answer) => async (items) => { asked = AssistantMount.dialogContent(items[0]); if (answer) page.rememberContact(GUEST); return answer; };
+  assert.equal(await r.execute(r.prepare(button), ask(false), "t1"), null);
+  assert.equal(asked.title, "Send this tour request to the operator?");
+  assert.equal(page.tours.ledger.all().length, 0, "declined: nothing sent");
+  const receipts = await r.execute(r.prepare(button), ask(true), "t2");
+  assert.equal(receipts[0].result.ok, true, JSON.stringify(receipts[0].result));
+  assert.equal(page.tours.ledger.all().length, 1);
 });
