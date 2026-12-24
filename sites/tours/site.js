@@ -5,6 +5,7 @@
 // reviewDetails() below runs the page's own checks before a dialog opens.
 import { App } from "./js/app.js";
 import { CardPrivacy } from "./js/shared/core/card-privacy.js";
+import { labelChatTables } from "./js/shared/ui/chat-tables.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -60,6 +61,8 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      // Chat tables stack on a phone: each cell gets its column's name (look only).
+      labelChatTables(document.querySelector("#ns-msgs"));
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."

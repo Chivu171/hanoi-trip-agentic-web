@@ -191,6 +191,8 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .me-pulse { position: absolute; inset: -12px; border-radius: 50%; background: rgba(26, 115, 232, .25); animation: me-pulse 2s ease-out infinite; pointer-events: none; }
 @keyframes me-pulse { from { transform: scale(.4); opacity: 1; } to { transform: scale(1.4); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .me-pulse { animation: none; } }
+/* On a phone the pins are smaller, so pins a street apart overlap less. */
+@media (max-width: 900px) { .map-pin { min-width: 1.6rem; padding: .2rem .45rem; font-size: .72rem; } }
 .map-near-me { position: absolute; z-index: 2; top: calc(1rem + 10px); right: calc(clamp(1rem, 2vw, 1.5rem) + 10px); display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .8rem; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font-weight: 750; font-size: .85rem; box-shadow: 0 2px 8px rgba(0, 0, 0, .2); cursor: pointer; }
 .map-near-me:hover { background: var(--ink); color: #fff; transform: none; }
 .map-near-me[aria-pressed="true"] { background: #1a73e8; color: #fff; }
@@ -224,14 +226,14 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 .hero-credit a { color: inherit; }
 
 /* postcards */
-.postcards { padding: 2.6rem 0 .6rem; text-align: center; }
+.postcards { padding: 2.6rem 0 0; text-align: center; }
 .postcards h2 { margin: 0; font-size: clamp(1.6rem, 3vw, 2.2rem); font-style: italic; font-weight: 500; }
 .postcards h2::after { content: ""; display: block; width: 3.5rem; height: 2px; margin: .7rem auto 0; background: var(--hero-gold, #e9b44c); }
 .postcards-sub { margin: .6rem 0 0; color: var(--muted); font-size: .92rem; }
-.postcard-list { list-style: none; display: flex; gap: 1.8rem; margin: 0; padding: 1.6rem clamp(1rem, 4vw, 3rem) 2.4rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.postcard-list { list-style: none; display: flex; gap: 1.8rem; margin: 0; padding: 1.6rem clamp(1rem, 4vw, 3rem) 1.6rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin; }
 .postcard { flex: 0 0 220px; scroll-snap-align: center; transform: rotate(var(--tilt, 0deg)); transition: transform .3s ease; }
 .postcard:hover, .postcard:focus-within { transform: rotate(0deg) translateY(-6px) scale(1.04); }
-.postcard-hit { position: relative; display: flex; flex-direction: column; width: 100%; padding: 10px 10px 14px; border: 0; border-radius: 4px; background: #fffdf6; color: var(--ink); text-align: left; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 20px 32px -18px rgba(40, 25, 0, .55); }
+.postcard-hit { position: relative; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 10px 10px 14px; border: 0; border-radius: 4px; background: #fffdf6; color: var(--ink); text-align: left; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 20px 32px -18px rgba(40, 25, 0, .55); }
 .postcard-hit:hover { transform: none; }
 .postcard-hit::after { content: ""; position: absolute; top: 18px; right: 18px; width: 30px; height: 36px; border: 2px dashed rgba(255, 255, 255, .85); border-radius: 3px; }
 .postcard .photo img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 2px; }
@@ -444,6 +446,21 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: var(--a
 #agent-app .ns-msg { overflow-wrap: break-word; }
 #agent-app .ns-consent-actions { flex-wrap: wrap; }
 #agent-app .ns-consent-actions button { white-space: nowrap; }
+/* Stage 6 (docs/schedule.md): a compact chat frame for the screen recording. Look only. */
+#agent-app .ns-action-status { border-bottom: 1px solid var(--ns-border); background: var(--ns-panelbg); color: var(--ns-muted); }
+#agent-app .ns-consent { padding: 10px 12px; }
+#agent-app .ns-presentation { gap: 8px; }
+/* A reply with a table, and the trip board, use the chat's whole width. */
+#agent-app .ns-msg.bot:has(.ns-table-scroll) { max-width: 100%; align-self: stretch; }
+#agent-app .ns-rich th, #agent-app .ns-rich td { padding: 6px 8px; }
+#agent-app .ns-rich th { white-space: nowrap; }
+/* A widget that is only a button (each row of the trip board): one line, title left, button right. */
+#agent-app .ns-widget:has(> .ns-w-btn) { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 8px 12px; border-top-width: 1px; border-left: 3px solid var(--w, var(--ns-primary)); }
+#agent-app .ns-widget:has(> .ns-w-btn) > .ns-w-head { flex: 1 1 220px; min-width: 0; font-size: 14px; }
+#agent-app .ns-widget:has(> .ns-w-btn) > .ns-w-desc { order: 3; flex-basis: 100%; font-size: 12px; }
+#agent-app .ns-widget:has(> .ns-w-btn) > .ns-w-btn { padding: 6px 14px; font-size: 13px; white-space: nowrap; }
+#agent-app .ns-anode { padding: 6px 9px; }
+#agent-app .board-changed { font-size: 13px; }
 body > dialog h2 { margin: 0 0 12px; font: 700 1.25em system-ui, sans-serif; }
 body > dialog button { margin-right: 8px; }
 .assistant-review { max-width: 640px; width: 85%; max-height: 85vh; overflow: auto; border: 1px solid #888; border-radius: 12px; padding: 24px; font: 16px system-ui, sans-serif; }
@@ -455,6 +472,37 @@ body > dialog button { margin-right: 8px; }
 .assistant-review .assistant-decline { background: transparent; color: inherit; border: 1px solid currentColor; }
 @media (max-width: 760px) {
   .assistant-panels { grid-template-columns: 1fr; }
+  /* The header on two lines, not three: the name, then the model badge and Developer. */
+  #agent-app .ns-header { gap: 6px 10px; }
+  #agent-app .ns-title { flex: 1 1 100%; font-size: 16px; }
+  #agent-app .ns-llmbadge { margin-left: 0; font-size: 11px; }
+  #agent-app.ns-composed-app [data-ns-slot="chat"] { height: min(600px, 80vh); }
+  #agent-app .ns-msgs { padding: 10px 8px; }
+  #agent-app .ns-msg { max-width: 92%; }
+  /* The agents panel: two short cards a row; the addresses are in the Developer view. */
+  #agent-app .ns-agents { padding: 10px; gap: 8px; }
+  #agent-app #ns-anodes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #agent-app #ns-anodes .ns-anode { gap: 6px; }
+  #agent-app .ns-anode .ns-aaddr { display: none; }
+  #agent-app .ns-anode .ns-aicon { font-size: 15px; }
   .assistant-review dl { grid-template-columns: 1fr; gap: 0; }
   .assistant-review dd { margin-bottom: 8px; }
+}
+/* Chat tables on a phone: each row a small block, the head cells as labels, no sideways scroll.
+   shared/js/ui/chat-tables.js puts each column's name on its cells. The trip board's #, Day and
+   Time stay together on one bold line. */
+@media (max-width: 600px) {
+  #agent-app .ns-rich table, #agent-app .ns-rich tbody, #agent-app .ns-rich tr, #agent-app .ns-rich td { display: block; width: 100%; }
+  #agent-app .ns-rich thead { display: none; }
+  #agent-app .ns-rich tr { padding: 6px 0; border-bottom: 1px solid var(--ns-border); }
+  #agent-app .ns-rich td { border: 0; padding: 1px 0; }
+  #agent-app .ns-rich td:empty { display: none; }
+  #agent-app .ns-rich td[data-label]::before { content: attr(data-label) ": "; font-weight: 600; color: var(--ns-muted); }
+  #agent-app .ns-rich tr > td:first-child { font-weight: 700; }
+  #agent-app .ns-rich tr > td:first-child::before { content: none; }
+  #agent-app .ns-rich table.ns-numbered td:nth-child(-n+3) { display: inline; width: auto; font-weight: 700; margin-right: .4em; }
+  #agent-app .ns-rich table.ns-numbered td:nth-child(-n+3)::before { content: none; }
+  #agent-app .ns-rich table.ns-numbered td:nth-child(1)::after { content: "."; }
+  #agent-app .ns-rich table.ns-numbered td:nth-child(4) { margin-top: 2px; }
+  .risk-banner { padding: .8rem 1rem; }
 }
