@@ -499,3 +499,30 @@ test("stays form: never through the bridge, so a partner never shows this site's
   const loaded = await load();
   assert.match(loaded.network.getAgentSpec("stays_desk").instructions, /A result's askForm: render_cruse it unchanged; say what you assumed\./);
 });
+
+test("stays board: desk → stays_board → trip_board → render_cruse; the desk answers in prose and the board, with its button, reaches the chat", async () => {
+  freshPage();
+  const loaded = await load();
+  PartnerLedger.page.clear();
+  PartnerLedger.page.take({ phase: "note", kind: "agent_result", ...EATS_ANSWER });
+  const rows = [
+    { day: "2026-12-11", time: "14:00", place: "Lantern Lane House", site: "Hanoi Stays", why: "near the lake", people: 2, until: "2026-12-13" },
+    { day: "2026-12-12", time: "19:00", place: "Uu Dam Chay", site: "Hanoi Eats", why: "vegetarian" },
+  ];
+  const model = new ScriptedModel([
+    { tool: "stays_board", arguments: { request: "Fri 11 Dec 14:00; Lantern Lane House; Hanoi Stays; near the lake; 2 guests until 13 Dec\nSat 12 Dec 19:00; Uu Dam Chay; Hanoi Eats; vegetarian" } },
+    { tool: "website_trip_board", arguments: { rows } },
+    // The board agent passes the whole result it got, as its prompt says.
+    { tool: "render_cruse", get arguments() { return { presentation: model.toolResults(2)[0].result }; } },
+    { text: "The board is shown." },
+    { text: "Here is your plan: the board shows your stay and dinner." },
+  ]);
+  const ctx = context(loaded, await registry(), model, async () => true);
+  const result = await runAgent(ctx, ctx.frontMan, "Put it all in one plan", null, []);
+  assert.deepEqual(model.toolNames(1).filter((n) => n !== "render_cruse"), ["website_trip_board"], "the board agent has one website tool");
+  assert.ok(!model.toolNames(0).includes("website_trip_board"), "the desk asks stays_board instead");
+  assert.equal(result.text, "Here is your plan: the board shows your stay and dinner.");
+  const ids = result.presentation?.components.map((c) => c.id);
+  assert.deepEqual(ids, ["trip-board", "row-1"], JSON.stringify(result.presentationIssues ?? null));
+  assert.equal(result.presentation.components[1].action, `${BASE}/${NETWORK}#request_booking`);
+});

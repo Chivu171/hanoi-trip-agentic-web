@@ -558,3 +558,25 @@ test("footsteps board: Request seats opens the operator dialog; no sends nothing
   assert.equal(receipts[0].result.ok, true, JSON.stringify(receipts[0].result));
   assert.equal(page.tours.ledger.all().length, 1);
 });
+
+test("footsteps board: guide → footsteps_board → trip_board → render_cruse; the board with Request seats reaches the chat", async () => {
+  freshPage();
+  const loaded = await load();
+  PartnerLedger.page.clear();
+  const rows = [
+    { day: "2026-12-12", time: "08:00", place: "The 36 Streets on Foot", site: "Hanoi Footsteps", why: "walk", people: 2 },
+    { day: "2026-12-12", time: "afternoon", place: "Temple of Literature", site: "Hanoi Footsteps", why: "history" },
+  ];
+  const model = new ScriptedModel([
+    { tool: "footsteps_board", arguments: { request: "Sat 12 Dec 08:00; The 36 Streets on Foot; Hanoi Footsteps; walk; 2 people\nSat 12 Dec afternoon; Temple of Literature; Hanoi Footsteps; history" } },
+    { tool: "website_trip_board", arguments: { rows } },
+    { tool: "render_cruse", get arguments() { return { presentation: model.toolResults(2)[0].result }; } },
+    { text: "The board is shown." },
+    { text: "Your Saturday is on the board." },
+  ]);
+  const ctx = context(loaded, await registry(), model, async () => true);
+  const result = await runAgent(ctx, ctx.frontMan, "Show my Saturday as one plan", null, []);
+  assert.ok(!model.toolNames(0).includes("website_trip_board"));
+  assert.deepEqual(result.presentation?.components.map((c) => c.id), ["trip-board", "row-1"], JSON.stringify(result.presentationIssues ?? null));
+  assert.equal(result.presentation.components[1].label, "Request seats");
+});
