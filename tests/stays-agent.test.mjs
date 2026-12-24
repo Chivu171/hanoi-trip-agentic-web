@@ -438,7 +438,7 @@ test("stays board: a stay with guests and check-out gets Request this stay, whic
   assert.equal(button.arguments.guests, 2);
   const md = presentation.components[0].markdown;
   assert.match(md, /Hanoi Stays data \(dates and guests needed to request\)/);
-  assert.match(md, /\| Uu Dam Chay \| \[Hanoi Eats ↗\]\(http:\/\/\[::1\]:8003\/\) \| vegetarian \| Hanoi Eats's answer/);
+  assert.match(md, /\| Uu Dam Chay \| \[Hanoi Eats ↗\]\(http:\/\/\[::1\]:8003\/\?open=Uu\+Dam\+Chay&date=2026-12-11&time=19%3A00\) \| vegetarian \| Hanoi Eats's answer/);
 });
 
 test("stays board: the button opens the page's request dialog; no sends nothing, yes sends one request", async () => {

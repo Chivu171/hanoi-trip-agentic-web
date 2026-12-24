@@ -25,6 +25,7 @@ import { TourFilters } from "./ui/tour-filters.js";
 import { PlacesMode } from "./ui/places-mode.js";
 import { ToursMode } from "./ui/tours-mode.js";
 import { DetailRouter } from "./ui/detail-router.js";
+import { openFromLink } from "./shared/ui/deep-link.js";
 import { PlaceDetail } from "./ui/place-detail.js";
 import { TourDetail } from "./ui/tour-detail.js";
 import { describeTourRequest } from "./ui/tour-request-text.js";
@@ -136,6 +137,12 @@ async function start(doc) {
 
   byId("source-note").replaceChildren(sourceNote(placeData.source, "Places"), " ", sourceNote(tourData.source, "Tours"));
   refresh();
+  // A partner's trip board links here with ?open=<tour or sight>&date=: its own panel (a tour's
+  // with its request form).
+  openFromLink(params, {
+    resolve: (name) => { const tour = App.page.resolveTour(name); return tour.ok ? tour : App.page.resolvePlace(name); },
+    open: (found) => (found.tour ? router.openTour(found.tour.id, tourFilters.value()) : router.openPlace(found.place.id)),
+  });
 
   // The living itinerary: a calm banner when a tour request is at risk; it changes nothing.
   watchPlan(doc, { items: () => tourItems(ledger, tours), subscribe: (check) => ledger.onChange(check), Client: await bridgeClient() });

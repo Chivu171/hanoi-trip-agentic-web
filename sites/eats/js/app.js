@@ -25,6 +25,7 @@ import { EatsSearchBar } from "./ui/eats-search-bar.js";
 import { eateryCard } from "./ui/eatery-card.js";
 import { EateryDetail } from "./ui/eatery-detail.js";
 import { PlanList } from "./ui/plan-list.js";
+import { openFromLink } from "./shared/ui/deep-link.js";
 import { downloadText } from "./ui/download.js";
 import { cuisineSlug } from "./ui/eatery-art.js";
 import { watchPlan } from "./shared/ui/risk-banner.js";
@@ -144,6 +145,8 @@ async function start(doc) {
   // The assistant works through the same service, plan and "Near me" as the page.
   App.page = new EatsPage({ service, visitor: () => search.value().me ?? null, download: downloadText });
   started.resolve(App.page);
+  // A partner's trip board links here with ?open=<place>&date=&time=: that place's own drawer.
+  openFromLink(params, { resolve: (name) => App.page.resolve(name), open: (found) => detail.open(found.eatery.id) });
 
   // The living itinerary: a calm banner when a saved place is at risk; it changes nothing.
   watchPlan(doc, { items: () => eatsItems(service), subscribe: (check) => plan.onChange(check), Client: await bridgeClient() });

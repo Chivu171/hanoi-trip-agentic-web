@@ -110,10 +110,17 @@ export function privacyProblem(row, visitorSaid = []) {
   return "";
 }
 
-/** The partner's page: its own address on this machine or when deployed; a member not in sites.js → the hub. */
-export function partnerLink(network, location = globalThis.location) {
-  const key = Object.keys(SITES).find((k) => SITES[k].network === network) ?? "hub";
-  return siteUrl(key, location);
+/**
+ * The partner's page: its own address on this machine or when deployed, with ?open=<place> and the
+ * day, so the page opens that place's own detail (shared/js/ui/deep-link.js). A member not in
+ * sites.js → the hub, with nothing more.
+ */
+export function partnerLink(network, { place = "", date = "", time = "" } = {}, location = globalThis.location) {
+  const key = Object.keys(SITES).find((k) => SITES[k].network === network && k !== "hub") ?? "hub";
+  if (key === "hub" || !place) return siteUrl(key, location);
+  const day = key === "stays" ? { checkIn: date } : { date, ...(/^\d{2}:\d{2}$/.test(time) ? { time } : {}) };
+  const query = new URLSearchParams(Object.entries({ open: place, ...day }).filter(([, v]) => v)).toString();
+  return `${siteUrl(key, location)}?${query}`;
 }
 
 /** What the visitor typed in this chat, oldest first (the page's chat; none in Node). */
@@ -186,7 +193,9 @@ export class TripBoard {
       for (const answer of [...answers].reverse()) {
         const spelled = findIn(answer.text, row.place);
         if (!spelled) continue;
-        return kept.push({ ...base, own: false, place: cell(spelled), siteCell: `[${cell(answer.name)} ↗](${partnerLink(answer.network)})`,
+        // The link's text is the partner's name; the URL holds no bracket or space (Markdown).
+        const href = partnerLink(answer.network, { place: spelled, date, time: time.text }).replace(/[()]/g, encodeURIComponent);
+        return kept.push({ ...base, own: false, place: cell(spelled), siteCell: `[${cell(answer.name)} ↗](${href})`,
           source: `${cell(answer.name)}'s answer, ${clock(answer.at)}`, button: null });
       }
       return refuse(i, row, `not in an answer from ${cell(answers[0].name)} in this chat`);

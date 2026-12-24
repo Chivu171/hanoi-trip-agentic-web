@@ -28,6 +28,7 @@ import { ListingDetail } from "./ui/listing-detail.js";
 import { describeStayRequest } from "./ui/stay-request-text.js";
 import { StaysPage } from "./agent/stays-page.js";
 import { watchPlan } from "./shared/ui/risk-banner.js";
+import { openFromLink } from "./shared/ui/deep-link.js";
 import { stayItems } from "./living/stay-items.js";
 
 /**
@@ -113,6 +114,8 @@ async function start(doc) {
   // The assistant works through the same service and requests as the page.
   App.page = new StaysPage({ service });
   started.resolve(App.page);
+  // A partner's trip board links here with ?open=<homestay>&checkIn=: its own panel and request form.
+  openFromLink(new URLSearchParams(location.search), { resolve: (name) => App.page.resolveHomestay(name), open: (found) => openListing(found.listing.id) });
 
   // The living itinerary: a calm banner when a check-in day is at risk; it changes nothing.
   watchPlan(doc, { items: () => stayItems(ledger, listings), subscribe: (check) => ledger.onChange(check), Client: await bridgeClient() });

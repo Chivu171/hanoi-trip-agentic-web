@@ -62,7 +62,11 @@ test("trip board: a partner row keeps its source, its link and the partner's spe
   const out = TripBoard.build({ rows: [row({ place: "Hoa Lo Prison (1 Hoa Lo)", site: "Footsteps", time: "09:00" })], site: SITE, own, ledger: [FOOTSTEPS] });
   assert.equal(out.ok, true);
   const md = TripBoard.markdownOf(out.presentation);
-  assert.match(md, /\| Hỏa Lò Prison \| \[Hanoi Footsteps ↗\]\(http:\/\/127\.0\.0\.1:8002\/\) \| near your stay \| Hanoi Footsteps's answer, 09:42 \|/);
+  assert.match(md, /\| Hỏa Lò Prison \| \[Hanoi Footsteps ↗\]\(http:\/\/127\.0\.0\.1:8002\/\?open=[^)\s]+\) \| near your stay \| Hanoi Footsteps's answer, 09:42 \|/);
+  // The link opens that sight's own panel on Footsteps (?open=), with the day: nothing else.
+  const link = new URL(/\]\((http[^)]+)\)/.exec(md)[1]);
+  assert.deepEqual([...link.searchParams], [["open", "Hỏa Lò Prison"], ["date", "2026-12-11"], ["time", "09:00"]]);
+  assert.equal(partnerLink("hanoi_stays", { place: "Lantern Lane House", date: "2026-12-11" }), "http://localhost:8001/?open=Lantern+Lane+House&checkIn=2026-12-11");
   assert.doesNotMatch(md, /Hanoi Eats data/, "never labelled as this site");
   assert.equal(out.presentation.components.length, 1, "no button for a partner row");
   // A member not in sites.js links to the hub.

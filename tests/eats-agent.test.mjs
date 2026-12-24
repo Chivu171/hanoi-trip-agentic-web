@@ -662,7 +662,7 @@ test("eats board: a place to eat gets Save to my plan; the runtime keeps every b
   assert.deepEqual(button.arguments, { place: BUN_CHA.id, date: "2026-12-11", time: "19:00" });
   assert.equal(button.label, "Save to my plan");
   const md = presentation.components[0].markdown;
-  assert.match(md, /\| 1 \| Fri 11 Dec \| morning \| Temple of Literature \| \[Hanoi Footsteps ↗\]\(http:\/\/127\.0\.0\.1:8002\/\) \| history \| Hanoi Footsteps's answer, \d\d:\d\d \|/);
+  assert.match(md, /\| 1 \| Fri 11 Dec \| morning \| Temple of Literature \| \[Hanoi Footsteps ↗\]\(http:\/\/127\.0\.0\.1:8002\/\?open=Temple\+of\+Literature&date=2026-12-11\) \| history \| Hanoi Footsteps's answer, \d\d:\d\d \|/);
   assert.match(md, new RegExp(`\\| 2 \\| Fri 11 Dec \\| 19:00 \\| ${BUN_CHA.name}`));
   assert.ok(PartnerLedger.page.built.includes(md), "kept for the copy check");
 });
