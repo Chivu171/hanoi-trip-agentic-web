@@ -322,3 +322,26 @@ Chi tiết, sơ đồ và các bước quay video: [agent-directory.md](agent-di
 |---|---|---|---|
 | Hub (danh bạ) | `hanoi_directory` | `http://localhost:8000` | `https://hanoi-trip.hanoi-trip-agentic-web.workers.dev` |
 | Hanoi Events | `hanoi_events` | `http://127.0.0.1:8004` | `https://hanoi-events.hanoi-trip-agentic-web.workers.dev` (chưa deploy) |
+
+## 12. Lịch trình biết lo (24/12)
+
+Chi tiết, ngưỡng, sơ đồ và các bước quay video: [living-itinerary.md](living-itinerary.md).
+
+- **Hai nửa**, vì runtime chỉ chạy agent khi khách gửi tin: **code của trang** (không LLM) xem các mục
+  đã lưu trong 48 giờ tới khi trang mở, mỗi 30 phút và mỗi khi kho của site đổi; **agent** chỉ chạy khi
+  khách gửi tin nhắn mà nút "Ask for options" đặt sẵn. Trang không bao giờ tự lưu, đổi hay huỷ.
+- **Code chung** (`shared/js`): `core/plan-risk.js` (các kiểm tra, thuần), `core/risk-text.js` (chữ
+  trên dải báo, tin nhắn tiếng Anh/Việt), `core/plan-watch.js` (nhịp kiểm), `core/holiday-source.js`
+  (ngày lễ), `ui/risk-banner.js` (dải báo); `WeatherService.hourly`, `AirQualityService.hours`.
+  Mỗi site chỉ có `js/living/*-items.js` biến kho của nó thành mục.
+- **Ngày lễ** đến từ thành viên danh bạ có `"shares": ["day_info"]` trong `sites/hub/members.json`
+  (hôm nay là Hanoi Events), gọi `day_info` trong iframe ẩn qua `ActionBridgeClient` của runtime.
+  Ba site vẫn không nhắc tên thành viên nào (luật vào mạng ở mục 11). `members.json` có CORS (dev và
+  `_headers` của hub).
+- **Dữ liệu**: `setting` (`indoor`/`outdoor`) gõ tay có nguồn cho 15 điểm, trong dữ liệu mẫu cho 8
+  tour; quán ăn chỉ `outdoor` khi thẻ OSM rõ (4 quán).
+- **Action**: `search_eateries` thêm `noOutdoor`; `search_places indoorOnly` đọc `setting`; cả hai vẫn
+  là action đọc chia sẻ qua bridge. `save_to_plan` thêm `replaces` (một hộp xác nhận "Replace X with
+  Y?", cả hai hoặc không gì). Mỗi agent thêm một dòng lời dặn, trả bằng cách gọt chính site đó.
+- **Dự báo giả chỉ cho dev**: `LIVING_FORECAST=evening-rain npm run serve` chèn
+  `scripts/dev/forecast-stub.js` (ngoài `sites/`, không deploy).

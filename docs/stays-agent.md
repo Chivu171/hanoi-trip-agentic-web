@@ -314,3 +314,9 @@ hỏi tiếng Anh rồi trả lời tiếng Việt (SE3, SE11, SE12) — model, 
 nêu (`shared/js/core/card-privacy.js`, trong `site.js`), vì ở FS15 model chép tên khách lên thẻ gửi Stays.
 
 Trước deploy: `node scripts/partners.mjs --deploy` thay mọi URL đối tác ([deploy.md](deploy.md)).
+
+**Lịch trình biết lo (24/12, [living-itinerary.md](living-itinerary.md)):** trang Stays tự xem ngày nhận
+phòng của các yêu cầu còn giữ chỗ (từ giờ nhận phòng đến 21:00, mưa, không khí, rét hại, ngày lễ) và
+hiện dải báo. Đặt phòng không đổi; agent có thêm một dòng: "Rain or bad air on the check-in day: ask
+hanoi_footsteps for indoor sights near the homestay (or hanoi_eats for a place to eat)." Lời dặn 4.998
+ký tự.

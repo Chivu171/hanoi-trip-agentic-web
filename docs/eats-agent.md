@@ -426,3 +426,11 @@ Eats). Còn trượt: "trưa nay" không truyền giờ nên ban đêm báo đó
 không gọi tool (EA12) — model. Bước 3 (commit `d786674`): 13/16. Trang Eats cũng
 được bản sửa 10: thẻ có tên, email, số điện thoại khách tự nêu bị từ chối trước khi hiện.
 
+**Lịch trình biết lo (24/12, [living-itinerary.md](living-itinerary.md)):** trang Eats tự xem lịch ăn
+trong 48 giờ tới (mưa, không khí, rét hại chỉ cho quán biết chắc là ngoài trời; giờ mở cửa; ngày lễ)
+và hiện dải báo với nút "Ask for options". `search_eateries` có `noOutdoor` (bỏ 4 quán ngoài trời,
+kết quả ghi `setting: "outdoor"`), `save_to_plan` có `replaces`: một hộp xác nhận "Replace X with Y?",
+lưu quán mới và bỏ quán cũ, cả hai hoặc không gì. Một dòng lời dặn mới ("Plan at risk …"), trả bằng
+cách bỏ hai dòng mà tool đã tự nói ("Somewhere not a landmark … nearPlace", "A day before today cannot
+be saved") và rút gọn mô tả `near`, `nearPlace`, ngày và ba action ghi. Lời dặn 4.997 ký tự, một lượt
+gọi 15.832/16.000.

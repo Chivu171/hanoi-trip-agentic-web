@@ -110,7 +110,7 @@ sequenceDiagram
   participant H as Hub members.json
   participant B as Bridge của Events (iframe ẩn)
   P->>H: tải members.json (CORS mở)
-  H-->>P: thành viên mạng hanoi_events, địa chỉ của nó
+  H-->>P: thành viên có shares day_info, tên và địa chỉ
   P->>B: ActionBridgeClient, chỉ iframe ẩn, không mở cửa sổ
   P->>B: day_info hôm nay
   P->>B: day_info ngày mai
@@ -119,9 +119,11 @@ sequenceDiagram
   P->>P: đóng iframe
 ```
 
-- `shared/js/core/sites.js` cố ý không có Events (vào mạng không được đổi ba site), nên trang tìm
-  Events **lúc chạy** qua `members.json` công khai của danh bạ. "Nếu site đó tồn tại" được trả lời
-  lúc chạy.
+- `shared/js/core/sites.js` cố ý không có Events, và một test (luật vào mạng) cấm mọi file của ba
+  site nhắc tên Events, mạng hay địa chỉ của nó. Nên trang tìm **thành viên nào chia sẻ `day_info`**
+  lúc chạy, qua `members.json` công khai của danh bạ: mục của Events có `"shares": ["day_info"]`, và
+  dải báo ghi nguồn bằng chính `name` của thành viên đó. "Nếu site đó tồn tại" được trả lời lúc chạy;
+  một nguồn ngày lễ khác sau này vào mạng cũng chỉ bằng một mục.
 - Luôn hỏi **cùng ba ngày** (hôm nay, mai, ngày kia) cho mọi khách: câu hỏi không lộ ngày nào có kế
   hoạch.
 - Lỗi bất kỳ (hub tắt, không có thành viên, iframe quá 10 giây, ngày ngoài phạm vi của Events): không

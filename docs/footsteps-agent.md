@@ -417,3 +417,10 @@ không nêu Open-Meteo (F13), từ chối hộp thoại đặt tour mà nói đ�
 Hanoi Stays; nay trang từ chối thẻ có tên, email, số điện thoại khách tự nêu trước khi hiện thẻ
 (`shared/js/core/card-privacy.js`, `site.js`).
 
+**Lịch trình biết lo (24/12, [living-itinerary.md](living-itinerary.md)):** trang Footsteps tự xem các
+yêu cầu tour còn giữ chỗ trong 48 giờ tới (thời tiết chỉ cho tour ngoài trời) và hiện dải báo.
+`search_places indoorOnly` giữ tên và schema nhưng nay đọc `setting` gõ tay có nguồn (5 điểm trong nhà),
+thay cho đoán theo loại; kết quả thêm `settingNote`, tour trong nhà có `indoor: true`. Dòng lời dặn về
+mưa thành "Rain or bad air on a plan: indoor sights (indoorOnly), and ask hanoi_eats for a place to eat
+near the meeting point, not a street stall.", trả bằng dòng "Hours, seats: …" và ví dụ tour bình minh.
+Lời dặn 4.960 ký tự.
