@@ -85,3 +85,23 @@ test("weather: sunrise and sunset come as Hà Nội clock times", async () => {
   ]);
   assert.equal(new URL(fetchFn.urls[0]).searchParams.get("daily").split(",").slice(-2).join(), "sunrise,sunset");
 });
+
+test("weather: hour by hour for the plan checks, from the same service and cache rules", async () => {
+  const body = { hourly: {
+    time: ["2026-12-11T18:00", "2026-12-11T19:00"],
+    precipitation_probability: [40, 85], precipitation: [0.1, 3.2], temperature_2m: [17.5, 16.9], weather_code: [3, 63],
+  } };
+  const fetchFn = fakeFetch(body);
+  const weather = new WeatherService({ fetchFn });
+  const result = await weather.hourly({ date: "2026-12-11" });
+  assert.ok(result.ok);
+  assert.equal(result.source, WEATHER_SOURCE);
+  assert.deepEqual(result.hours[1], { time: "2026-12-11T19:00", rainChance: 85, rainMm: 3.2, temp: 16.9, code: 63 });
+  const url = new URL(fetchFn.urls[0]);
+  assert.equal(url.searchParams.get("hourly"), "precipitation_probability,precipitation,temperature_2m,weather_code");
+  assert.equal(url.searchParams.get("daily"), null);
+  await weather.hourly({ date: "2026-12-11" });
+  assert.equal(fetchFn.urls.length, 1, "kept for half an hour");
+  assert.equal((await new WeatherService({ fetchFn: fakeFetch({ error: true, reason: "x" }, 400) }).hourly({ date: "2026-12-11" })).ok, false);
+  assert.equal((await weather.hourly({ date: "2026-12-01" })).ok, false, "a past day is refused before any call");
+});

@@ -49,11 +49,27 @@ export class AirQualityService {
 
   /** {date, until?, near?: {lat, lng}} → {ok, days, source} or {ok: false, errors}. */
   async forDays({ date, until = date, near = Geo.LAKE } = {}) {
+    const got = await this.load({ date, until, near });
+    return got.ok ? ok({ days: AirQualityService.parse(got.data), source: AIR_SOURCE }) : got;
+  }
+
+  /**
+   * Hour by hour, for the plan checks (plan-risk.js): {date, until?, near?} → {ok, hours, source}.
+   * Hour: {time: "2026-12-24T09:00", usAqi, level, pm25}; usAqi null when the service gave none.
+   * Same call and cache as forDays.
+   */
+  async hours({ date, until = date, near = Geo.LAKE } = {}) {
+    const got = await this.load({ date, until, near });
+    return got.ok ? ok({ hours: AirQualityService.parseHours(got.data), source: AIR_SOURCE }) : got;
+  }
+
+  /** The service's raw answer, kept for half an hour: → {ok, data} or {ok: false, errors}. */
+  async load({ date, until, near }) {
     const errors = AirQualityService.check(date, until);
     if (hasErrors(errors)) return fail(errors);
     const url = AirQualityService.url({ date, until, near });
     const hit = this.cache.get(url);
-    if (hit && this.clock() - hit.at < CACHE_MS) return ok({ days: hit.days, source: AIR_SOURCE });
+    if (hit && this.clock() - hit.at < CACHE_MS) return ok({ data: hit.data });
     let data;
     try {
       const response = await this.fetchFn(url);
@@ -62,9 +78,8 @@ export class AirQualityService {
     } catch {
       return fail({ air: "We couldn't reach the air-quality service. Try again in a minute." });
     }
-    const days = AirQualityService.parse(data);
-    this.cache.set(url, { at: this.clock(), days });
-    return ok({ days, source: AIR_SOURCE });
+    this.cache.set(url, { at: this.clock(), data });
+    return ok({ data });
   }
 
   /** Dates must be from today to 6 days ahead, in order. */
@@ -90,6 +105,16 @@ export class AirQualityService {
       timezone: "Asia/Ho_Chi_Minh", start_date: date, end_date: until,
     });
     return `${API}?${params}`;
+  }
+
+  /** Open-Meteo's hourly columns → one object per hour. */
+  static parseHours(data) {
+    const h = data.hourly ?? {};
+    return (Array.isArray(h.time) ? h.time : []).map((time, i) => {
+      const aqi = typeof h.us_aqi?.[i] === "number" ? h.us_aqi[i] : null;
+      const pm = h.pm2_5?.[i];
+      return { time: String(time).slice(0, 16), usAqi: aqi, level: aqi === null ? "Unknown" : aqiLevel(aqi).level, pm25: typeof pm === "number" ? Math.round(pm) : null };
+    });
   }
 
   /** Open-Meteo's hourly columns → one object per day, the worst hour from 06:00 to 21:00. */

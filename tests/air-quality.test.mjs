@@ -72,3 +72,18 @@ test("air quality: errors in words, a dead network too; a day with no values say
   await service.forDays({ date: "2026-12-22" });
   assert.equal(fetchFn.urls.length, 1);
 });
+
+test("air quality: hour by hour for the plan checks, one call shared with forDays", async () => {
+  const fetchFn = fakeFetch(SAMPLE);
+  const air = new AirQualityService({ fetchFn });
+  const result = await air.hours({ date: "2026-12-22", until: "2026-12-23" });
+  assert.ok(result.ok);
+  assert.equal(result.source, AIR_SOURCE);
+  assert.equal(result.hours.length, SAMPLE.hourly.time.length);
+  const i = SAMPLE.hourly.us_aqi.findIndex((v) => typeof v === "number");
+  assert.deepEqual(result.hours[i], { time: SAMPLE.hourly.time[i], usAqi: SAMPLE.hourly.us_aqi[i], level: aqiLevel(SAMPLE.hourly.us_aqi[i]).level, pm25: Math.round(SAMPLE.hourly.pm2_5[i]) });
+  await air.forDays({ date: "2026-12-22", until: "2026-12-23" });
+  assert.equal(fetchFn.urls.length, 1, "the daily view reads the same kept answer");
+  const empty = await new AirQualityService({ fetchFn: fakeFetch({ hourly: { time: ["2026-12-22T09:00"], us_aqi: [null], pm2_5: [null] } }) }).hours({ date: "2026-12-22" });
+  assert.deepEqual(empty.hours, [{ time: "2026-12-22T09:00", usAqi: null, level: "Unknown", pm25: null }]);
+});

@@ -15,6 +15,8 @@ export const WMO = {
 
 const API = "https://api.open-meteo.com/v1/forecast";
 const DAILY = ["weather_code", "temperature_2m_max", "temperature_2m_min", "precipitation_probability_max", "precipitation_sum", "sunrise", "sunset"];
+/** Each hour's value is for the hour before it: rain stamped 19:00 fell from 18:00 to 19:00. */
+const HOURLY = ["precipitation_probability", "precipitation", "temperature_2m", "weather_code"];
 /** Open-Meteo forecasts today and the next 15 days. */
 export const FORECAST_DAYS = 16;
 const MAX_SPAN = 14;
@@ -42,9 +44,25 @@ export class WeatherService {
   async forecast({ date, until = date, near = Geo.LAKE } = {}) {
     const errors = WeatherService.check(date, until);
     if (hasErrors(errors)) return fail(errors);
-    const url = WeatherService.url({ date, until, near });
+    const got = await this.load(WeatherService.url({ date, until, near }), WeatherService.parse);
+    return got.ok ? ok({ days: got.value, source: WEATHER_SOURCE }) : got;
+  }
+
+  /**
+   * Hour by hour, for the plan checks (plan-risk.js): {date, until?, near?} → {ok, hours, source}.
+   * Hour: {time: "2026-12-24T19:00", rainChance, rainMm, temp, code}; a value left out is null.
+   */
+  async hourly({ date, until = date, near = Geo.LAKE } = {}) {
+    const errors = WeatherService.check(date, until);
+    if (hasErrors(errors)) return fail(errors);
+    const got = await this.load(WeatherService.url({ date, until, near, hourly: true }), WeatherService.parseHours);
+    return got.ok ? ok({ hours: got.value, source: WEATHER_SOURCE }) : got;
+  }
+
+  /** One call to the service, kept for half an hour: → {ok, value} or {ok: false, errors}. */
+  async load(url, parse) {
     const hit = this.cache.get(url);
-    if (hit && this.clock() - hit.at < CACHE_MS) return ok({ days: hit.days, source: WEATHER_SOURCE });
+    if (hit && this.clock() - hit.at < CACHE_MS) return ok({ value: hit.value });
     let data;
     try {
       const response = await this.fetchFn(url);
@@ -53,9 +71,9 @@ export class WeatherService {
     } catch {
       return fail({ weather: "We couldn't reach the forecast service. Try again in a minute." });
     }
-    const days = WeatherService.parse(data);
-    this.cache.set(url, { at: this.clock(), days });
-    return ok({ days, source: WEATHER_SOURCE });
+    const value = parse(data);
+    this.cache.set(url, { at: this.clock(), value });
+    return ok({ value });
   }
 
   /** Dates must be from today to 15 days ahead, in order, at most two weeks at once. */
@@ -70,9 +88,9 @@ export class WeatherService {
     return {};
   }
 
-  static url({ date, until, near }) {
+  static url({ date, until, near, hourly = false }) {
     const params = new URLSearchParams({
-      latitude: near.lat.toFixed(4), longitude: near.lng.toFixed(4), daily: DAILY.join(","),
+      latitude: near.lat.toFixed(4), longitude: near.lng.toFixed(4), ...(hourly ? { hourly: HOURLY.join(",") } : { daily: DAILY.join(",") }),
       timezone: "Asia/Ho_Chi_Minh", start_date: date, end_date: until,
     });
     return `${API}?${params}`;
@@ -93,6 +111,17 @@ export class WeatherService {
         sunrise: clock("sunrise", i), sunset: clock("sunset", i),
       };
     });
+  }
+
+  /** Open-Meteo's hourly columns → one object per hour. */
+  static parseHours(data) {
+    const h = data.hourly ?? {};
+    const value = (column, i) => (Array.isArray(h[column]) && typeof h[column][i] === "number" ? h[column][i] : null);
+    return (Array.isArray(h.time) ? h.time : []).map((time, i) => ({
+      time: String(time).slice(0, 16),
+      rainChance: value("precipitation_probability", i), rainMm: value("precipitation", i),
+      temp: value("temperature_2m", i), code: value("weather_code", i),
+    }));
   }
 
   /** "Thu 17 Dec: Light drizzle, 13–17°C, 87% chance of rain" */
