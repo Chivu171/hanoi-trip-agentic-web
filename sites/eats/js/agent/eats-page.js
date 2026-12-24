@@ -78,7 +78,7 @@ export class EatsPage {
    * Places to eat, nearest first (or the guide's picks first), with whether each is open at
    * the time asked for: "open", "closed" or "hours unknown".
    */
-  searchEateries({ query = "", cuisine = "", near = "", nearPlace = "", date = "", time = "", openOnly = false, vegetarian = false, sort = "near" } = {}) {
+  searchEateries({ query = "", cuisine = "", near = "", nearPlace = "", date = "", time = "", openOnly = false, vegetarian = false, noOutdoor = false, sort = "near" } = {}) {
     // 23/12: another site's assistant may write the whole ask in query ("Katinat coffee 17:00
     // Wed 23 Dec near Hỏa Lò Prison", "cf katinat"). The time, day and "coffee" come out of it,
     // so the place's name is what is searched, at the visitor's own time.
@@ -120,7 +120,7 @@ export class EatsPage {
     // A place asked for by name is shown even when it is closed or its hours are unknown:
     // "Is Phở Lâm open now?" needs Phở Lâm, with "hours unknown", not "nothing found".
     const byName = query.trim() !== "";
-    let { items } = this.service.search({ query, cuisine, vegetarian, open: openOnly && !byName, at, near: where.point, sort: sort === "picks" ? "picks" : "near" });
+    let { items } = this.service.search({ query, cuisine, vegetarian, noOutdoor, open: openOnly && !byName, at, near: where.point, sort: sort === "picks" ? "picks" : "near" });
     // When some names hold the words asked for ("Phê La"), leave out places that matched only
     // by scattered words ("Cà Phê Runam" by "Hoàn Kiếm Lake"): a small model lists all it gets.
     if (byName && items.some((item) => EateryFilter.relevance(item.eatery, query) > 0)) {
@@ -135,7 +135,7 @@ export class EatsPage {
     // "vegetarian" still asked for, show the nearest of those, and say so.
     let widened = "";
     if (byName && !items.length && (cuisine || vegetarian)) {
-      ({ items } = this.service.search({ query: "", cuisine, vegetarian, open: openOnly, at, near: where.point, sort: sort === "picks" ? "picks" : "near" }));
+      ({ items } = this.service.search({ query: "", cuisine, vegetarian, noOutdoor, open: openOnly, at, near: where.point, sort: sort === "picks" ? "picks" : "near" }));
       widened = `No place is called "${query}": these are the nearest ${[vegetarian ? "vegetarian" : "", cuisine].filter(Boolean).join(" ")} places instead. Say so.`;
     }
     const result = { total: items.length, items: items.slice(0, SEARCH_LIMIT) };
@@ -161,6 +161,7 @@ export class EatsPage {
         hours: OpeningHours.known(item.eatery.hours) ? OpeningHours.describeDay(item.eatery.hours, day, { nextDay: true }) : "not listed",
         ...(item.eatery.priceLevel ? { price: EateryFilter.priceSymbol(item.eatery.priceLevel) } : {}),
         ...(EateryFilter.vegetarian(item.eatery) ? { vegetarian: true } : {}),
+        ...(item.eatery.setting === "outdoor" ? { setting: "outdoor" } : {}),
         ...(item.eatery.summary ? { guide: firstSentence(item.eatery.summary) } : {}),
       })),
     };
@@ -207,25 +208,41 @@ export class EatsPage {
     return { ok: true, today, todayText: Calendar.format(today), entries, ...(check.length ? { check } : {}) };
   }
 
-  /** Would savePlace accept this? Changes nothing (the confirmation dialog's check). */
-  checkSave({ place, eateryId, date, time = "" }) {
+  /**
+   * Would savePlace accept this? Changes nothing (the confirmation dialog's check). With
+   * `replaces` (a place already in the plan that day: the living itinerary's swap), the new
+   * place takes its slot: both must check out, and `swapping` names the one that goes.
+   */
+  checkSave({ place, eateryId, date, time = "", replaces = "" }) {
     date = dayOf(date);
     const found = this.resolve(place ?? eateryId);
     if (!found.ok) return found;
     const check = this.service.checkSave({ eateryId: found.eatery.id, date, time });
     if (!check.ok) return refuse(check.errors);
-    return { ok: true, id: check.eatery.id, name: check.eatery.name, where: EateryLinks.where(check.eatery) ?? check.eatery.area, date, dateText: Calendar.format(date), time, replaces: check.existing ? check.existing.time || "no time" : null };
+    let swapping = null;
+    if (replaces) {
+      const old = this.resolveSaved(replaces, date);
+      if (!old.ok) return refuse({ replaces: `${old.reason} Nothing was saved or removed.` });
+      if (old.eatery.id !== check.eatery.id) {
+        const entry = this.service.checkRemove({ eateryId: old.eatery.id, date });
+        if (!entry.ok) return refuse(entry.errors);
+        swapping = { id: old.eatery.id, name: entry.entry.name, time: entry.entry.time };
+      }
+    }
+    return { ok: true, id: check.eatery.id, name: check.eatery.name, where: EateryLinks.where(check.eatery) ?? check.eatery.area, date, dateText: Calendar.format(date), time, replaces: check.existing ? check.existing.time || "no time" : null, swapping };
   }
 
-  savePlace({ place, eateryId, date, time = "" }) {
+  savePlace({ place, eateryId, date, time = "", replaces = "" }) {
     date = dayOf(date);
-    const found = this.resolve(place ?? eateryId);
-    if (!found.ok) return found;
-    const result = this.service.savePlace({ eateryId: found.eatery.id, date, time });
+    // All or nothing: every check first, then the save and the removal.
+    const check = this.checkSave({ place, eateryId, date, time, replaces });
+    if (!check.ok) return check;
+    const result = this.service.savePlace({ eateryId: check.id, date, time });
     if (!result.ok) return refuse(result.errors);
+    if (check.swapping) this.service.removePlace({ eateryId: check.swapping.id, date });
     const plan = this.planEntries();
     const saved = plan.find((entry) => entry.eateryId === result.entry.eateryId && entry.date === date);
-    return { ok: true, saved, changedTime: result.changed, plan };
+    return { ok: true, saved, changedTime: result.changed, ...(check.swapping ? { replaced: `${check.swapping.name}${check.swapping.time ? ` (${check.swapping.time})` : ""}` } : {}), plan };
   }
 
   /** Would removePlace find this entry? Changes nothing (the confirmation dialog's check). */

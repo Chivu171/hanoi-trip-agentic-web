@@ -9,17 +9,20 @@ export const OTHER = "Other";
 
 /**
  * Which places to eat match the guest's filters, and in what order.
- * Filters: {query, cuisine, priceLevels: [1, 2, 3, 4], vegetarian, open, at, near: {lat, lng}, sort}
+ * Filters: {query, cuisine, priceLevels: [1, 2, 3, 4], vegetarian, noOutdoor, open, at, near: {lat, lng}, sort}
  * `open` keeps places known to be open at `at` ({date, time}; no time: any time that day;
  * no `at`: now). Places whose hours nobody knows are left out by `open`, never guessed.
- * `openNow` is the older name for `open` and still works.
+ * `openNow` is the older name for `open` and still works. `noOutdoor` leaves out the places the
+ * data knows are outdoors (setting "outdoor": street stalls, seats outside only); the rest stay,
+ * as nobody knows they are indoors (docs/data-pipeline-eats.md 8.7).
  */
 export class EateryFilter {
-  static matches(eatery, { query = "", cuisine = "", priceLevels = [], vegetarian = false, open = false, openNow = false, at = null }) {
+  static matches(eatery, { query = "", cuisine = "", priceLevels = [], vegetarian = false, noOutdoor = false, open = false, openNow = false, at = null }) {
     if (query && !EateryFilter.mentions(eatery, query)) return false;
     if (cuisine && eatery.cuisine !== cuisine) return false;
     if (priceLevels.length && !priceLevels.includes(eatery.priceLevel)) return false;
     if (vegetarian && !EateryFilter.vegetarian(eatery)) return false;
+    if (noOutdoor && eatery.setting === "outdoor") return false;
     if ((open || openNow) && EateryFilter.isOpen(eatery, at) !== true) return false;
     return true;
   }

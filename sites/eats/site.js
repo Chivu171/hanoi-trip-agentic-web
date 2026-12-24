@@ -235,8 +235,13 @@ export class AssistantMount {
       // The dialog then opens the exact call, and the visitor decides.
       console.error("Could not add details to the confirmation dialog", error);
     }
+    // A swap (save_to_plan with replaces, docs/living-itinerary.md 5) says so in its title.
+    const swap = item.action === "save_to_plan" && details.Replaces
+      ? { title: `Replace ${details.Replaces} with ${details.Place}?`, sentence: "Both happen or neither: the new place is saved for that day and the old one comes off. Kept in this browser only; nothing is sent to either place.", confirm: "Replace it", decline: "Keep my plan" }
+      : {};
     return {
       ...AssistantMount.DIALOGS[item.action],
+      ...swap,
       details: details,
       refusal: details.refusal,
       exact: `${item.action} on ${item.origin} (${item.effect})\n${JSON.stringify(item.arguments, null, 2)}`,
@@ -260,6 +265,9 @@ export class AssistantMount {
         return { refusal: check.reason };
       }
       const details = { "Place": check.name, "Where": check.where, "Day": check.dateText, "Time": check.time || "No time set" };
+      if (check.swapping) {
+        details["Replaces"] = `${check.swapping.name}${check.swapping.time ? ` (${check.swapping.time})` : ""}`;
+      }
       if (check.replaces) {
         details["Already saved that day"] = `at ${check.replaces}; this changes the time`;
       }

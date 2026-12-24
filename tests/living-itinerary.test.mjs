@@ -407,3 +407,84 @@ test("living: the forecast stub is dev only: outside sites/, injected only with 
   const result = PlanRisk.check({ items: [STALL, HALF_DAY], hours: h.hours, air: (await air.hours({ date: "2026-12-24", until: "2026-12-26" })).hours, now: NOW });
   assert.deepEqual(result.risks.map((r) => RiskText.reason(r.reasons[0])), ["Rain likely: 85% chance, 3.2 mm around 19:00 (Open-Meteo).", "Air unhealthy: US AQI 175 at 07:00, PM2.5 98 µg/m³ (Open-Meteo, CAMS)."]);
 });
+
+// ── The agents' reads and the Eats swap ───────────────────────────────────────────────────
+
+async function pinSites() {
+  for (const site of ["eats", "tours", "stays"]) {
+    const { Calendar: C } = await import(`../sites/${site}/js/shared/core/calendar.js`);
+    C.fixedToday = NOW.date;
+    C.fixedNow = NOW.time;
+  }
+}
+
+test("living: Eats' noOutdoor drops exactly the 4 known outdoor places, shared through the bridge as a read", async () => {
+  await pinSites();
+  const { EateryFilter } = await import("../sites/eats/js/domain/eatery-filter.js");
+  assert.equal(EATERIES.filter((e) => !EateryFilter.matches(e, { noOutdoor: true })).length, 4);
+  assert.deepEqual(EATERIES.filter((e) => e.setting).map((e) => e.setting), ["outdoor", "outdoor", "outdoor", "outdoor"], "never \"indoor\"");
+  const bridge = await import("../sites/eats/bridge/bridge-actions.js");
+  const defs = [];
+  await bridge.registerActions({ register: (d) => defs.push(d) }, EATERIES);
+  const search = defs.find((d) => d.name === "search_eateries");
+  assert.equal(search.effect, "read");
+  assert.equal(search.inputSchema.properties.noOutdoor.type, "boolean");
+  const stall = await search.execute({ query: "Bánh Mỳ Patê" });
+  assert.equal(stall.places[0].setting, "outdoor", "results say which places are outdoors");
+  const near = await search.execute({ nearPlace: "Bánh Mỳ Patê", date: NOW.date, time: "19:00", openOnly: true, noOutdoor: true });
+  assert.ok(near.places.length > 0);
+  assert.ok(near.places.every((p) => p.setting !== "outdoor" && p.open === "open"));
+});
+
+test("living: Footsteps' indoorOnly reads the typed setting: the 5 indoor sights, notes in results", async () => {
+  await pinSites();
+  const bridge = await import("../sites/tours/bridge/bridge-actions.js");
+  const PLACES = JSON.parse(readFileSync(new URL("../sites/tours/data/places.json", import.meta.url), "utf8")).items;
+  const defs = [];
+  await bridge.registerActions({ register: (d) => defs.push(d) }, { places: PLACES, tours: TOURS });
+  const search = defs.find((d) => d.name === "search_places");
+  assert.equal(search.effect, "read");
+  const indoor = await search.execute({ indoorOnly: true, date: NOW.date });
+  assert.deepEqual(indoor.places.map((p) => p.name).sort(), ["Hỏa Lò Prison", "St Joseph's Cathedral", "Thăng Long Water Puppet Theatre", "Vietnam Museum of Ethnology", "Đồng Xuân Market"].sort());
+  assert.ok(indoor.places.every((p) => p.indoor === true));
+  assert.match(indoor.places.find((p) => p.name === "Vietnam Museum of Ethnology").settingNote, /garden/);
+  for (const place of PLACES) {
+    assert.ok(["indoor", "outdoor"].includes(place.setting), place.id);
+    assert.ok(place.sources.some((s) => s.fields.includes("setting") && /^https:\/\//.test(s.url)), `${place.id}: a source for its setting`);
+  }
+  assert.deepEqual(TOURS.map((t) => t.setting).filter((s) => s === "indoor").length, 2);
+  assert.ok(TOURS.every((t) => ["indoor", "outdoor"].includes(t.setting)));
+});
+
+test("living: Eats' save_to_plan with replaces swaps in one dialog, all or nothing", async () => {
+  await pinSites();
+  const { MemoryStorage } = await import("../sites/eats/js/shared/core/storage.js");
+  const { Repository } = await import("../sites/eats/js/shared/core/repository.js");
+  const { TripPlan } = await import("../sites/eats/js/domain/trip-plan.js");
+  const { EatsService } = await import("../sites/eats/js/services/eats-service.js");
+  const { EatsPage } = await import("../sites/eats/js/agent/eats-page.js");
+  const { App } = await import("../sites/eats/js/app.js");
+  const { AssistantMount } = await import("../sites/eats/site.js");
+  const plan = new TripPlan({ storage: new MemoryStorage() });
+  const page = new EatsPage({ service: new EatsService({ eateries: new Repository(EATERIES), plan }) });
+  App.page = page;
+  const stall = EATERIES.find((e) => e.name === "Bánh Mỳ Patê");
+  const other = EATERIES.find((e) => e.name.includes("Hương Liên")) ?? EATERIES.find((e) => !e.setting && e.area === "Old Quarter");
+  assert.ok(page.savePlace({ place: stall.id, date: NOW.date, time: "19:00" }).ok);
+  // The dialog: one confirmation that names both places.
+  const content = AssistantMount.dialogContent({ action: "save_to_plan", origin: "http://[::1]:8003", effect: "irreversible", arguments: { place: other.id, date: NOW.date, time: "19:00", replaces: "Bánh Mỳ Patê" } });
+  assert.equal(content.title, `Replace Bánh Mỳ Patê (19:00) with ${other.name}?`);
+  assert.equal(content.confirm, "Replace it");
+  assert.equal(content.details.Replaces, "Bánh Mỳ Patê (19:00)");
+  // A place not saved that day: refused, nothing saved or removed.
+  const wrong = page.savePlace({ place: other.id, date: NOW.date, time: "19:00", replaces: "Phở Thìn Lò Đúc" });
+  assert.equal(wrong.ok, false);
+  assert.deepEqual(plan.all().map((e) => e.eateryId), [stall.id]);
+  // The swap.
+  const done = page.savePlace({ place: other.id, date: NOW.date, time: "19:00", replaces: stall.id });
+  assert.equal(done.ok, true);
+  assert.equal(done.replaced, "Bánh Mỳ Patê (19:00)");
+  assert.deepEqual(plan.all().map((e) => [e.eateryId, e.time]), [[other.id, "19:00"]]);
+  // Without replaces the dialog is the usual one.
+  assert.equal(AssistantMount.dialogContent({ action: "save_to_plan", origin: "x", effect: "irreversible", arguments: { place: stall.id, date: NOW.date } }).title, "Save this place to your plan?");
+});
