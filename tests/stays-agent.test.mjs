@@ -473,6 +473,9 @@ test("stays form: no check-in or no guests on this page → one form for both, f
   assert.equal(form.submitLabel, "Show free rooms");
   assert.deepEqual(form.schema.required, ["checkIn", "guests"]);
   assert.ok(Object.values(form.schema.properties).every((f) => f.default === undefined), "nothing assumed");
+  // The result says to show the form, never to ask for the dates in words (live S1, S2).
+  assert.match(none.next, /render_cruse with askForm as the presentation, unchanged/);
+  assert.doesNotMatch(none.datesAssumed, /ask for their dates/);
   const { presentation, issues } = normalizePresentation(none.askForm, "t");
   assert.deepEqual(issues, []);
   assert.equal(presentation.components[0].kind, "form");
@@ -491,6 +494,8 @@ test("stays form: never through the bridge, so a partner never shows this site's
   const shared = await definitions.find((d) => d.name === "search_stays").execute({});
   assert.equal(shared.ok, true);
   assert.equal(shared.askForm, undefined);
+  assert.equal(shared.next, undefined);
+  assert.match(shared.datesAssumed, /ask for their dates/);
   const loaded = await load();
   assert.match(loaded.network.getAgentSpec("stays_desk").instructions, /A result's askForm: render_cruse it unchanged; say what you assumed\./);
 });

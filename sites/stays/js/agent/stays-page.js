@@ -112,8 +112,12 @@ export class StaysPage {
     const askForm = !this.bridged && (noDates || dates.guests === undefined) ? stayForm(dates, stay.stay) : null;
     return {
       ok: true, ...stayView(stay.stay), ...stay.assumed,
-      ...(askForm ? { askForm } : {}),
-      ...(noDates ? { datesAssumed: "No check-in day was given: these are free tonight, for 1 night. If the visitor named a day (\"tối mai\", \"thứ 6\"), search again with it as checkIn; else say so and ask for their dates." } : {}),
+      // With the form, the result says to show it, not to ask in words (live S1, S2: the model
+      // asked for the dates in text, as the old datesAssumed told it to).
+      ...(askForm ? { next: "Call render_cruse with askForm as the presentation, unchanged, and say what you assumed (tonight, 1 night, 2 guests). Do not ask for the dates or guests in words: the form asks.", askForm } : {}),
+      ...(noDates ? { datesAssumed: askForm
+        ? "No check-in day was given: these are free tonight, for 1 night. If the visitor named a day (\"tối mai\", \"thứ 6\"), search again with it as checkIn."
+        : "No check-in day was given: these are free tonight, for 1 night. If the visitor named a day (\"tối mai\", \"thứ 6\"), search again with it as checkIn; else say so and ask for their dates." } : {}),
       ...(from && homestays.length ? { near: from.name, nearest: `${homestays[0].name}, ${homestays[0].walk}` } : from ? { near: from.name } : {}),
       ...(unplaced ? { nearNotPlaced: `"${unplaced}" could not be placed: these are in the ${area} area. Say so.` } : {}),
       found: found.items.length, homestays,
