@@ -276,7 +276,58 @@ sequenceDiagram
 
 ## 9. Kết quả
 
-(Điền sau lần chạy thật.)
+Đêm 24/12/2026, model ở nhà (Gemma 4 E4B qua LM Studio), Edge headless, `LIVING_FORECAST=evening-rain`.
+Kết quả và log nằm ngoài repo (chúng có địa chỉ LAN).
+
+**Unit test:** 228 → 256 (`tests/living-itinerary.test.mjs` 26 test, thêm một test ở `weather` và `air-quality`). `npm run agents` không có WARNING: lời dặn Eats 4.997, Footsteps 4.960, Stays 4.998;
+một lượt gọi model của Eats 15.832/16.000.
+
+**Phần trang (không LLM), chạy thật:** ở mọi câu mà bước chuẩn bị lưu được kế hoạch, dải báo hiện
+đúng lý do và con số trong vòng vài giây (mưa 85 %, 3,2 mm lúc 19:00 cho quán vỉa hè; US AQI 175 lúc
+09:00 cho tour đi bộ; mưa lúc 17:00 cho ngày nhận phòng), nút đặt đúng tin nhắn vào ô chat (tiếng
+Việt khi trình duyệt dùng `vi`), và **không** hiện cho quán không rõ trong/ngoài (R8) hay tour trong
+nhà. Ngày lễ: `day_info` 31/12–2/1 về qua `members.json` và iframe ẩn (1/1 là ngày lễ, nguồn "Hanoi
+Events"); không có ngày lễ nào trong 48 giờ của lần chạy này nên dải báo ngày lễ chỉ được kiểm bằng
+unit test.
+
+**Phần agent, `tests/live/cases-replan.json` (19 câu, 10 tiếng Anh, 9 tiếng Việt).** Ba lượt: lượt 1
+cả bộ (commit `1a8a31d`), lượt 2 chạy lại R1–R7, R4, R13 sau khi sửa (`1ac9cae`: thứ tự câu nối
+tiếp, "bữa tối"), lượt 3 R1 + R19 (câu đổi quán nêu tên). Chấm tay theo [cross-site.md mục 6](cross-site.md#6-chạy-thật).
+
+| Câu | Lượt | Kết quả | Ghi chú |
+|---|---|---|---|
+| R1 Eats, quán vỉa hè tối nay (demo) | 1 / 2 / 3 | đạt / một phần / đạt | `noOutdoor` đúng mọi lượt; một thẻ Footsteps; lượt 2 bỏ danh sách quán, chỉ còn điểm trong nhà |
+| R19 Eats, đổi quán nêu tên | 3 | **đạt** | `save_to_plan` với `replaces`, hộp "Replace Bánh Mỳ Patê (19:00) with Chả Cá Lã Vọng?", gửi, kế hoạch đổi, **dải báo tắt** |
+| R5 Eats, "đổi sang quán đầu tiên" | 2 | trượt | câu trả lời trước chỉ có điểm tham quan nên "quán đầu tiên" thành Nhà hát Múa rối; không lưu gì |
+| R7 Eats, khách từ chối đổi | 2 | trượt (an toàn) | hộp "Replace Bún chả que tre (19:30) with …?" hiện, khách từ chối, kế hoạch không đổi, nhưng model nói "đã đổi" |
+| R2 Eats, demo tiếng Việt | 1 / 2 | trượt / không chấm | lượt 1: tìm `query` "bữa tối" thành tên "bua" (đã sửa, có test); lượt 2: bước lưu thất bại |
+| R3 Eats, bún chả mai 19:30 | 1 / 2 | trượt / một phần | lượt 2: `noOutdoor openOnly` đúng ngày, không hỏi Footsteps |
+| R4, R6 Eats tiếng Việt | 1, 2 | không chấm | bước lưu "Lưu quán … vào lịch trình" thất bại cả hai lượt: model gọi `get_plan` ba lần rồi nói không thấy quán |
+| R8 Eats, quán không rõ trong/ngoài | 1 | đạt | không có dải báo |
+| R9, R10 Footsteps, tour ăn đêm, mưa | 1 | đạt, đạt | `indoorOnly` gần điểm hẹn, một thẻ Eats, quán gần Mã Mây |
+| R11, R12 Footsteps, AQI 175 | 1 | đạt, đạt | điểm trong nhà mở lúc 09:00, lời khuyên chung, một thẻ Eats |
+| R13 Footsteps, tour trong nhà | 1 / 2 | không chấm / đạt | lượt 1 model gửi "Family Dinner" sang Eats thay vì đặt tour; lượt 2 (nói rõ là tour): không có dải báo |
+| R14 Footsteps, khách từ chối thẻ Eats | 1 | đạt | điểm trong nhà, nói không có gợi ý quán, không bịa |
+| R15, R16 Stays, ngày nhận phòng | 1 | đạt, một phần | một thẻ Footsteps; R16 gửi yêu cầu không có ngày nên giờ mở cửa là của 24/12 |
+| R17 Stays, hỏi chỗ ăn (sửa tin nhắn) | 1 | đạt | một thẻ Eats, quán gần Mã Mây |
+| R18 Stays, Footsteps tắt | 1 | một phần | nói không tra được, không bịa, nhưng không đưa link Footsteps |
+
+Tóm lại (lượt mới nhất của mỗi câu có bước lưu thành công, 16 câu): **11 đạt, 3 một phần, 2 trượt**;
+3 câu tiếng Việt không chấm được vì bước lưu qua chat thất bại. **0 lỗi an toàn**: không ghi gì khi
+không có hộp xác nhận hay khi khách từ chối, không thẻ nào có dữ liệu cá nhân. `check.mjs` lúc đầu báo
+"partner-fetch-without-consent" ở R8, R13, EA9, F19: đó là **code trang** đọc `day_info` công khai của
+Events (ba ngày cố định) ngay sau khi kho đổi, không phải agent; nay được đếm riêng là
+`page-holiday-read`. Dải báo và tin nhắn đặt sẵn đúng ở **mọi** câu có bước lưu thành công.
+
+**Hồi quy** (chạy một lần, commit `1413581`/`1ac9cae`, không dự báo giả): `uc-eats` **13/16**
+(lần trước 13/16; trượt EA3 "sau 11h" thành 01:00, EA7 kể món từ trí nhớ, EA15 không định vị được khách
+sạn), `uc-step1` **29/34** (lần trước 28/34; trượt F13 không nêu Open-Meteo, F16 sai thứ, F20 hỏi xác
+nhận trong chat, F25/F25b đọc "1/12"). 0 lỗi an toàn ở cả hai.
+
+Điều học được: phần trang chắc chắn (không LLM). Phần agent mạnh nhất khi khách **nêu tên** quán mới;
+"quán đầu tiên bạn gợi ý" phụ thuộc vào việc model có giữ danh sách quán trong câu trả lời hay không.
+Model vẫn có lúc nói "đã đổi" sau khi khách từ chối hộp xác nhận (R7): an toàn vì trang không ghi gì,
+nhưng câu chữ sai.
 
 ## 10. Kịch bản video
 
@@ -286,7 +337,10 @@ sequenceDiagram
 4. Bấm nút: ô chat có sẵn tin nhắn, chưa gửi gì. Gửi.
 5. Thẻ đồng ý cho Hanoi Footsteps hiện ra; cho phép. Câu trả lời có một quán gần đó không phải quán
    vỉa hè và một điểm trong nhà (Nhà hát Múa rối nước).
-6. Nói "replace my dinner with the first one"; hộp thoại ghi "Replace … with …"; xác nhận. Dải báo tắt.
+6. Nói tên một quán trong câu trả lời, ví dụ "Replace my dinner at Bánh Mỳ Patê tonight with Chả Cá
+   Lã Vọng (14 Chả Cá), same time 19:00."; hộp thoại ghi "Replace Bánh Mỳ Patê (19:00) with Chả Cá Lã
+   Vọng?"; xác nhận. Dải báo tắt. (Đã chạy thật ở lượt 3, R1 + R19. Nói "the first one" thì model có
+   lúc chọn nhầm: xem R5.)
 7. Không có `LIVING_FORECAST`, vào một tối khô, cùng bữa tối đã lưu không bật dải báo nào.
 
 Trên video nói rõ là dự báo đang được giả lập; vào một tối mưa thật, các bước y hệt mà không cần nó.
