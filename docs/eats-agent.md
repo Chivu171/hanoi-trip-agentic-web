@@ -434,3 +434,13 @@ lưu quán mới và bỏ quán cũ, cả hai hoặc không gì. Một dòng l�
 cách bỏ hai dòng mà tool đã tự nói ("Somewhere not a landmark … nearPlace", "A day before today cannot
 be saved") và rút gọn mô tả `near`, `nearPlace`, ngày và ba action ghi. Lời dặn 4.997 ký tự, một lượt
 gọi 15.832/16.000.
+
+**Ghi chú 24/12 (giai đoạn 6, bảng chuyến đi CRUSE):** thêm action đọc `trip_board` (chỉ ở trang,
+không qua bridge): mỗi dòng của Eats có nút "Save to my plan" (mở hộp `save_to_plan` của trang), hai
+dòng trở lên cùng ngày có thêm "Save all n to my plan" (`save_day_to_plan`). `plan_food_day` của trang
+trả sẵn `board` cho ngày ăn, vì model 4B hay tự viết bảng Markdown (chạy thật E1). Dòng PRESENTATION
+mới: "Plan over sites or days: website_trip_board. A board from it or in a result: render_cruse with it
+unchanged, never your own table." Trả bằng cách rút gọn mô tả `search_eateries`, `plan_food_day`,
+`get_plan`, `get_eatery`, hai action lưu, `export_plan`, `PLACE`, `DATE`, `NEAR`, `NEAR_PLACE` và hai
+cụm trong lời dặn. Lời dặn 4.987 ký tự, một lượt gọi 15.936/16.000. Xem
+[cruse-trip-board.md](cruse-trip-board.md).

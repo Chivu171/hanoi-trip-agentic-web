@@ -320,3 +320,15 @@ phòng của các yêu cầu còn giữ chỗ (từ giờ nhận phòng đến 2
 hiện dải báo. Đặt phòng không đổi; agent có thêm một dòng: "Rain or bad air on the check-in day: ask
 hanoi_footsteps for indoor sights near the homestay (or hanoi_eats for a place to eat)." Lời dặn 4.998
 ký tự.
+
+**Ghi chú 24/12 (giai đoạn 6, bảng chuyến đi CRUSE và form):** `trip_board` trên Stays: dòng homestay
+có đủ số khách và ngày trả phòng có nút "Request this stay", mở thẳng hộp gửi yêu cầu của trang (khách
+gõ tên, email ở đó), không qua `stays_bookings`: việc tách agent là để model không đặt nhầm, ở đây chính
+khách bấm. `search_stays` của trang (không qua bridge) trả `askForm` khi khách chưa nói ngày đến hoặc số
+khách: một form "Your stay" thay cho ba câu hỏi. Lời dặn thêm "Plan over sites or days: … A result's
+askForm: render_cruse it unchanged; say what you assumed.", trả bằng câu trùng "Never ask for their name
+or email: the booking window asks." (dòng Names đã nói), "compare prices" và một ví dụ ngắn hơn. Lời dặn
+4.977 ký tự (sau khi thêm agent con). Xem [cruse-trip-board.md](cruse-trip-board.md).
+Sau hai lượt chạy thật (model gọi `trip_board` nhưng bỏ bước `render_cruse`), bảng do agent con
+`stays_board` làm: một website tool (`trip_board`), lời dặn sáu dòng; agent chính hỏi nó "with every row,
+never your own plan" và runtime hiện widget của agent con.

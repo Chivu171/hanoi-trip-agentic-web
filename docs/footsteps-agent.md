@@ -424,3 +424,14 @@ thay cho đoán theo loại; kết quả thêm `settingNote`, tour trong nhà c�
 mưa thành "Rain or bad air on a plan: indoor sights (indoorOnly), and ask hanoi_eats for a place to eat
 near the meeting point, not a street stall.", trả bằng dòng "Hours, seats: …" và ví dụ tour bình minh.
 Lời dặn 4.960 ký tự.
+
+**Ghi chú 24/12 (giai đoạn 6, bảng chuyến đi CRUSE):** `trip_board` trên Footsteps: dòng tour có số
+người có nút "Request seats" (mở hộp gửi yêu cầu tour của trang); điểm tham quan không có nút. Trang
+đọc `?open=<tour hoặc điểm>&date=` để mở đúng chi tiết khi bảng của site khác liên kết tới. Dòng lời
+dặn "Use render_cruse only when a choice helps." thành "Plan over sites or days: website_trip_board,
+then render_cruse with its presentation unchanged.", trả bằng "(not hotels; …)" → "(booked on its
+page)" và bỏ "phở" trong danh sách quán. Lời dặn 4.978 ký tự (sau khi thêm agent con). Xem
+[cruse-trip-board.md](cruse-trip-board.md).
+Sau hai lượt chạy thật (model gọi `trip_board` nhưng bỏ bước `render_cruse`), bảng do agent con
+`footsteps_board` làm: một website tool (`trip_board`), lời dặn sáu dòng; agent chính hỏi nó "with every row,
+never your own plan" và runtime hiện widget của agent con.

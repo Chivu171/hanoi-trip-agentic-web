@@ -345,3 +345,37 @@ Chi tiết, ngưỡng, sơ đồ và các bước quay video: [living-itinerary.
   Y?", cả hai hoặc không gì). Mỗi agent thêm một dòng lời dặn, trả bằng cách gọt chính site đó.
 - **Dự báo giả chỉ cho dev**: `LIVING_FORECAST=evening-rain npm run serve` chèn
   `scripts/dev/forecast-stub.js` (ngoài `sites/`, không deploy).
+
+## 13. Bảng chuyến đi CRUSE và khung chat gọn (giai đoạn 6, 24/12)
+
+Chi tiết, schema, sơ đồ và các bước quay video: [cruse-trip-board.md](cruse-trip-board.md).
+
+- **Code của trang dựng bảng, model chỉ chuyển.** Action đọc `trip_board` (chỉ ở trang, không có
+  trong `bridge/`) trên Eats, Stays, Footsteps nhận các dòng `{day, time, place, site, why, people?,
+  until?}`, kiểm từng dòng rồi trả một `presentation` (một `report` có bảng Markdown, và một `action`
+  cho mỗi dòng của site có hộp xác nhận). Model gọi `render_cruse` với presentation đó. Vì model không
+  được biết ref của action, nút do code gắn: ref lấy từ `register()` trong `site-actions.js`.
+- **Agent con làm bảng** trên Stays và Footsteps (`stays_board`, `footsteps_board`): một website tool
+  (`trip_board`), lời dặn sáu dòng; nó gọi `render_cruse`, và runtime giữ widget của agent con khi agent
+  chính trả lời bằng chữ. Lý do: model 4B gọi `trip_board` nhưng hay bỏ bước chuyển (chạy thật 24/12).
+  Kết quả của `trip_board` chính là một presentation, nên đưa nguyên kết quả cũng hiện được.
+- **Nút mở hộp xác nhận của chính trang** (`engine.onActionConfirm` = `AssistantMount.review`): Eats
+  `save_to_plan` / `save_day_to_plan`, Stays `request_booking`, Footsteps `request_tour_booking`.
+  Điểm tham quan và dòng đối tác không có nút.
+- **Dòng đối tác** chỉ được nhận khi địa điểm có trong câu trả lời đối tác đã gửi qua thẻ đồng ý
+  trong chat này: `shared/js/core/partner-ledger.js` nghe `agent_result` trên bus trace của engine
+  (chỉ trong bộ nhớ, xoá khi New chat). Ô Site là liên kết `?open=<tên>&date=…` sang trang đối tác,
+  trang đó mở đúng chi tiết của nó (`shared/js/ui/deep-link.js`).
+- **Riêng tư**: dòng có email, số điện thoại, tên khách tự giới thiệu hay mã `HS-`/`HF-` bị loại, và
+  không hiện lại dữ liệu đó. Trang ghi một dòng nếu model sửa bảng khi chuyển (kiểm tra bản chuyển).
+- **Eats**: `plan_food_day` của trang trả sẵn `board` cho ngày ăn (model 4B hay tự viết bảng
+  Markdown thay vì gọi tool). **Stays**: `search_stays` của trang trả `askForm` (một form ngày đến,
+  số đêm, số khách) khi khách chưa nói ngày hoặc số khách. Cả hai không bao giờ qua bridge.
+- **Sau cú bấm**: `shared/js/ui/receipt-line.js` thay bong bóng biên nhận JSON của runtime bằng một
+  dòng chữ của trang ("Saved to your plan: …"). Runtime không sửa.
+- **Khung chat** (chỉ CSS và code trình bày): dòng "website actions connected" tách khỏi tin nhắn,
+  trả lời có bảng dùng cả bề ngang, widget chỉ có nút gọn một dòng; trên điện thoại header hai dòng,
+  khung agent hai cột, bảng xếp từng dòng (`shared/js/ui/chat-tables.js` gắn nhãn cột). Ảnh trước/sau:
+  `tests/live/shots.mjs`.
+- **Ngân sách**: mỗi site trả phần thêm bằng cách gọt chữ của chính nó; Eats một lượt gọi 15.936/16.000
+  ký tự, lời dặn `eats_guide` 4.987, `stays_desk` 4.977, `footsteps_guide` 4.978 (giới hạn 5.000).

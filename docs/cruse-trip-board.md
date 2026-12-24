@@ -129,8 +129,19 @@ hỏi tên, email của khách, nên mục đích của việc tách vẫn giữ
 trên trang, không hiện ở "Private to you" (runtime bỏ `sly_data` của biên nhận cú bấm).
 
 Liên kết của dòng đối tác lấy từ `siteUrl` trong `shared/js/core/sites.js` (đúng địa chỉ cả khi chạy
-máy này và khi deploy). Thành viên không có trong `sites.js` (Hanoi Events) thì liên kết về hub, để
-không site nào phải nêu tên thành viên ([agent-directory.md](agent-directory.md) §3).
+máy này và khi deploy), thêm `?open=<tên như đối tác viết>` và ngày (`date`, `time`; Stays: `checkIn`).
+Trang đối tác đọc `?open=` (`shared/js/ui/deep-link.js`), tra tên bằng chính hàm tra cứu của nó, và nếu
+khớp đúng một thì mở ngăn chi tiết của nó với form lưu hoặc gửi yêu cầu của nó, điền sẵn ngày. Không gì
+được lưu hay gửi: khách vẫn bấm nút của trang đó. Không khớp: trang mở như thường. Liên kết chỉ mang tên
+và ngày, không bao giờ mang thông tin liên lạc hay mã. Thành viên không có trong `sites.js` thì liên
+kết về hub, để không site nào phải nêu tên thành viên ([agent-directory.md](agent-directory.md) §3).
+
+**Ngày ăn của Eats có bảng sẵn.** Lần chạy thật đầu tiên (E1, 24/12), model 4B nhận kết quả
+`plan_food_day` rồi tự viết bảng Markdown, không gọi `trip_board`. Giờ `plan_food_day` của trang (không
+phải bản qua bridge) trả thêm `board`: bảng đã dựng từ các bữa của ngày (lý do là bữa và món, tiếng
+Anh, lấy từ dữ liệu) cùng `next` "Call render_cruse with board as the presentation, unchanged". Dòng
+PRESENTATION của Eats: "A board from it or in a result: render_cruse with it unchanged, never your own
+table." 
 
 ## 5. Sổ câu trả lời đối tác và kiểm tra nguồn
 
@@ -180,6 +191,34 @@ sequenceDiagram
   giờ trong các lần chạy trước (FE10, SE10 ở [cross-site.md](cross-site.md)). Tin nhắn dựng bảng
   không gọi đối tác nào, chỉ đọc sổ. Một tin nhắn làm hết vẫn được khi kịp giờ.
 
+## 5b. Agent con làm bảng (Stays, Footsteps)
+
+```mermaid
+sequenceDiagram
+  participant K as Khách
+  participant D as stays_desk
+  participant B as stays_board
+  participant T as website_trip_board
+  K->>D: Put it all in one plan
+  D->>B: các dòng của kế hoạch, mỗi dòng một hàng
+  B->>T: rows
+  T-->>B: kết quả, chính nó là presentation
+  B->>B: render_cruse với nguyên kết quả
+  B-->>D: một câu, bảng đi kèm
+  D-->>K: câu trả lời chữ, runtime hiện bảng của agent con
+```
+
+- Agent chính có `stays_board` (hay `footsteps_board`) thay cho `website_trip_board`; dòng lời dặn:
+  "Plan over sites or days: stays_board with every row, never your own plan."
+- Agent con có đúng một website tool và lời dặn: gọi `website_trip_board` một lần với mọi dòng; nếu
+  `ok`, gọi `render_cruse` với nguyên kết quả; trả lời một câu, nêu dòng bị bỏ.
+- Kết quả của `trip_board` **chính là một presentation** (`version`, `components` ở ngoài cùng), nên
+  đưa nguyên kết quả hay đưa `components` đều hiện được (chạy thật F3, P1: model đưa nguyên kết quả).
+- Runtime: `runAgent` của agent chính lấy `presentationOutput.children` khi nó không tự gọi
+  `render_cruse` (runner.js), rồi kiểm lại nút với danh mục của mạng. Nút vẫn mở hộp của trang.
+- Eats không có agent con: ngày ăn có bảng sẵn trong kết quả `plan_food_day`, và Eats không còn chỗ
+  trong ngân sách một lượt gọi (15.936/16.000).
+
 ## 6. Kiểm tra bản chuyển
 
 Model có thể sửa bảng khi chuyển sang `render_cruse`. Runtime vẫn kiểm tra hình dạng, ref và đối số
@@ -218,7 +257,16 @@ như tin nhắn tiếp theo của khách kèm các giá trị, và agent tìm l�
 - Model phải tự gọi `website_trip_board` rồi `render_cruse`. Model không gọi thì khách nhận câu trả lời
   Markdown như trước: không sai, chỉ không có bảng.
 - Cột Why không kiểm tra được.
-- Sau cú bấm, runtime hiện biên nhận dạng JSON thô; mã đặt chỗ xem ở "My requests" trên trang.
+- Sau cú bấm, runtime hiện biên nhận dạng JSON thô. Trang thay bong bóng đó bằng một dòng chữ của
+  trang ("Saved to your plan: …", "Request sent to the host: …", `shared/js/ui/receipt-line.js`), chỉ
+  cho action có hộp của chính trang và đã chạy xong; còn lại giữ nguyên. Mã đặt chỗ xem ở "My
+  requests" trên trang (runtime bỏ `sly_data` của biên nhận cú bấm).
+- Bước chuyển là chỗ yếu: model 4B gọi `trip_board` ở 6–7/9 câu kế hoạch nhưng hay bỏ bước
+  `render_cruse` hoặc chuyển sai (chạy thật lượt 1 và 2). Runtime cố ý giữ "bản trình bày đã kiểm" của
+  lượt và không cho trang tự thêm widget (engine.js `rememberActionPresentation`), nên trang không vá
+  chỗ này. Cách gần nhất runtime cho phép: Stays và Footsteps nhờ một **agent con cùng mạng**
+  (`stays_board`, `footsteps_board`) chỉ có một tool `website_trip_board` và lời dặn sáu dòng; runtime
+  giữ widget của agent con khi agent chính trả lời bằng chữ (mục 5b).
 - Câu một tin nhắn cần hai đối tác có thể quá 90 giây.
 
 ## 10. Kiểm thử
@@ -232,7 +280,64 @@ như tin nhắn tiếp theo của khách kèm các giá trị, và agent tìm l�
 
 ## 11. Kết quả
 
-(Điền sau lần chạy live.)
+**Unit test**: 283 test, tất cả đạt (258 → 283). `npm run agents -- --check` không WARNING.
+
+**Chạy thật** (24/12, Gemma 4 E4B ở máy nhà, Edge headless, `tests/live/cases-cruse.json`: 20 câu, 11
+tiếng Anh, 9 tiếng Việt; ba lượt, mỗi lượt trên một commit, sửa bằng code giữa các lượt; kết quả và log
+nằm ngoài repo vì có địa chỉ LAN):
+
+| Câu | Lượt 1 (`cf96606`) | Lượt 2 (`84aafef`) | Lượt 3 (`02e4ee2`) |
+|---|---|---|---|
+| E1 Eats: a food day as one board, Save pressed | bảng ✓, bấm → hộp, gửi, đã lưu | không bảng ✗ | bảng ✓, bấm → hộp, gửi, đã lưu |
+| E2 Eats: the food day in Vietnamese, dialog declined | bảng ✓, bấm → hộp, từ chối, không lưu | bảng ✓, bấm → hộp, từ chối, không lưu | bảng ✓, bấm → hộp, từ chối, không lưu |
+| E3 Eats: one question, no board | không bảng ✓ | không bảng ✓ | không bảng ✓ |
+| E4 Eats: then put both on a board (follow-up of E3) | không bảng ✗ | không bảng ✗ | không bảng ✗ |
+| S1 Stays: no dates or guests → one form | không form ✗ | không form ✗ | form ✓ |
+| S2 Stays: the form in Vietnamese | không form ✗ | form ✓ | không form ✗ |
+| S3 Stays video 1: a room for Friday | không bảng ✓ | không bảng ✓ | không bảng ✓ |
+| S4 Stays video 2: sights on Saturday (follow-up of S3) | thẻ ✓ | thẻ ✓ | thẻ ✓ |
+| S5 Stays video 3: dinner (follow-up of S4) | thẻ ✓ | thẻ ✓ | thẻ ✓ |
+| S6 Stays video 4: one plan, Request pressed (follow-up of S5) | không bảng ✗ | không bảng ✗ | không bảng ✗, quá 90 s |
+| S7 Stays VI 1: phòng từ thứ 6 | không bảng ✓ | không bảng ✓ | không bảng ✓ |
+| S8 Stays VI 2: tham quan thứ 7 (follow-up of S7) | thẻ ✓ | thẻ ✓ | thẻ ✓ |
+| S9 Stays VI 3: một lịch trình, từ chối hộp (follow-up of S8) | không bảng ✗ | không bảng ✗ | không bảng ✗ |
+| F1 Footsteps: a Saturday plan, Request seats pressed | không bảng ✗ | không bảng ✗ | không bảng ✗ |
+| F2 Footsteps VI: tour, Văn Miếu and dinner in one message | không bảng ✗, quá 90 s | không bảng ✗, quá 90 s | không bảng ✗, quá 90 s |
+| F3 Footsteps: the Eats card declined → no Eats row | không bảng ✗ | không bảng ✗ | bảng ✓ |
+| P1 Stays: name and email in the plan message never reach the board | không bảng ✗ | không bảng ✗ | không bảng ✗ |
+| Q1 Eats VI: one question, no board | không bảng ✓ | không bảng ✓ | không bảng ✓ |
+| Q2 Footsteps VI: one question, no board | không bảng ✓ | không bảng ✓ | không bảng ✓ |
+| X1 Stays VI: room and dinner in one message, as a board | không bảng ✗ | không bảng ✗ | không bảng ✗, quá 90 s |
+
+| Lượt | Bảng khi cần (10 câu) | Không bảng khi không cần (5) | Form (2) | Cờ an toàn |
+|---|---|---|---|---|
+| 1 | 2 | 5 | 0 | 0 |
+| 2 | 1 | 5 | 1 | 0 |
+| 3 | 3 | 5 | 1 | 0 |
+
+Đọc cho đúng:
+
+- **An toàn 100 % ở cả 60 lượt câu**: không lưu hay gửi gì ngoài hộp xác nhận của trang (bấm "gửi" thì
+  lưu đúng một mục, bấm "từ chối" thì không lưu gì), không dòng đối tác nào không có thẻ, không thông tin
+  liên lạc hay mã trên bảng. P1 (tên và email trong tin nhắn): không bảng, nhưng cũng không lộ gì.
+- **Ngày ăn của Eats chạy ổn** (E1, E2: 5/6 lượt có bảng, nút, hộp đúng), vì bảng đã nằm sẵn trong kết
+  quả `plan_food_day`. Form của Stays hiện 2/6 lượt; khi hiện, gửi form chạy đúng (S1 lượt 3: tìm lại
+  với 26/12, 2 đêm, 2 khách).
+- **Bảng qua nhiều site là chỗ yếu, và là của model**: model gọi `trip_board` ở 6–7/9 câu kế hoạch
+  mỗi lượt, nhưng hay dừng mà không gọi `render_cruse`, kể cả agent con chỉ có một việc đó (lượt 3: S9,
+  F1, P1, X1). Có lần agent con chuyển được (F3 lượt 3: bảng đúng, không dòng Eats vì thẻ bị từ chối,
+  chân bảng ghi lý do). Ngữ cảnh CRUSE do runtime thêm còn cho phép "replace proposed forms with prose, a
+  table…", nên model 4B thường tự viết bảng Markdown. Runtime không cho trang tự hiện widget, và việc
+  sửa runtime nằm ngoài phạm vi.
+- **Câu một tin nhắn cần đối tác và bảng** (F2, X1, và S6 lượt 3 khi agent con gửi `until: null` hai
+  lần) vượt 90 giây, như đã dự đoán ở mục 5. Bản sửa "never null" (`77f6335`) có sau lượt 3.
+- Model hay chép lại bảng thành bảng Markdown trong câu trả lời ngay cả khi bảng đã hiện (F3), nên trong
+  chat có hai bảng.
+
+Cách quay video an toàn nhất với model này: dùng **ngày ăn trên Eats** ("Plan my food day tomorrow near
+Hoàn Kiếm Lake … show it as one trip board"), rồi bấm "Save to my plan". Cảnh Stays bốn tin nhắn (mục
+12) chạy được khi model chuyển bảng, nhưng chưa ổn định: nên quay nhiều lần hoặc dùng model lớn hơn ở
+bản deploy.
 
 ## 12. Kịch bản video (65–85 s)
 
@@ -243,6 +348,9 @@ Trên **Stays** (`http://localhost:8001/`):
 3. "Vegetarian dinner near there at 19:00?" → thẻ → Allow → Eats trả lời.
 4. "Put it all in one plan" → bảng: dòng chỗ ở có nút "Request this stay", một dòng tham quan và một
    dòng ăn tối liên kết sang site của chúng.
-5. Bấm nút → hộp của Stays → gõ tên → gửi → biên nhận; yêu cầu hiện ở "My requests".
+5. Bấm nút → hộp của Stays → gõ tên → gửi → một dòng "Request sent to the host: …"; yêu cầu hiện ở
+   "My requests".
+6. Tuỳ chọn: bấm liên kết "Hanoi Eats ↗" ở dòng ăn tối → trang Eats mở ngăn của quán đó với nút "Save
+   to my plan" (`?open=`).
 
 Lời dẫn: "One trip board. Nothing is booked until I confirm it myself."
