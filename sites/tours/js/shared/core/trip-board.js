@@ -187,6 +187,8 @@ export class TripBoard {
         if (!found?.ok) return refuse(i, row, found?.reason || `not found in ${site.name}`);
         return kept.push({ ...base, own: true, place: cell(found.place), siteCell: site.name, source: found.source ?? `${site.name} data`, button: found.button ?? null, found });
       }
+      // "near Hoàn Kiếm Lake" is where, not a place (live S6, 24/12: it matched Eats' answer).
+      if (/^(near|around|by|gan|quanh|ben|canh)\b/.test(fold(row.place).trim())) return refuse(i, row, "not a place's name");
       const answers = ledger.filter((e) => sameSite(row.site, { name: e.name, network: e.network }));
       if (!answers.length) return refuse(i, row, `${cell(row.site)} has not answered in this chat`);
       // The newest answer that names the place wins.
@@ -210,7 +212,9 @@ export class TripBoard {
       ...kept.map((r) => `| ${r.n} | ${Calendar.short(r.date)} | ${r.time.text} | ${r.place} | ${r.siteCell} | ${r.why} | ${r.source} |`),
       "",
       `Checked by ${site.name} at ${clock(now)}. Partner rows come only from their answers in this chat. The buttons open this site's own dialog: nothing is saved or sent until you confirm.`];
-    if (leftOff.length) lines.push("", `Not on the board: ${leftOff.map((l) => `${l.place} (${cell(l.reason)})`).join("; ")}.`);
+    // The footer keeps each reason short; the whole reason goes back to the model in left_off.
+    const short = (text) => (text.length > 90 ? `${text.slice(0, 89).trimEnd()}…` : text);
+    if (leftOff.length) lines.push("", `Not on the board: ${leftOff.map((l) => `${short(l.place)} (${short(cell(l.reason))})`).join("; ")}.`);
     const components = [{ kind: "report", id: BOARD_ID, title: "Your trip board", markdown: lines.join("\n") }];
     for (const r of kept) {
       if (!r.button) continue;

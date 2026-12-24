@@ -87,6 +87,9 @@ test("trip board: a partner row with no answer from it, or a place not in the an
   ], site: SITE, own, ledger: [FOOTSTEPS] });
   assert.equal(out.shown, 1);
   assert.deepEqual(out.left_off.map((l) => l.reason), ["Hanoi Stays has not answered in this chat", "not in an answer from Hanoi Footsteps in this chat"]);
+  // "near …" is where, not a place, even when the partner's answer says it.
+  const vague = TripBoard.build({ rows: [row({ place: "near Hỏa Lò", site: "Hanoi Footsteps" }), row()], site: SITE, own, ledger: [FOOTSTEPS] });
+  assert.deepEqual(vague.left_off.map((l) => l.reason), ["not a place's name"]);
   // A partner's place cannot pass as this site's own.
   const posing = TripBoard.build({ rows: [row({ place: "Hỏa Lò Prison", site: "Hanoi Eats" })], site: SITE, own, ledger: [FOOTSTEPS] });
   assert.equal(posing.ok, false);
