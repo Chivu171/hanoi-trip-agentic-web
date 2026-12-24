@@ -43,6 +43,7 @@
     "phone": { "type": ["string", "null"] },
     "website": { "type": ["string", "null"] },
     "vegetarian": { "enum": ["only", "yes", "some", "no", null] },
+    "setting": { "enum": ["outdoor"] },
     "sources": {
       "type": "array",
       "minItems": 1,

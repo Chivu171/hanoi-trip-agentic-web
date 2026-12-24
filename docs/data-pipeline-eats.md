@@ -665,7 +665,31 @@ bộ tính xa thêm 15 m để ưu tiên phố chính). Trang ghi "Near Phố Ch
 number listed. On or just off …", và "Open in Google Maps" tìm theo tên quán + phố + quận thay vì
 chỉ thả ghim vào toạ độ.
 
-### 8.7. Các trường còn lại
+### 8.7. Ngoài trời (`setting`, 24/12)
+
+Cho [lịch trình biết lo](living-itinerary.md): quán ngoài trời thì mưa mới là rủi ro. Chỉ ghi
+`"setting": "outdoor"` khi thẻ OSM nói **rõ** ([sources/osm.mjs](../scripts/data/sources/osm.mjs)
+`settingOf`), còn lại **bỏ trống** (không biết). **Không bao giờ** ghi `"indoor"`.
+
+| Thẻ OSM | `setting` |
+|---|---|
+| `street_vendor=yes` | `outdoor` |
+| `indoor_seating=no` và `outdoor_seating` = `yes` / `sidewalk` / `terrace` / `veranda` | `outdoor` (chỉ có chỗ ngồi ngoài) |
+| `outdoor_seating=yes` một mình | không biết: quán có cả ghế trong nhà |
+| `indoor_seating=no, outdoor_seating=no` (vd Mixue) | không biết: quầy mang đi, không phải chỗ ngồi ngoài |
+| tên có "vỉa hè" | không biết: "Chay Vỉa Hè" (Tây Hồ) được gắn `indoor_seating=yes, outdoor_seating=no` |
+
+Trong bản gốc 17/12 (3.395 phần tử): `outdoor_seating=yes` 157, `no` 74, `sidewalk|terrace|veranda`
+4; `indoor_seating=yes` 43, `no` 2; `street_vendor=yes` 3. Kết quả: **4 quán** (Bánh Mỳ Patê ở phố
+cổ, Bún cá rô đồng Hải Dương ở Cầu Giấy, Bún chả que tre ở Tây Hồ: bán rong; Tuhu Bread ở Thanh
+Xuân: chỉ ghế ngoài). Ít, và nói thẳng: cờ này trung thực, không rộng. Quán không rõ thì trang
+không báo mưa và `search_eateries noOutdoor` vẫn giữ nó.
+
+Dựng lại 24/12 bằng `npm run data -- --offline --out=data/build/eateries.json` từ các bản gốc
+17/12 (cần cả `osm-streets-2026-12-17.json`): trước khi thêm trường, file dựng lại **giống hệt**
+file đã commit; sau khi thêm, chỉ khác đúng 4 trường `setting`.
+
+### 8.8. Các trường còn lại
 
 - `location`: làm tròn 6 chữ số thập phân (khoảng 10 cm), cho file nhỏ hơn.
 - `sources`: lấy từ `provenance`. `lastedit` chỉ giữ khi có (Wikivoyage).
@@ -686,6 +710,7 @@ Schema mà file schema dùng, nên không cần thư viện.
 - Toạ độ trong khung Hà Nội: vĩ độ 20,9–21,2, kinh độ 105,7–106,0.
 - Giờ dạng `HH:MM` từ `00:00` đến `23:59`, hoặc `24:00`. Có đủ 7 ngày.
 - `vegetarian` thuộc `only` / `yes` / `some` / `no` / `null`.
+- `setting`, nếu có, chỉ là `outdoor` (trường tuỳ chọn, ngoài 20 trường bắt buộc).
 - Mỗi nguồn có `name`, `ref`, `url` (https), `license` (ODbL-1.0 hoặc CC-BY-SA-4.0).
 
 Quán sai schema **không được ghi**. Báo cáo in số lượng và lý do của 10 quán đầu tiên. Lần này 0

@@ -91,6 +91,7 @@ của pipeline Eats.
 | `official` | Giờ và vé đọc trên trang chính thức: `url`, `pageDate` (ngày ghi trên trang), `checkedAt` (ngày mình đọc) |
 | `skip` | Bỏ một nguồn mình thấy sai, kèm lý do |
 | `handWritten` | Giờ, vé, toạ độ viết tay trước đây. Chỉ dùng khi không nguồn nào có, và khi đó điểm bị đánh dấu chưa xác minh |
+| `setting`, `settingNote`, `settingSource` | (24/12) `indoor` hoặc `outdoor`: nơi **phần lớn** chuyến thăm diễn ra, gõ tay; ghi chú khi có ngoại lệ; trang đã đối chiếu (Wikipedia, Wikidata hoặc Wikivoyage). Dùng cho `search_places indoorOnly` và [lịch trình biết lo](living-itinerary.md) |
 
 Từ trang chính thức **chỉ lấy sự kiện** (giờ, giá), không chép câu chữ: câu chữ có bản quyền, sự
 kiện thì không.
@@ -150,6 +151,7 @@ Ba luật nhỏ, đều có test:
 | `verified` | `true` khi không còn gì viết tay |
 | `checkedAt` | Ngày đọc trang chính thức |
 | `website`, `wikidata` | Link chính thức, mã Wikidata |
+| `setting`, `settingNote` | `"indoor"` / `"outdoor"`, và ghi chú; nguồn có `fields: ["setting"]`. 5 trong nhà (Hỏa Lò, chợ Đồng Xuân, Nhà thờ Lớn, Bảo tàng Dân tộc học, Múa rối nước), 10 ngoài trời. Tour mẫu có `setting` ngay trong `tours.json` (6 ngoài trời, 2 trong nhà) |
 
 Giờ từ nguồn có dạng `{ "mon": [["08:00", "17:00"]], …, "sun": [] }`; giờ viết tay giữ dạng cũ
 `{ "default": …, "byWeekday": … }`. `OpeningHours` của trang đọc được cả hai.

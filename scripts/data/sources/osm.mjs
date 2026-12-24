@@ -42,6 +42,21 @@ function address(tags) {
 
 const VEGETARIAN = { only: "only", yes: "yes", limited: "some", no: "no" };
 
+/** Values of outdoor_seating that mean seats outside. */
+const OUTSIDE_SEATS = ["yes", "sidewalk", "terrace", "veranda"];
+
+/**
+ * "outdoor" only when the tags say so clearly: a street vendor, or seats outside and none
+ * inside. Anything else is unknown (null), never "indoor": outdoor_seating=yes alone means
+ * the place has seats outside as well, and names ("vỉa hè") are not evidence
+ * (docs/data-pipeline-eats.md, "Ngoài trời").
+ */
+export function settingOf(tags) {
+  if (tags.street_vendor === "yes") return "outdoor";
+  if (tags.indoor_seating === "no" && OUTSIDE_SEATS.includes(tags.outdoor_seating)) return "outdoor";
+  return null;
+}
+
 /** Raw Overpass JSON (text or object) → source records in the pipeline's common shape. */
 export function parse(raw) {
   const data = typeof raw === "string" ? JSON.parse(raw) : raw;
@@ -71,6 +86,7 @@ export function parse(raw) {
       phone: clean(tags.phone ?? tags["contact:phone"]),
       website: clean(tags.website ?? tags["contact:website"]),
       vegetarian: VEGETARIAN[tags["diet:vegetarian"]] ?? null,
+      setting: settingOf(tags),
       closed: isClosed(tags),
       checkDate: clean(tags.check_date ?? tags["survey:date"]),
       tagCount: Object.keys(tags).length,

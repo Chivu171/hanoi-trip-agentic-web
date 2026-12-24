@@ -129,6 +129,7 @@ export function combine(records) {
     phone: prefer(ordered, "osm", "phone"),
     website: prefer(ordered, "osm", "website"),
     vegetarian: prefer(ordered, "osm", "vegetarian"),
+    setting: prefer(ordered, "osm", "setting"),
     priceText: prefer(ordered, "wikivoyage", "priceText"),
     summary: prefer(ordered, "wikivoyage", "summary"),
     headings: wv?.headings ?? [],

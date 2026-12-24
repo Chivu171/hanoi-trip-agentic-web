@@ -49,6 +49,8 @@ export function normalize(record, { locate, addresses = {} }) {
     phone: record.phone,
     website: record.website,
     vegetarian: record.vegetarian,
+    // Only "outdoor" is ever known (sources/osm.mjs settingOf); unknown leaves the field out.
+    ...(record.setting ? { setting: record.setting } : {}),
     sources: record.provenance.map(({ lastedit, ...p }) => (lastedit ? { ...p, lastedit } : p)),
   };
 }
