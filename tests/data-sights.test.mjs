@@ -30,7 +30,7 @@ const WIKIVOYAGE = wikivoyage.parse({ page: "Hanoi", revid: 7, sections: {
 
 const SOURCES = { wikidata: WIKIDATA, osm: OSM, wikivoyage: WIKIVOYAGE };
 const seed = (extra) => ({
-  id: "x", name: "X", nameVi: "X", category: "History", address: "Hoàn Kiếm", minutes: 30, summary: "s", tips: [],
+  id: "x", name: "X", nameVi: "X", category: "History", address: "Hoàn Kiếm", minutes: 30, setting: "outdoor", summary: "s", tips: [],
   handWritten: { hours: { default: [["09:00", "10:00"]] }, ticket: 1000, location: { lat: 21.0, lng: 105.8 } },
   ...extra,
 });
@@ -113,6 +113,7 @@ test("data sights: a sight outside Hà Nội or with a bad shape is not written"
   assert.deepEqual(problems({ ...good, location: { lat: 10.77, lng: 106.7 } }), ["location outside Hà Nội"]);
   assert.ok(problems({ ...good, ticket: 1.5 }).includes("ticket is not a whole number of đồng"));
   assert.ok(problems({ ...good, hours: { mon: [["8", "17"]] } }).includes("hours window is not [HH:MM, HH:MM]"));
+  assert.ok(problems({ ...good, setting: null }).includes("setting is not indoor or outdoor"));
 });
 
 test("data sights: the built places.json says where each fact came from", async () => {

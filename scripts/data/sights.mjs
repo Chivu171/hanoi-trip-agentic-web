@@ -48,6 +48,9 @@ export function ticketFrom(text) {
 
 const hoursOf = (text, { english = false } = {}) => (text ? parseOpeningHours(english ? fromEnglish(text) : text, { additive: english }) : null);
 
+/** The licence of the page a sight's setting was checked on. */
+const SETTING_LICENSES = { Wikipedia: "CC-BY-SA-4.0", Wikidata: "CC0-1.0", Wikivoyage: "CC-BY-SA-4.0" };
+
 /**
  * One sight from the seed and what the sources say about it.
  * → { item, checked: { hours, ticket, location } } where each checked value names the source.
@@ -111,6 +114,9 @@ export function buildSight(seed, { wikidata: wd, osm, wikivoyage: wv }) {
   }
   const website = official?.url ?? data?.website ?? elements.find((e) => e.website)?.website ?? null;
 
+  // setting: typed by hand in the seed, with the page it was checked on.
+  if (seed.settingSource) use(seed.settingSource.name, seed.settingSource.url, SETTING_LICENSES[seed.settingSource.name] ?? "facts", "setting");
+
   const checked = { hours: hoursFrom, ticket: ticketFrom_, location: locationFrom };
   const item = {
     id: seed.id,
@@ -125,6 +131,8 @@ export function buildSight(seed, { wikidata: wd, osm, wikivoyage: wv }) {
     ticket,
     ticketText,
     minutes: seed.minutes,
+    setting: seed.setting ?? null,
+    ...(seed.settingNote ? { settingNote: seed.settingNote } : {}),
     tips: seed.tips,
     website,
     wikidata: seed.wikidata ?? null,
@@ -143,6 +151,7 @@ export function problems(item) {
   if (!(lat > HANOI.south && lat < HANOI.north && lng > HANOI.west && lng < HANOI.east)) out.push("location outside Hà Nội");
   if (!item.hours || typeof item.hours !== "object") out.push("no hours");
   if (!Number.isInteger(item.ticket) || item.ticket < 0) out.push("ticket is not a whole number of đồng");
+  if (!["indoor", "outdoor"].includes(item.setting)) out.push("setting is not indoor or outdoor");
   for (const window of Object.values(item.hours ?? {}).flatMap((v) => (Array.isArray(v) ? v : Object.values(v ?? {}).flat()))) {
     if (!Array.isArray(window) || !/^\d\d:\d\d$/.test(window[0]) || !/^\d\d:\d\d$/.test(window[1])) { out.push("hours window is not [HH:MM, HH:MM]"); break; }
   }

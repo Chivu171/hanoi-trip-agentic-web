@@ -89,6 +89,7 @@
    "ticket": 0,
    "ticketText": null,
    "minutes": 60,
+   "setting": "outdoor",
    "tips": [
     "Come at 6 am for tai chi and dancing groups.",
     "Friday to Sunday evenings the streets around the lake close to traffic."
@@ -109,6 +110,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Ho%C3%A0n_Ki%E1%BA%BFm_Lake",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]
@@ -136,6 +145,8 @@
    "ticket": 50000,
    "ticketText": null,
    "minutes": 40,
+   "setting": "outdoor",
+   "settingNote": "Small temple halls; the bridge and the islet are open to the sky.",
    "tips": [
     "The red bridge is best photographed from the lake's north shore."
    ],
@@ -155,6 +166,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Ng%E1%BB%8Dc_S%C6%A1n_Temple",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]
@@ -218,6 +237,8 @@
    "ticket": 70000,
    "ticketText": "70,000 ₫; 35,000 ₫ for students; free under 16",
    "minutes": 75,
+   "setting": "outdoor",
+   "settingNote": "Courtyards between open-sided halls.",
    "tips": [
     "Arrive at opening time to beat tour groups.",
     "Students in graduation gowns visit in spring for photos."
@@ -247,6 +268,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]
@@ -310,6 +339,7 @@
    "ticket": 50000,
    "ticketText": "50,000 ₫ (from 1 Jan 2024); half price for students and 60+; free under 16",
    "minutes": 60,
+   "setting": "indoor",
    "tips": [
     "The audio guide is worth it.",
     "Some evenings there is a night tour; check at the gate."
@@ -339,6 +369,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/H%E1%BB%8Fa_L%C3%B2_Prison",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]
@@ -392,6 +430,8 @@
    "ticket": 0,
    "ticketText": "Free",
    "minutes": 90,
+   "setting": "outdoor",
+   "settingNote": "The queue is outside; the viewing hall is indoors.",
    "tips": [
     "Closed Mondays and Fridays, and for maintenance for a few weeks most autumns.",
     "No bags, cameras or phones in use inside."
@@ -429,6 +469,14 @@
      "fields": [
       "location"
      ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Ho_Chi_Minh_Mausoleum",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
+     ]
     }
    ]
   },
@@ -455,6 +503,7 @@
    "ticket": 0,
    "ticketText": "Free",
    "minutes": 20,
+   "setting": "outdoor",
    "tips": [
     "Combine with the mausoleum and the Presidential Palace grounds next door."
    ],
@@ -482,6 +531,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/One_Pillar_Pagoda",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]
@@ -545,6 +602,8 @@
    "ticket": 100000,
    "ticketText": "100,000 ₫ (from 1 Jan 2025); 50,000 ₫ for students and 60+; free under 16",
    "minutes": 90,
+   "setting": "outdoor",
+   "settingNote": "Mostly open grounds, with some exhibition halls.",
    "tips": [
     "Don't miss the D67 bunker under the old French building."
    ],
@@ -573,6 +632,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Hanoi_Citadel",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]
@@ -636,6 +703,7 @@
    "ticket": 0,
    "ticketText": null,
    "minutes": 45,
+   "setting": "outdoor",
    "tips": [
     "Walk on the pedestrian edge; trains pass in the middle.",
     "Sunset is around 17:15 in December."
@@ -656,6 +724,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Long_Bi%C3%AAn_Bridge",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]
@@ -719,6 +795,8 @@
    "ticket": 0,
    "ticketText": null,
    "minutes": 60,
+   "setting": "indoor",
+   "settingNote": "A covered market hall.",
    "tips": [
     "The food stalls around the back are best before noon."
    ],
@@ -746,6 +824,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/%C4%90%E1%BB%93ng_Xu%C3%A2n_Market",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]
@@ -837,6 +923,8 @@
    "ticket": 0,
    "ticketText": null,
    "minutes": 30,
+   "setting": "indoor",
+   "settingNote": "The visit is the church inside, at its listed hours.",
    "tips": [
     "Have a trà chanh (iced lemon tea) on the square after."
    ],
@@ -864,6 +952,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/St._Joseph's_Cathedral,_Hanoi",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]
@@ -955,6 +1051,7 @@
    "ticket": 0,
    "ticketText": null,
    "minutes": 30,
+   "setting": "outdoor",
    "tips": [
     "Walk the Thanh Niên causeway at sunset afterwards."
    ],
@@ -982,6 +1079,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Tr%E1%BA%A5n_Qu%E1%BB%91c_Pagoda",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]
@@ -1040,6 +1145,8 @@
    "ticket": 40000,
    "ticketText": "40,000 dong for foreigners, extra 50,000 dong for photography.",
    "minutes": 150,
+   "setting": "indoor",
+   "settingNote": "The main building is indoors; the garden of houses (about 2 ha) is outdoors.",
    "tips": [
     "It's 25 minutes by taxi from the Old Quarter: go in the afternoon and stay till closing."
    ],
@@ -1076,6 +1183,14 @@
      "fields": [
       "location"
      ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Vietnam_Museum_of_Ethnology",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
+     ]
     }
    ]
   },
@@ -1102,6 +1217,8 @@
    "ticket": 150000,
    "ticketText": null,
    "minutes": 60,
+   "setting": "indoor",
+   "settingNote": "A seated show in a theatre.",
    "tips": [
     "Shows sell out in high season; buy at the box office in the morning."
    ],
@@ -1120,7 +1237,8 @@
      "url": "https://www.wikidata.org/wiki/Q123262312",
      "license": "CC0-1.0",
      "fields": [
-      "location"
+      "location",
+      "setting"
      ]
     }
    ]
@@ -1163,6 +1281,8 @@
    "ticket": 0,
    "ticketText": null,
    "minutes": 60,
+   "setting": "outdoor",
+   "settingNote": "Stalls along the closed streets.",
    "tips": [
     "Watch your phone in the crowds."
    ],
@@ -1175,7 +1295,16 @@
     "location": "hand-written"
    },
    "checkedAt": null,
-   "sources": []
+   "sources": [
+    {
+     "name": "Wikivoyage",
+     "url": "https://en.wikivoyage.org/wiki/Hanoi",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
+     ]
+    }
+   ]
   },
   {
    "id": "train-street",
@@ -1236,6 +1365,7 @@
    "ticket": 0,
    "ticketText": null,
    "minutes": 45,
+   "setting": "outdoor",
    "tips": [
     "Police sometimes close the cafés for safety: respect the barriers.",
     "Ask a café for the day's train times."
@@ -1256,6 +1386,14 @@
      "license": "CC0-1.0",
      "fields": [
       "location"
+     ]
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Hanoi_Train_Street",
+     "license": "CC-BY-SA-4.0",
+     "fields": [
+      "setting"
      ]
     }
    ]

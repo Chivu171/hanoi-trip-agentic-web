@@ -20,9 +20,6 @@ import { TourSchedule } from "../domain/tour-schedule.js";
 export const PLACE_LIMIT = 8;
 /** How far ahead a tour search looks when the visitor names one day only: that day. Else a week. */
 const WEEK = 7;
-/** Places under a roof, for a rainy day. Museums and shows are; of the rest, only the prison. */
-const INDOOR = new Set(["hoa-lo-prison"]);
-const INDOOR_CATEGORIES = new Set(["Museums", "Shows"]);
 /** Areas visitors name that are no sight: their middle. */
 const AREAS = [
   { names: ["old quarter", "pho co", "36 pho phuong"], name: "the Old Quarter", point: { lat: 21.0345, lng: 105.851 } },
@@ -115,6 +112,7 @@ export class FootstepsPage {
       ticket: ticketOf(place),
       ...(from ? { walk: Geo.howFar(place.location, from.point, from.name) } : { toLake: Geo.fromLake(place.location) }),
       ...(isIndoor(place) ? { indoor: true } : {}),
+      ...(place.settingNote ? { settingNote: place.settingNote } : {}),
       ...(place.verified ? {} : { note: UNVERIFIED }),
     }));
     return {
@@ -148,6 +146,7 @@ export class FootstepsPage {
       ticket: ticketOf(p), allow: `about ${p.minutes} min`, tips: p.tips,
       ...(p.verified ? {} : { note: UNVERIFIED }),
       ...(isIndoor(p) ? { indoor: true } : {}),
+      ...(p.settingNote ? { settingNote: p.settingNote } : {}),
       toursHere: tours.map((t) => `${t.name} (${TourSchedule.describeDays(t)}, ${t.start})`),
       ...(p.website ? { website: p.website } : {}),
       links: partnerLinks(),
@@ -176,6 +175,7 @@ export class FootstepsPage {
       tours.push({
         // X13 live, 22/12: "bánh mì near the meeting point" needs the street without another call.
         name: tour.name, category: tour.category, start: tour.start, hours: tour.hours, meetingPoint: meetingPointOf(tour),
+        ...(isIndoor(tour) ? { indoor: true } : {}),
         pricePerPerson: Money.vnd(tour.price), totalFor: `${count} × ${Money.vnd(tour.price)} = ${Money.vnd(tour.price * count)}`,
         departures: departures.map((d) => `${Calendar.short(d.date)}: ${seatsText(d.seatsLeft, count)}`),
         ...(tour.diets.length > 1 ? { diets: tour.diets } : {}),
@@ -573,8 +573,9 @@ export class FootstepsPage {
 const UNVERIFIED = "Hours and ticket are our own note, not checked with the site: confirm at the gate.";
 const UNCHECKED = " (our own note, not checked: confirm at the gate)";
 
+/** Under a roof, for a rainy day: the sight's or tour's hand-typed setting (data-pipeline-footsteps.md). */
 function isIndoor(place) {
-  return INDOOR_CATEGORIES.has(place.category) || INDOOR.has(place.id);
+  return place.setting === "indoor";
 }
 
 /** "08:00–17:00" or "Closed that day". */

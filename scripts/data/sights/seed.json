@@ -1,5 +1,5 @@
 {
- "note": "The 15 sights of Hanoi Footsteps. Names, category, minutes, summary and tips are our own writing. Facts come from the sources by scripts/data/sights.mjs; 'official' holds hours and tickets read on each sight's own website (facts only, with the page and the day we read it); 'handWritten' is used only when no source has the fact, and the sight is then marked unverified.",
+ "note": "The 15 sights of Hanoi Footsteps. Names, category, minutes, summary and tips are our own writing. Facts come from the sources by scripts/data/sights.mjs; 'official' holds hours and tickets read on each sight's own website (facts only, with the page and the day we read it); 'handWritten' is used only when no source has the fact, and the sight is then marked unverified. setting (indoor or outdoor: where most of the visit happens) is typed by hand, with the page it was checked on in settingSource.",
  "sights": [
   {
    "id": "hoan-kiem-lake",
@@ -9,6 +9,11 @@
    "category": "Lakes & views",
    "address": "Hoàn Kiếm",
    "minutes": 60,
+   "setting": "outdoor",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ho%C3%A0n_Ki%E1%BA%BFm_Lake"
+   },
    "summary": "The heart of Hà Nội: tai chi at dawn, the Turtle Tower on its islet, and a car-free walking street at weekends.",
    "tips": [
     "Come at 6 am for tai chi and dancing groups.",
@@ -39,6 +44,12 @@
    "category": "Temples & pagodas",
    "address": "Đinh Tiên Hoàng, Hoàn Kiếm",
    "minutes": 40,
+   "setting": "outdoor",
+   "settingNote": "Small temple halls; the bridge and the islet are open to the sky.",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ng%E1%BB%8Dc_S%C6%A1n_Temple"
+   },
    "summary": "A temple on an island in Hoàn Kiếm Lake, reached by the red Thê Húc bridge. Home to a preserved giant turtle.",
    "tips": [
     "The red bridge is best photographed from the lake's north shore."
@@ -70,6 +81,12 @@
    "category": "History",
    "address": "58 Quốc Tử Giám, Đống Đa",
    "minutes": 75,
+   "setting": "outdoor",
+   "settingNote": "Courtyards between open-sided halls.",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Temple_of_Literature,_Hanoi"
+   },
    "summary": "Vietnam's first university, founded in 1070: five courtyards, stone steles of scholars and quiet gardens.",
    "tips": [
     "Arrive at opening time to beat tour groups.",
@@ -107,6 +124,11 @@
    "category": "History",
    "address": "1 Hỏa Lò, Hoàn Kiếm",
    "minutes": 60,
+   "setting": "indoor",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/H%E1%BB%8Fa_L%C3%B2_Prison"
+   },
    "summary": "The French colonial prison later called the 'Hanoi Hilton'. A sobering, well-presented museum.",
    "tips": [
     "The audio guide is worth it.",
@@ -144,6 +166,12 @@
    "category": "History",
    "address": "Ba Đình Square, Ba Đình",
    "minutes": 90,
+   "setting": "outdoor",
+   "settingNote": "The queue is outside; the viewing hall is indoors.",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Ho_Chi_Minh_Mausoleum"
+   },
    "summary": "The granite mausoleum on Ba Đình Square. Mornings only, with a strict, respectful queue.",
    "tips": [
     "Closed Mondays and Fridays, and for maintenance for a few weeks most autumns.",
@@ -177,6 +205,11 @@
    "category": "Temples & pagodas",
    "address": "Chùa Một Cột, Ba Đình",
    "minutes": 20,
+   "setting": "outdoor",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/One_Pillar_Pagoda"
+   },
    "summary": "A tiny wooden pagoda on a single stone pillar, shaped like a lotus rising from a pond.",
    "tips": [
     "Combine with the mausoleum and the Presidential Palace grounds next door."
@@ -205,6 +238,12 @@
    "category": "History",
    "address": "19C Hoàng Diệu, Ba Đình",
    "minutes": 90,
+   "setting": "outdoor",
+   "settingNote": "Mostly open grounds, with some exhibition halls.",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hanoi_Citadel"
+   },
    "summary": "A UNESCO site: a thousand years of royal palaces, excavated foundations and wartime command bunkers.",
    "tips": [
     "Don't miss the D67 bunker under the old French building."
@@ -244,6 +283,11 @@
    "category": "Lakes & views",
    "address": "Long Biên",
    "minutes": 45,
+   "setting": "outdoor",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Long_Bi%C3%AAn_Bridge"
+   },
    "summary": "A 1902 iron bridge over the Red River. Walk out at sunset among scooters, trains and banana fields below.",
    "tips": [
     "Walk on the pedestrian edge; trains pass in the middle.",
@@ -274,6 +318,12 @@
    "category": "Markets & streets",
    "address": "Đồng Xuân, Hoàn Kiếm",
    "minutes": 60,
+   "setting": "indoor",
+   "settingNote": "A covered market hall.",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/%C4%90%E1%BB%93ng_Xu%C3%A2n_Market"
+   },
    "summary": "Hà Nội's biggest covered market: fabrics, dried goods and a busy food court at the back.",
    "tips": [
     "The food stalls around the back are best before noon."
@@ -302,6 +352,12 @@
    "category": "Temples & pagodas",
    "address": "Nhà Chung, Hoàn Kiếm",
    "minutes": 30,
+   "setting": "indoor",
+   "settingNote": "The visit is the church inside, at its listed hours.",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/St._Joseph's_Cathedral,_Hanoi"
+   },
    "summary": "A neo-Gothic cathedral from 1886, surrounded by cafés where locals sip lemon tea on tiny stools.",
    "tips": [
     "Have a trà chanh (iced lemon tea) on the square after."
@@ -335,6 +391,11 @@
    "category": "Temples & pagodas",
    "address": "Thanh Niên, Tây Hồ",
    "minutes": 30,
+   "setting": "outdoor",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Tr%E1%BA%A5n_Qu%E1%BB%91c_Pagoda"
+   },
    "summary": "Hà Nội's oldest pagoda, on a small island in West Lake, with a slender red stupa.",
    "tips": [
     "Walk the Thanh Niên causeway at sunset afterwards."
@@ -363,6 +424,12 @@
    "category": "Museums",
    "address": "Nguyễn Văn Huyên, Cầu Giấy",
    "minutes": 150,
+   "setting": "indoor",
+   "settingNote": "The main building is indoors; the garden of houses (about 2 ha) is outdoors.",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Vietnam_Museum_of_Ethnology"
+   },
    "summary": "Vietnam's 54 ethnic groups, with full-size traditional houses to walk through in the garden.",
    "tips": [
     "It's 25 minutes by taxi from the Old Quarter: go in the afternoon and stay till closing."
@@ -394,6 +461,12 @@
    "category": "Shows",
    "address": "57B Đinh Tiên Hoàng, Hoàn Kiếm",
    "minutes": 60,
+   "setting": "indoor",
+   "settingNote": "A seated show in a theatre.",
+   "settingSource": {
+    "name": "Wikidata",
+    "url": "https://www.wikidata.org/wiki/Q123262312"
+   },
    "summary": "Water puppetry, a thousand-year-old art: puppeteers hidden behind a screen work the puppets across a pool.",
    "tips": [
     "Shows sell out in high season; buy at the box office in the morning."
@@ -423,6 +496,12 @@
    "category": "Markets & streets",
    "address": "Hàng Đào → Đồng Xuân",
    "minutes": 60,
+   "setting": "outdoor",
+   "settingNote": "Stalls along the closed streets.",
+   "settingSource": {
+    "name": "Wikivoyage",
+    "url": "https://en.wikivoyage.org/wiki/Hanoi"
+   },
    "summary": "On Friday to Sunday evenings Hàng Đào street becomes a long market of clothes, crafts and snacks.",
    "tips": [
     "Watch your phone in the crowds."
@@ -431,6 +510,12 @@
     "hours": {
      "default": [],
      "byWeekday": {
+      "0": [
+       [
+        "18:00",
+        "24:00"
+       ]
+      ],
       "5": [
        [
         "18:00",
@@ -438,12 +523,6 @@
        ]
       ],
       "6": [
-       [
-        "18:00",
-        "24:00"
-       ]
-      ],
-      "0": [
        [
         "18:00",
         "24:00"
@@ -466,6 +545,11 @@
    "category": "Markets & streets",
    "address": "Between Lê Duẩn and Phùng Hưng",
    "minutes": 45,
+   "setting": "outdoor",
+   "settingSource": {
+    "name": "Wikipedia",
+    "url": "https://en.wikipedia.org/wiki/Hanoi_Train_Street"
+   },
    "summary": "Houses a metre from the railway line, where trains squeeze past cafés a few times a day.",
    "tips": [
     "Police sometimes close the cafés for safety: respect the barriers.",
