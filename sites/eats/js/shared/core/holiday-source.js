@@ -44,7 +44,7 @@ export class HolidaySource {
       await this.timed(client.connect(false));
       // One at a time: the bridge runs one request at once.
       for (const date of missing) {
-        const day = await this.timed(client.request("execute", { name: "day_info", args: { date }, slyData: {} }));
+        const day = await this.timed(client.request("execute", { name: "day_info", args: { date }, requestId: `plan-check-${date}-${this.clock()}`, slyData: {} }));
         if (day?.ok) {
           day.from = name;
           out[date] = day;

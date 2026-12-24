@@ -108,7 +108,7 @@ export class PlanRisk {
     const names = [item.id, item.placeId, item.name].filter(Boolean).map(fold);
     const listing = day.holidays.find((h) => (h.places ?? []).some((p) => names.includes(fold(p))));
     const holiday = listing ?? day.holidays[0];
-    return { type: "holiday", date: item.date, name: holiday.name, nameVi: holiday.nameVi ?? holiday.name, closes: holiday.closes ?? "", closedHere: Boolean(listing), source: day.from ?? "the Hanoi Trip Directory" };
+    return { type: "holiday", date: item.date, name: holiday.name.replace(/\s*\(public holiday\)$/i, ""), nameVi: holiday.nameVi ?? holiday.name, closes: holiday.closes ?? "", closedHere: Boolean(listing), source: day.from ?? "the Hanoi Trip Directory" };
   }
 
   /**

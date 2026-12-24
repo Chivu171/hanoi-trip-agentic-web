@@ -35,12 +35,17 @@ import { el } from "./shared/ui/dom.js";
 import { WeatherService } from "./shared/core/weather.js";
 import { AirQualityService } from "./shared/core/air-quality.js";
 import { FootstepsPage } from "./agent/footsteps-page.js";
+import { watchPlan } from "./shared/ui/risk-banner.js";
+import { tourItems } from "./living/tour-items.js";
 
 /**
  * The running site, for site-actions.js and site.js (the assistant) and for debugging in the
  * console. `page` is the one page object the assistant works through, `ready` resolves once
  * it exists.
  */
+/** The runtime's hidden-frame client for partners' shared reads (the directory's holidays); null without a runtime. */
+const bridgeClient = () => import("../runtime/action-transport.js").then((m) => m.ActionBridgeClient, () => null);
+
 export const App = { places: null, tours: null, ledger: null, page: null, ready: null };
 let started;
 App.ready = new Promise((resolve, reject) => { started = { resolve, reject }; });
@@ -131,6 +136,9 @@ async function start(doc) {
 
   byId("source-note").replaceChildren(sourceNote(placeData.source, "Places"), " ", sourceNote(tourData.source, "Tours"));
   refresh();
+
+  // The living itinerary: a calm banner when a tour request is at risk; it changes nothing.
+  watchPlan(doc, { items: () => tourItems(ledger, tours), subscribe: (check) => ledger.onChange(check), Client: await bridgeClient() });
 }
 
 // Node tests import this module for App; only a browser starts the page.

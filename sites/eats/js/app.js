@@ -27,9 +27,14 @@ import { EateryDetail } from "./ui/eatery-detail.js";
 import { PlanList } from "./ui/plan-list.js";
 import { downloadText } from "./ui/download.js";
 import { cuisineSlug } from "./ui/eatery-art.js";
+import { watchPlan } from "./shared/ui/risk-banner.js";
+import { eatsItems } from "./living/eats-items.js";
 
 /** Places shown per page; "Show more" adds the next ones. */
 const PAGE = 30;
+
+/** The runtime's hidden-frame client for partners' shared reads (the directory's holidays); null without a runtime. */
+const bridgeClient = () => import("../runtime/action-transport.js").then((m) => m.ActionBridgeClient, () => null);
 
 /**
  * The running site, for the assistant (site-actions.js, site.js) and for the console:
@@ -139,6 +144,9 @@ async function start(doc) {
   // The assistant works through the same service, plan and "Near me" as the page.
   App.page = new EatsPage({ service, visitor: () => search.value().me ?? null, download: downloadText });
   started.resolve(App.page);
+
+  // The living itinerary: a calm banner when a saved place is at risk; it changes nothing.
+  watchPlan(doc, { items: () => eatsItems(service), subscribe: (check) => plan.onChange(check), Client: await bridgeClient() });
 }
 
 // Node tests import this module for App; only a browser starts the page.

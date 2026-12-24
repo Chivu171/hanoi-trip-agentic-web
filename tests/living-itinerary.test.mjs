@@ -59,7 +59,7 @@ const STAY = { id: "HS-XYZ", site: "stays", kind: "stay", name: "Lantern Lane Ho
 
 const NEW_YEAR = {
   ok: true, publicHoliday: true, from: "Hanoi Events",
-  holidays: [{ name: "New Year's Day", nameVi: "Tết Dương lịch", closes: "Government offices and banks are closed Fri 1 – Sun 3 Jan. Sights, shops and restaurants set their own hours: check before going." }],
+  holidays: [{ name: "New Year's Day (public holiday)", nameVi: "Tết Dương lịch", closes: "Government offices and banks are closed Fri 1 – Sun 3 Jan. Sights, shops and restaurants set their own hours: check before going." }],
 };
 
 test("living: rain at 19:00 on a street stall gives one reason with its numbers", () => {
@@ -221,7 +221,7 @@ test("living: Hanoi Events through the directory's members.json, in a hidden fra
   class FakeClient {
     constructor(url) { this.url = url; calls.push(["new", url]); }
     async connect(popup) { calls.push(["connect", popup]); }
-    async request(type, payload) { calls.push([type, payload.name, payload.args.date]); return payload.args.date === "2027-01-01" ? NEW_YEAR : { ok: true, publicHoliday: false, holidays: [] }; }
+    async request(type, payload) { assert.equal(typeof payload.requestId, "string", "the bridge refuses an execute without one"); calls.push([type, payload.name, payload.args.date]); return payload.args.date === "2027-01-01" ? NEW_YEAR : { ok: true, publicHoliday: false, holidays: [] }; }
     dispose() { calls.push(["dispose"]); }
   }
   const files = {
@@ -301,4 +301,109 @@ test("living: the holiday member is named only in members.json (\"shares\": [\"d
   const bad = structuredClone(file);
   bad.members[0].shares = "day_info";
   assert.ok(problems(bad).some((p) => /shares must be a list/.test(p)));
+});
+
+// ── The page: items, banner, button, stub ─────────────────────────────────────────────────
+
+const EATERIES = JSON.parse(readFileSync(new URL("../sites/eats/data/eateries.json", import.meta.url), "utf8")).items;
+const TOURS = JSON.parse(readFileSync(new URL("../sites/tours/data/tours.json", import.meta.url), "utf8")).items;
+const HOMESTAYS = JSON.parse(readFileSync(new URL("../sites/stays/data/homestays.json", import.meta.url), "utf8")).items;
+const repo = (items) => ({ byId: (id) => items.find((i) => i.id === id) ?? null });
+
+test("living: each site's saved items become plan items; weather only where it matters", async () => {
+  const { eatsItems } = await import("../sites/eats/js/living/eats-items.js");
+  const { tourItems } = await import("../sites/tours/js/living/tour-items.js");
+  const { stayItems } = await import("../sites/stays/js/living/stay-items.js");
+  const stall = EATERIES.find((e) => e.name === "Bánh Mỳ Patê");
+  const shut = EATERIES.find((e) => e.hours && e.hours.thu?.length && e.hours.thu.every(([, close]) => close <= "21:00" && close > "12:00") && !e.setting);
+  const entries = [
+    { eateryId: stall.id, name: stall.name, area: stall.area, date: "2026-12-24", time: "19:00" },
+    { eateryId: shut.id, name: shut.name, area: shut.area, date: "2026-12-24", time: "22:30" },
+  ];
+  const service = { eateries: repo(EATERIES), savedPlaces: () => ({ entries }), entryStatus: (e) => (e.eateryId === shut.id ? { open: false, hours: "08:00–21:00" } : { open: null, hours: null }) };
+  const [a, b] = eatsItems(service);
+  assert.deepEqual([a.weather, a.start, a.end, a.closed], [true, "19:00", "20:00", null]);
+  assert.deepEqual([b.weather, b.end, b.closed], [false, "23:30", { hours: "08:00–21:00", source: "OpenStreetMap" }]);
+  const record = { code: "HF-ABC123", status: "pending", item: { tourId: "street-food-night", tourName: "Old Quarter Street Food Night", date: "2026-12-24", start: "18:00", meetingPoint: "Corner of Hàng Bạc and Mã Mây" } };
+  const puppets = { code: "HF-PUP111", status: "confirmed", item: { ...record.item, tourId: "puppets-and-dinner", tourName: "Water Puppets & Dinner" } };
+  const [walk, show] = tourItems({ holding: () => [record, puppets] }, repo(TOURS));
+  assert.deepEqual([walk.end, walk.weather, show.weather], ["21:00", true, false]);
+  const stay = { code: "HS-XYZ999", status: "pending", item: { listingId: "lantern-lane", listingName: "Lantern Lane House", checkIn: "2026-12-25", checkOut: "2026-12-27" } };
+  const [arrival] = stayItems({ holding: () => [stay] }, repo(HOMESTAYS));
+  assert.deepEqual([arrival.date, arrival.start, arrival.end, arrival.area, arrival.weather], ["2026-12-25", "14:00", "21:00", "Old Quarter", true]);
+  // The demo, end to end on the data: the street stall at 19:00 in the evening rain.
+  const { hours, air } = hoursOf(forecast({ wet: ["2026-12-24T17:00", "2026-12-24T22:00", 85, 3.2] }));
+  const result = PlanRisk.check({ items: [a, b, walk, show, arrival], hours, air, now: NOW });
+  assert.deepEqual(result.risks.map((r) => [r.item.name, r.reasons.map((x) => x.type)]), [
+    ["Old Quarter Street Food Night", ["rain"]], ["Bánh Mỳ Patê", ["rain"]], [shut.name, ["closed"]],
+  ], "the indoor show is dry; the check-in is tomorrow, when this forecast has no rain");
+});
+
+test("living: the banner shows three items, soonest first, 'and N more', Hide until the reason changes, and a muted line", async () => {
+  const { RiskBanner, SHOWN } = await import("../shared/js/ui/risk-banner.js");
+  const { hours, air } = hoursOf(forecast({ wet: ["2026-12-24T17:00", "2026-12-24T22:00", 85, 3.2] }));
+  const items = [STALL, TOUR, { ...STALL, id: "b", start: "21:00", end: "22:00" }, { ...STALL, id: "c", start: "17:00", end: "18:00" }];
+  const result = { ...PlanRisk.check({ items, hours, air, now: NOW }), down: [] };
+  const view = RiskBanner.view(result, NOW);
+  assert.equal(SHOWN, 3);
+  assert.deepEqual(view.items.map((i) => i.when), ["tonight 17:00", "tonight 18:00", "tonight 19:00"]);
+  assert.equal(view.more, 1);
+  assert.equal(view.muted, "");
+  assert.match(view.items[2].prefill, /^My dinner at Bánh Mỳ Patê/);
+  // Hidden: gone; a new reason (other numbers) brings it back.
+  const hidden = new Set([view.items[0].key]);
+  assert.equal(RiskBanner.view(result, NOW, { hidden }).items.length, 3);
+  assert.equal(RiskBanner.view(result, NOW, { hidden }).more, 0);
+  const wetter = { ...PlanRisk.check({ items, ...hoursOf(forecast({ wet: ["2026-12-24T17:00", "2026-12-24T22:00", 95, 6] })), now: NOW }), down: [] };
+  assert.equal(RiskBanner.view(wetter, NOW, { hidden }).more, 1);
+  assert.equal(RiskBanner.view({ risks: [], down: ["weather", "air"] }, NOW).muted, "Couldn't check the weather and air quality just now; trying again in 30 minutes.");
+  assert.equal(RiskBanner.view({ risks: [], down: ["weather"] }, NOW).muted, "Couldn't check the weather just now; trying again in 30 minutes.");
+  assert.equal(RiskBanner.view(result, NOW, { lang: "vi" }).items[2].prefill.slice(0, 9), "Bữa tối c");
+});
+
+test("living: 'Ask for options' fills the chat box and never sends; no chat box, no harm", async () => {
+  const { RiskBanner } = await import("../shared/js/ui/risk-banner.js");
+  const events = [];
+  const input = { value: "", dispatchEvent: (e) => events.push(e.type), scrollIntoView: () => events.push("scroll"), focus: () => events.push("focus") };
+  const doc = { getElementById: (id) => (id === "ns-input" ? input : null) };
+  assert.equal(RiskBanner.ask(doc, "My dinner at Bánh Mỳ Patê may get rain."), true);
+  assert.equal(input.value, "My dinner at Bánh Mỳ Patê may get rain.");
+  assert.deepEqual(events, ["input", "scroll", "focus"], "no submit, no click on Send");
+  assert.equal(RiskBanner.ask({ getElementById: () => null }, "x"), false);
+  const source = readFileSync(new URL("../shared/js/ui/risk-banner.js", import.meta.url), "utf8");
+  assert.doesNotMatch(source, /\.click\(|submit|requestSubmit|keydown|Enter/, "the banner never sends a message");
+  for (const forbidden of [/savePlace|removePlace|\.put\(|\.remove\(|cancel\(|\.add\(\{/]) {
+    for (const file of ["shared/js/ui/risk-banner.js", "shared/js/core/plan-watch.js", "sites/eats/js/living/eats-items.js", "sites/tours/js/living/tour-items.js", "sites/stays/js/living/stay-items.js"]) {
+      assert.doesNotMatch(readFileSync(new URL(`../${file}`, import.meta.url), "utf8"), forbidden, `${file} changes nothing`);
+    }
+  }
+});
+
+test("living: the forecast stub is dev only: outside sites/, injected only with LIVING_FORECAST", async () => {
+  const { withForecastStub, STUB_PATH, SCENARIOS } = await import("../scripts/serve.mjs");
+  const page = "<!doctype html><html><head><meta charset=\"utf-8\"></head><body></body></html>";
+  assert.equal(withForecastStub("/index.html", page, null), page);
+  assert.equal(withForecastStub("/index.html", page, ""), page);
+  const served = withForecastStub("/index.html", page, "evening-rain");
+  assert.match(served, new RegExp(`<head>\\n<script src="${STUB_PATH}" data-scenario="evening-rain"></script><meta`));
+  assert.equal(withForecastStub("/data/eateries.json", "{}", "evening-rain"), "{}", "only pages");
+  assert.throws(() => withForecastStub("/", page, "monsoon"), /unknown scenario/);
+  assert.deepEqual(SCENARIOS, ["evening-rain", "dry"]);
+  const { execSync } = await import("node:child_process");
+  const hits = execSync("grep -rl 'forecast-stub\\|LIVING_FORECAST' sites/ || true", { cwd: new URL("..", import.meta.url), encoding: "utf8" }).trim();
+  assert.equal(hits, "", "nothing under sites/ (what gets deployed) knows the stub");
+  // The stub answers in Open-Meteo's shape, so the services parse it as a real answer.
+  const stub = readFileSync(new URL("../scripts/dev/forecast-stub.js", import.meta.url), "utf8");
+  const fakeWindow = { fetch: async () => { throw new Error("network"); } };
+  const run = new Function("window", "document", "location", "Response", "console", stub);
+  run(fakeWindow, { currentScript: { dataset: { scenario: "evening-rain" } } }, { href: "http://[::1]:8003/" }, Response, { info() {} });
+  const weather = new WeatherService({ fetchFn: (url) => fakeWindow.fetch(url) });
+  const air = new AirQualityService({ fetchFn: (url) => fakeWindow.fetch(url) });
+  const h = await weather.hourly({ date: "2026-12-24", until: "2026-12-26" });
+  assert.deepEqual(h.hours.find((x) => x.time === "2026-12-24T19:00"), { time: "2026-12-24T19:00", rainChance: 85, rainMm: 3.2, temp: h.hours[19].temp, code: 63 });
+  assert.equal((await air.hours({ date: "2026-12-25" })).hours.find((x) => x.time === "2026-12-25T09:00").usAqi, 175);
+  const daily = await weather.forecast({ date: "2026-12-24" });
+  assert.equal(daily.days[0].rainChance, 85, "get_weather sees the same rain as the banner");
+  const result = PlanRisk.check({ items: [STALL, HALF_DAY], hours: h.hours, air: (await air.hours({ date: "2026-12-24", until: "2026-12-26" })).hours, now: NOW });
+  assert.deepEqual(result.risks.map((r) => RiskText.reason(r.reasons[0])), ["Rain likely: 85% chance, 3.2 mm around 19:00 (Open-Meteo).", "Air unhealthy: US AQI 175 at 07:00, PM2.5 98 µg/m³ (Open-Meteo, CAMS)."]);
 });

@@ -59,7 +59,7 @@ export class PlanWatch {
   /** Check now and every half hour; `stop()` ends it. */
   start() {
     this.stop();
-    this.timer = setInterval(() => this.run(), EVERY_MS);
+    this.timer = setInterval(() => this.run().catch(() => {}), EVERY_MS);
     return this.run();
   }
 

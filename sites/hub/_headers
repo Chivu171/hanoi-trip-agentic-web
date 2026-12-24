@@ -6,6 +6,9 @@
   Access-Control-Allow-Origin: *
 /links.json
   Access-Control-Allow-Origin: *
+# Pages find the member that shares day_info here (docs/living-itinerary.md).
+/members.json
+  Access-Control-Allow-Origin: *
 /agent-mcp.json
   Access-Control-Allow-Origin: *
 /.well-known/*

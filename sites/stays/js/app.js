@@ -27,12 +27,17 @@ import { listingCard } from "./ui/listing-card.js";
 import { ListingDetail } from "./ui/listing-detail.js";
 import { describeStayRequest } from "./ui/stay-request-text.js";
 import { StaysPage } from "./agent/stays-page.js";
+import { watchPlan } from "./shared/ui/risk-banner.js";
+import { stayItems } from "./living/stay-items.js";
 
 /**
  * The running site, for site-actions.js and site.js (the assistant) and for debugging in the
  * console. `page` is the one page object the assistant works through, `ready` resolves once
  * it exists.
  */
+/** The runtime's hidden-frame client for partners' shared reads (the directory's holidays); null without a runtime. */
+const bridgeClient = () => import("../runtime/action-transport.js").then((m) => m.ActionBridgeClient, () => null);
+
 export const App = { service: null, ledger: null, page: null, ready: null };
 let started;
 App.ready = new Promise((resolve, reject) => { started = { resolve, reject }; });
@@ -108,6 +113,9 @@ async function start(doc) {
   // The assistant works through the same service and requests as the page.
   App.page = new StaysPage({ service });
   started.resolve(App.page);
+
+  // The living itinerary: a calm banner when a check-in day is at risk; it changes nothing.
+  watchPlan(doc, { items: () => stayItems(ledger, listings), subscribe: (check) => ledger.onChange(check), Client: await bridgeClient() });
 }
 
 // Node tests import this module for App; only a browser starts the page.

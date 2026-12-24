@@ -15,7 +15,14 @@
 //
 // Agent files: the public ones (agent-manifest.json, <network>.network.json, links.json,
 // agent-mcp.json, .well-known/*) get Access-Control-Allow-Origin: *, so other agent sites can
-// read them, as the skill's serve_site.mjs does; runtime/sandbox-worker.js gets its CSP.
+// read them, as the skill's serve_site.mjs does; runtime/sandbox-worker.js gets its CSP. The
+// hub's members.json is public too: pages read it to find the member that shares day_info
+// (docs/living-itinerary.md).
+//
+// Rain on demand, for live runs only (docs/living-itinerary.md 8):
+//   LIVING_FORECAST=evening-rain npm run serve
+// puts <script src="/__dev/forecast-stub.js"> first in every served page. The stub lives in
+// scripts/dev/, outside sites/, so it is never deployed, and without the variable nothing changes.
 //
 // The model on this machine only: config.local.json (in .gitignore, never committed), e.g.
 //   { "llm": { "base_url": "http://<home machine>:1234/v1", "model": "<model id>" } }
@@ -61,7 +68,7 @@ export function localLlm(file = join(root, "config.local.json")) {
  * the manifest, links, agent-mcp, each local network file and the two .well-known files.
  */
 export function publicPaths(manifest) {
-  const paths = new Set(["/agent-manifest.json", "/links.json", "/agent-mcp.json"]);
+  const paths = new Set(["/agent-manifest.json", "/links.json", "/agent-mcp.json", "/members.json"]);
   for (const entry of manifest?.networks ?? []) {
     if (typeof entry?.hocon === "string" && entry.hocon && !/^[a-z][a-z0-9+.-]*:/i.test(entry.hocon)) {
       paths.add(`/${entry.hocon.replace(/^(\.\/|\/)+/, "")}`);
@@ -92,6 +99,18 @@ export function withLocalLlm(urlPath, text, llm, networkPaths) {
   return text;
 }
 
+/** The dev-only forecast stub (scripts/dev/forecast-stub.js) and the scenarios it knows. */
+export const STUB_PATH = "/__dev/forecast-stub.js";
+export const STUB_FILE = join(root, "scripts/dev/forecast-stub.js");
+export const SCENARIOS = ["evening-rain", "dry"];
+
+/** A served page with the forecast stub first in its <head>, when LIVING_FORECAST names a scenario. */
+export function withForecastStub(urlPath, text, scenario) {
+  if (!scenario || !/(\/|\.html)$/.test(urlPath)) return text;
+  if (!SCENARIOS.includes(scenario)) throw new Error(`LIVING_FORECAST: unknown scenario ${scenario}. Use ${SCENARIOS.join(", ")}.`);
+  return text.replace(/<head([^>]*)>/i, `<head$1>\n<script src="${STUB_PATH}" data-scenario="${scenario}"></script>`);
+}
+
 /** The sites ONLY= names ("hub,stays,tours"), or all of them when it is empty. */
 export function chosenSites(only = "") {
   const keys = only.split(/[\s,]+/).filter(Boolean);
@@ -115,7 +134,7 @@ async function manifestOf(dir) {
   }
 }
 
-function handler(dir, port, llm) {
+function handler(dir, port, llm, scenario) {
   const base = resolve(dir);
   return async (req, res) => {
     // One line per request, so a missing photo or script shows up here: ":8003 404 /js/x.js".
@@ -129,6 +148,7 @@ function handler(dir, port, llm) {
       return send(400, "Bad path");
     }
     if (!file) return send(403, "Forbidden");
+    if (scenario && req.url.split("?")[0] === STUB_PATH) file = STUB_FILE;
     try {
       let info = await stat(file);
       if (info.isDirectory()) {
@@ -146,6 +166,11 @@ function handler(dir, port, llm) {
       const shared = manifest ? publicPaths(manifest) : new Set();
       if (shared.has(urlPath)) headers["access-control-allow-origin"] = "*";
       if (urlPath === "/runtime/sandbox-worker.js") headers["content-security-policy"] = SANDBOX_CSP;
+      if (scenario && extname(file).toLowerCase() === ".html") {
+        const body = Buffer.from(withForecastStub(file, await readFile(file, "utf8"), scenario));
+        res.writeHead(200, { ...headers, "content-length": body.length });
+        return res.end(req.method === "HEAD" ? undefined : body);
+      }
       if (manifest && llm && shared.has(urlPath)) {
         const body = Buffer.from(withLocalLlm(urlPath, await readFile(file, "utf8"), llm, shared));
         res.writeHead(200, { ...headers, "content-length": body.length });
@@ -166,9 +191,14 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // LOCAL_LLM=off: ignore config.local.json, as the deployed sites (visitors bring a key in ⚙).
   const llm = process.env.LOCAL_LLM === "off" ? null : localLlm();
   if (llm) console.log(`Default model (config.local.json): ${llm.model ?? "as each network says"} at ${llm.base_url}`);
+  const scenario = process.env.LIVING_FORECAST || null;
+  if (scenario) {
+    withForecastStub("/", "<head>", scenario); // refuses an unknown scenario before listening
+    console.log(`Forecast stub on every page: ${scenario} (dev only, scripts/dev/forecast-stub.js)`);
+  }
   for (const host of hosts) {
     for (const { port, dir } of sites) {
-      createServer(handler(dir, port, llm)).listen({ port, host, backlog: 511 });
+      createServer(handler(dir, port, llm, scenario)).listen({ port, host, backlog: 511 });
     }
   }
   const open = { hub: "http://localhost:8000", stays: "http://localhost:8001", tours: "http://127.0.0.1:8002", eats: "http://[::1]:8003", events: "http://127.0.0.1:8004" };
