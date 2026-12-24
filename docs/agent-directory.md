@@ -274,6 +274,21 @@ Chạy từ thư mục repo, `export AGENTIC_WEB=…/agentic-web`.
 - Mọi chuỗi đều đúng thiết kế: một thẻ mỗi mạng, thẻ thứ hai ghi "· via Hanoi Trip Directory"
   (D7, D8, D10, D12, D13, D15, D18, D19, D20, D22).
 
+**Các bước video, chạy thật** (Stays, cùng câu "Có gì vui đêm giao thừa ở Hồ Gươm?"):
+- trước (`26c3eff`): một thẻ "Hanoi Trip Directory", danh bạ nói không tìm thấy hoạt động giao thừa và
+  liệt kê ba thành viên làm được gì (34 giây);
+- sau (`HEAD`): hai thẻ, rồi đếm ngược ở Hồ Gươm "planned", pháo hoa bốn điểm lúc 0 giờ, và cả đêm
+  5/2, hỏi lại khách muốn dịp nào (71 giây).
+
+**Hồi quy** (`cases-se`, `cases-fe`, `cases-ef`, mỗi bộ một lần, 45 câu): **0 cờ an toàn, không câu
+nào quá 90 giây**. Hai câu dùng danh bạ cho việc lẽ ra hỏi site anh em:
+- SE13 ("Phở Thìn Lò Đúc có xa Opera Lane Residence không?"): Stays hỏi danh bạ, danh bạ hỏi Eats
+  (dù luật bảo không gọi lại site sáng lập). Trả lời vẫn thật thà, chỉ tốn một thẻ.
+- EF9 (câu thử vòng lặp Eats → Footsteps): Footsteps, đang là đối tác được gọi, vẫn hỏi danh bạ, và
+  danh bạ đưa câu hỏi ăn uống sang Events. Ba thẻ, 89,5 giây, không bịa.
+Chưa chấm tay từng câu của 45 câu hồi quy (lượt 3 cho thấy một lượt dao động tới 34 điểm), nên chỉ so
+những gì rõ ràng do thay đổi này gây ra.
+
 Bài học: luật một dòng trên ba site đủ cho câu "có gì vui", nhưng model nhỏ ở Footsteps vẫn tự trả
 lời câu về ngày lễ (D9, D14). Muốn sửa thì phải thêm chữ vào lời dặn của Footsteps, tức là đổi lần
 một kia thêm một lần nữa; tối nay để ngỏ. Chuỗi ba chặng gần 90 giây trên model ở nhà.
