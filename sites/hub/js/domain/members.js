@@ -53,6 +53,7 @@ export function problems(file) {
     else if (m.offers.length > OFFERS_MAX) out.push(`${at}: offers is ${m.offers.length} characters (at most ${OFFERS_MAX}).`);
     if (m?.words !== undefined && !(Array.isArray(m.words) && m.words.every((w) => typeof w === "string" && w.trim()))) out.push(`${at}: words must be a list of search words.`);
     if (m?.founding !== undefined && typeof m.founding !== "boolean") out.push(`${at}: founding is true or left out.`);
+    if (m?.shares !== undefined && !(Array.isArray(m.shares) && m.shares.every((s) => typeof s === "string" && /^[a-z_]+$/.test(s)))) out.push(`${at}: shares must be a list of shared read names, such as day_info.`);
     if (!DAY.test(m?.joined ?? "")) out.push(`${at}: joined must be YYYY-MM-DD.`);
     for (const key of Object.keys(seen)) {
       const value = key === "dev" ? dev : key === "deployed" ? deployed : m?.[key];
