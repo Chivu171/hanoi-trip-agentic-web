@@ -464,3 +464,33 @@ test("stays board: a visitor's own details on a row keep it off the board, and t
   await bridge.registerActions({ register: (d) => definitions.push(d) }, ITEMS);
   assert.ok(!definitions.some((d) => d.name === "trip_board"));
 });
+
+test("stays form: no check-in or no guests on this page → one form for both, filled only with what was said", async () => {
+  const page = freshPage();
+  const none = page.searchStays({});
+  const form = none.askForm.components[0];
+  assert.equal(form.id, "stay-details");
+  assert.equal(form.submitLabel, "Show free rooms");
+  assert.deepEqual(form.schema.required, ["checkIn", "guests"]);
+  assert.ok(Object.values(form.schema.properties).every((f) => f.default === undefined), "nothing assumed");
+  const { presentation, issues } = normalizePresentation(none.askForm, "t");
+  assert.deepEqual(issues, []);
+  assert.equal(presentation.components[0].kind, "form");
+  // A day given, guests not: the day is filled in, the guests are asked.
+  const day = page.searchStays({ checkIn: "thứ 6", nights: 2 }).askForm.components[0].schema.properties;
+  assert.equal(day.checkIn.default, "2026-12-11");
+  assert.equal(day.nights.default, 2);
+  assert.equal(day.guests.default, undefined);
+  // Both given: no form.
+  assert.equal(page.searchStays({ checkIn: "thứ 6", nights: 2, guests: 2 }).askForm, undefined);
+});
+
+test("stays form: never through the bridge, so a partner never shows this site's form", async () => {
+  const definitions = [];
+  await bridge.registerActions({ register: (d) => definitions.push(d) }, ITEMS);
+  const shared = await definitions.find((d) => d.name === "search_stays").execute({});
+  assert.equal(shared.ok, true);
+  assert.equal(shared.askForm, undefined);
+  const loaded = await load();
+  assert.match(loaded.network.getAgentSpec("stays_desk").instructions, /A result's askForm: render_cruse it unchanged; say what you assumed\./);
+});

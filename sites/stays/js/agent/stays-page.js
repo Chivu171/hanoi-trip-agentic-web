@@ -107,8 +107,12 @@ export class StaysPage {
         amenities: listing.amenities.filter((id) => KEY_AMENITIES.includes(id)).map(amenityLabel),
       };
     });
+    // No check-in day or no guests, on this page: one form asks both (docs/cruse-trip-board.md 8).
+    // Never through the bridge: a partner must not show this site's forms.
+    const askForm = !this.bridged && (noDates || dates.guests === undefined) ? stayForm(dates, stay.stay) : null;
     return {
       ok: true, ...stayView(stay.stay), ...stay.assumed,
+      ...(askForm ? { askForm } : {}),
       ...(noDates ? { datesAssumed: "No check-in day was given: these are free tonight, for 1 night. If the visitor named a day (\"tối mai\", \"thứ 6\"), search again with it as checkIn; else say so and ask for their dates." } : {}),
       ...(from && homestays.length ? { near: from.name, nearest: `${homestays[0].name}, ${homestays[0].walk}` } : from ? { near: from.name } : {}),
       ...(unplaced ? { nearNotPlaced: `"${unplaced}" could not be placed: these are in the ${area} area. Say so.` } : {}),
@@ -433,4 +437,29 @@ function refuse(errors) {
   const fields = Object.keys(errors);
   const dated = fields.some((f) => f === "checkIn" || f === "checkOut");
   return { ok: false, reason: `${Object.values(errors).join(" ")}${dated ? ` ${todayLine()}` : ""}`, field: fields[0], errors };
+}
+
+/**
+ * The CRUSE form for the stay's dates and guests: one question instead of three. Only what the
+ * visitor already said is filled in (the skill's rule: a default only for a value you know).
+ */
+export function stayForm(given, stay) {
+  const nights = given.checkIn && (given.checkOut || given.nights) ? Calendar.daysBetween(stay.checkIn, stay.checkOut) : undefined;
+  const field = (f, value) => (value === undefined ? f : { ...f, default: value });
+  return {
+    version: 1,
+    components: [{
+      kind: "form", id: "stay-details", title: "Your stay",
+      description: "Your dates and how many of you, so the search shows rooms that are really free.",
+      schema: {
+        type: "object", required: ["checkIn", "guests"],
+        properties: {
+          checkIn: field({ type: "string", format: "date", title: "Check-in" }, given.checkIn ? stay.checkIn : undefined),
+          nights: field({ type: "integer", minimum: 1, maximum: 14, title: "Nights" }, nights),
+          guests: field({ type: "integer", minimum: 1, maximum: 8, title: "Guests" }, given.guests === undefined ? undefined : stay.guests),
+        },
+      },
+      submitLabel: "Show free rooms",
+    }],
+  };
 }
