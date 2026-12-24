@@ -157,3 +157,16 @@ test("partner ledger: the copy check notes a board the page did not build, and o
   assert.deepEqual(noted, ["eats_guide"]);
   assert.equal(TripBoard.changed(changed, ledger.built), true);
 });
+
+test("receipt line: this page's own dialog actions get one line; anything else stays as the runtime wrote it", async () => {
+  const { receiptLine } = await import("../shared/js/ui/receipt-line.js");
+  const base = "http://[::1]:8003/hanoi_eats";
+  const lines = { save_to_plan: (r) => `Saved to your plan: ${r.saved.name}.` };
+  const bubble = (ref, status, result) => `${ref}: ${status}\n${JSON.stringify(result, null, 2)}`;
+  assert.equal(receiptLine(bubble(`${base}#save_to_plan`, "succeeded", { ok: true, saved: { name: "Chả Cá" } }), base, lines), "Saved to your plan: Chả Cá.");
+  assert.equal(receiptLine(bubble(`${base}#save_to_plan`, "succeeded", { ok: false, reason: "That day has passed." }), base, lines), "Nothing changed: That day has passed.");
+  assert.equal(receiptLine(bubble(`${base}#save_to_plan`, "unknown", {}), base, lines), null);
+  assert.equal(receiptLine(bubble("http://127.0.0.1:8002/hanoi_footsteps#save_to_plan", "succeeded", { ok: true }), base, lines), null, "another site's action");
+  assert.equal(receiptLine(bubble(`${base}#remove_from_plan`, "succeeded", { ok: true }), base, lines), null, "not in the lines");
+  assert.equal(receiptLine("Here is your plan.", base, lines), null);
+});

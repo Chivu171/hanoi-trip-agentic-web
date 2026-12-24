@@ -7,6 +7,7 @@ import { App } from "./js/app.js";
 import { CardPrivacy } from "./js/shared/core/card-privacy.js";
 import { labelChatTables } from "./js/shared/ui/chat-tables.js";
 import { startBoardChat } from "./js/shared/ui/board-chat.js";
+import { tidyReceipts } from "./js/shared/ui/receipt-line.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -66,6 +67,10 @@ export class AssistantMount {
       labelChatTables(document.querySelector("#ns-msgs"));
       // The trip board: what partners answered in this chat, and the check of each board shown.
       startBoardChat(document, booted.engine, { name: "Hanoi Footsteps", network: "hanoi_footsteps" });
+      // After a board button: one line in the page's words instead of the raw receipt.
+      tidyReceipts(document.querySelector("#ns-msgs"), `${new URL(document.URL).origin}/hanoi_footsteps`, {
+        request_tour_booking: (r) => `Request sent to the operator: ${r.tour}, ${r.date}, ${r.people} people. Its code and the answer are under My requests on this page.`,
+      });
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."
