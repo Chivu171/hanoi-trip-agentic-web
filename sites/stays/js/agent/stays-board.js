@@ -1,6 +1,9 @@
 import { dayOf } from "../shared/core/day-words.js";
 import { TripBoard } from "../shared/core/trip-board.js";
 
+/** When the board is wanted, in the tool's description (live S6: "Put it all in one plan" got a plan written from memory). */
+const WHEN = " Call it when the visitor asks for one plan, a trip board, an itinerary or a day plan (\"lịch trình\", \"kế hoạch\", \"cho vào một bảng\"), with every place in this chat: your results and the partners' answers. Never write such a plan yourself.";
+
 /**
  * Hanoi Stays' rows on the trip board (docs/cruse-trip-board.md 4): a homestay from this site
  * gets "Request this stay" when the row has its guests and check-out day; the button opens
@@ -24,5 +27,6 @@ export function staysBoard(page, refs, ledger) {
     if (!check.ok) return { ok: true, place, source: "Hanoi Stays data (no room can be requested for those dates)" };
     return { ok: true, place, button: refs.request ? { action: refs.request, label: "Request this stay", arguments: args } : null };
   };
-  return TripBoard.action({ site, own, ledger });
+  // This site has room in its call budget (Eats has not): the description says when to call it.
+  return TripBoard.action({ site, own, ledger, description: WHEN });
 }

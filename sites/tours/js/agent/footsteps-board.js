@@ -1,5 +1,8 @@
 import { TripBoard } from "../shared/core/trip-board.js";
 
+/** When the board is wanted, in the tool's description (live S6: "Put it all in one plan" got a plan written from memory). */
+const WHEN = " Call it when the visitor asks for one plan, a trip board, an itinerary or a day plan (\"lịch trình\", \"kế hoạch\", \"cho vào một bảng\"), with every place in this chat: your results and the partners' answers. Never write such a plan yourself.";
+
 /**
  * Hanoi Footsteps' rows on the trip board (docs/cruse-trip-board.md 4): a tour gets "Request
  * seats" when the row says how many people; the button opens the page's own tour request
@@ -26,5 +29,6 @@ export function footstepsBoard(page, refs, ledger) {
     if (!sight.ok) return { ok: false, reason: tour.choices ? tour.reason : sight.reason };
     return { ok: true, place: sight.place.name };
   };
-  return TripBoard.action({ site, own, ledger });
+  // This site has room in its call budget (Eats has not): the description says when to call it.
+  return TripBoard.action({ site, own, ledger, description: WHEN });
 }
