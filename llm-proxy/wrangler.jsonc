@@ -8,6 +8,8 @@
   "compatibility_date": "2026-12-01",
   "vars": {
     "MODEL": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    // Tried in order when MODEL's only free provider is down (24/12: Ultra's Nvidia endpoint 404).
+    "FALLBACK_MODELS": "nvidia/nemotron-3.5-super-vl:free,nvidia/nemotron-3.5-lightning:free",
     "UPSTREAM": "https://openrouter.ai/api/v1",
     "REASONING_EFFORT": "none",
     "MAX_TOKENS": "1024",

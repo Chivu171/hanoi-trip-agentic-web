@@ -6,7 +6,9 @@
 // - only POST <base>/chat/completions (with or without /v1), and its CORS preflight;
 // - only from the three sites' origins (ALLOWED_ORIGINS), with CORS for exactly that origin;
 // - a rate limit per visitor IP (the RATE_LIMITER binding, 20 calls per 60 s in wrangler.jsonc);
-// - forces the one chosen MODEL, sets reasoning_effort (REASONING_EFFORT, default "none": a
+// - forces the one chosen MODEL; when its provider fails (404, 408, 429 or 5xx) it asks the
+//   FALLBACK_MODELS in order (the caller's own `models`, `route` and `provider` are dropped),
+//   sets reasoning_effort (REASONING_EFFORT, default "none": a
 //   small model then skips its thinking, 9 s → 2 s at home, docs/schedule.md 21/12), drops any
 //   other reasoning settings, caps max_tokens (MAX_TOKENS);
 // - sends the request upstream with the provider key from the Worker secret PROVIDER_KEY, never
@@ -18,6 +20,8 @@
 
 const DEFAULTS = { UPSTREAM: "https://openrouter.ai/api/v1", REASONING_EFFORT: "none", MAX_TOKENS: 1024, MAX_BODY: 256 * 1024 };
 const PATHS = new Set(["/chat/completions", "/v1/chat/completions"]);
+// Provider answers after which the next fallback model is asked (and any 5xx).
+const RETRY = new Set([404, 408, 429]);
 
 export default {
   async fetch(request, env) {
@@ -56,25 +60,35 @@ export async function handle(request, env = {}) {
   }
   if (!body || typeof body !== "object" || Array.isArray(body) || !Array.isArray(body.messages)) return reply(400, "The body needs messages.");
 
-  const upstreamBody = shape(body, env);
-  const upstream = await fetch(`${(env.UPSTREAM ?? DEFAULTS.UPSTREAM).replace(/\/$/, "")}/chat/completions`, {
-    method: "POST",
-    headers: {
-      "content-type": "application/json",
-      authorization: `Bearer ${env.PROVIDER_KEY}`,
-      ...(origin ? { "http-referer": origin } : {}),
-      "x-title": "Hanoi Trip Agentic Web",
-    },
-    body: JSON.stringify(upstreamBody),
-  });
+  // MODEL first, then each fallback while the provider fails in a way another model may not.
+  const base = (env.UPSTREAM ?? DEFAULTS.UPSTREAM).replace(/\/$/, "");
+  const models = [env.MODEL, ...fallbackModels(env).filter((m) => m !== env.MODEL)];
+  let upstream;
+  for (const [i, model] of models.entries()) {
+    upstream = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${env.PROVIDER_KEY}`,
+        ...(origin ? { "http-referer": origin } : {}),
+        "x-title": "Hanoi Trip Agentic Web",
+      },
+      body: JSON.stringify(shape(body, env, model)),
+    });
+    if (!RETRY.has(upstream.status) && upstream.status < 500) break;
+    if (i < models.length - 1) await upstream.body?.cancel();
+  }
   // Stream the provider's answer through (server-sent events when stream is true).
   const headers = { ...cors, "content-type": upstream.headers.get("content-type") ?? "application/json", "cache-control": "no-store" };
   return new Response(upstream.body, { status: upstream.status, headers });
 }
 
-/** The request the provider gets: the chosen model, the reasoning setting, a capped answer. */
-export function shape(body, env = {}) {
-  const out = { ...body, model: env.MODEL };
+/** The request the provider gets: the site's model (MODEL, or a fallback), the reasoning setting, a capped answer. */
+export function shape(body, env = {}, model = env.MODEL) {
+  const out = { ...body, model };
+  delete out.models;
+  delete out.route;
+  delete out.provider;
   delete out.reasoning;
   delete out.max_completion_tokens;
   const effort = env.REASONING_EFFORT ?? DEFAULTS.REASONING_EFFORT;
@@ -84,6 +98,11 @@ export function shape(body, env = {}) {
   const asked = Number(body.max_tokens);
   out.max_tokens = Number.isFinite(asked) && asked > 0 ? Math.min(asked, cap) : cap;
   return out;
+}
+
+/** FALLBACK_MODELS: a comma-separated list, tried in order when MODEL's providers fail. */
+export function fallbackModels(env = {}) {
+  return String(env.FALLBACK_MODELS ?? "").split(",").map((m) => m.trim()).filter(Boolean);
 }
 
 /** ALLOWED_ORIGINS: a comma-separated list, such as "https://a.example,https://b.example". */

@@ -3,7 +3,7 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import worker, { handle, shape, allowedOrigins } from "../llm-proxy/worker.js";
+import worker, { handle, shape, allowedOrigins, fallbackModels } from "../llm-proxy/worker.js";
 
 const SITE = "https://stays.example";
 const KEY = "sk-test-not-a-real-key";
@@ -120,6 +120,44 @@ test("proxy: reasoning settings and answer length are the site's, not the caller
   // An empty REASONING_EFFORT leaves it out, for a model that must reason (docs/deploy.md).
   assert.equal("reasoning_effort" in shape({ messages: [], reasoning_effort: "high" }, { MODEL: "m", REASONING_EFFORT: "" }), false);
   assert.deepEqual(allowedOrigins({ ALLOWED_ORIGINS: " https://a.example ,https://b.example," }), ["https://a.example", "https://b.example"]);
+});
+
+test("proxy: the caller cannot pick models; the site's fallbacks follow its model", () => {
+  const body = { messages: [], models: ["paid/huge"], route: "fallback", provider: { order: ["x"] } };
+  const none = shape(body, { MODEL: "chosen/model" });
+  assert.deepEqual([none.model, none.models, none.route, none.provider], ["chosen/model", undefined, undefined, undefined]);
+  assert.equal(shape(body, { MODEL: "chosen/model" }, "b/one").model, "b/one");
+  assert.deepEqual(fallbackModels({ FALLBACK_MODELS: " b/one, ,c/two," }), ["b/one", "c/two"]);
+  assert.deepEqual(fallbackModels({}), []);
+});
+
+test("proxy: a failing provider makes it ask the fallback models in order, a caller error does not", async () => {
+  const statuses = { "chosen/model": 404, "b/one": 503, "c/two": 200 };
+  sent = [];
+  globalThis.fetch = async (url, init) => {
+    const body = JSON.parse(init.body);
+    sent.push({ url, init, body });
+    return new Response(`{"from":"${body.model}"}`, { status: statuses[body.model], headers: { "content-type": "application/json" } });
+  };
+  const fb = { FALLBACK_MODELS: "b/one,c/two" };
+  const ok = await handle(call(), env(fb));
+  assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).from, "c/two");
+  assert.deepEqual(sent.map((s) => s.body.model), ["chosen/model", "b/one", "c/two"]);
+  assert.ok(sent.every((s) => s.body.models === undefined));
+  // All fail: the last answer comes back as it is.
+  statuses["c/two"] = 429;
+  assert.equal((await handle(call(), env(fb))).status, 429);
+  // A bad request is the caller's: no other model is asked.
+  statuses["chosen/model"] = 400;
+  sent = [];
+  assert.equal((await handle(call(), env(fb))).status, 400);
+  assert.equal(sent.length, 1);
+  // No fallbacks: one call, as before.
+  statuses["chosen/model"] = 404;
+  sent = [];
+  assert.equal((await handle(call(), env())).status, 404);
+  assert.equal(sent.length, 1);
 });
 
 test("proxy: a streamed answer passes through as it comes; provider errors keep their status", async () => {
