@@ -168,7 +168,8 @@ try {
       // The table first, so the end of the chat shows the visitor's message, its card and the reply.
       await longTable(); await sleep(500);
       if (!process.env.NO_MODEL) await turn(site.ask);
-      for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await shoot(`${site.key}-open-${v.name}`, { clipSelector: "#assistant" }); }
+      // The end of the chat in view at each width (a narrower chat is taller).
+      for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await js(`(() => { const m = document.getElementById('ns-msgs'); m.scrollTop = m.scrollHeight; return 1; })()`); await shoot(`${site.key}-open-${v.name}`, { clipSelector: "#assistant" }); }
     }
     if (VIEWS.has("board") && BOARD[site.key]) {
       await viewport(VIEWPORTS[0]); await open(site.url);
