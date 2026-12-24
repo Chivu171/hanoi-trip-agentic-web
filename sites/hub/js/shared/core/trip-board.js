@@ -137,7 +137,7 @@ export class TripBoard {
   static action({ site, own, more, ledger, visitorSaid = visitorMessages, description = "" }) {
     return {
       name: "trip_board",
-      description: `One checked board for a plan over sites or days. place: as in a result, or as the partner's answer named it; site: whose it is. Pass its presentation to render_cruse unchanged.${description}`,
+      description: `One checked board for a plan over sites or days. place: as in a result, or as the partner's answer named it; site: whose it is. Pass the result to render_cruse unchanged.${description}`,
       effect: "read",
       inputSchema: { type: "object", additionalProperties: false, required: ["rows"], properties: { rows: ROWS_SCHEMA } },
       execute: ({ rows }) => {
@@ -147,7 +147,6 @@ export class TripBoard {
       },
     };
   }
-
 
   /**
    * Check the rows and build the presentation.
