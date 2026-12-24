@@ -159,7 +159,8 @@ export class TripBoard {
    * :param visitorSaid: What the visitor typed in this chat, oldest first.
    * :param more: (accepted own rows) → extra components (Eats: "Save all").
    * :param now: The time the check runs (the footer says it).
-   * :return: {ok, presentation, shown, left_off} or {ok: false, reason, left_off}.
+   * :return: {ok, version, components, shown, left_off, next} (a presentation itself, with its
+   *   `presentation` for code) or {ok: false, reason, left_off}.
    */
   static build({ rows = [], site, own, ledger = [], visitorSaid = [], more = () => [], now = new Date() }) {
     const kept = [];
@@ -216,13 +217,16 @@ export class TripBoard {
       if (!r.button) continue;
       components.push({
         kind: "action", id: `row-${r.n}`, title: `Row ${r.n} · ${Calendar.short(r.date)} ${r.time.text} · ${r.place}`,
-        description: `Opens ${site.name}'s own dialog. Nothing is saved or sent until you confirm.`,
         action: r.button.action, label: r.button.label, arguments: r.button.arguments,
       });
     }
     components.push(...more(kept.filter((r) => r.own)));
-    return { ok: true, next: "Call render_cruse with this presentation, unchanged; then say in one or two sentences what is on the board and what was left off. Never write the board as your own table.",
-      presentation: { version: 1, components }, shown: kept.length, left_off: leftOff };
+    // The result is itself the presentation (version and components at the top): live F3 and P1
+    // (24/12) passed the whole result to render_cruse, which refused it as an "info" component.
+    // `presentation` stays for the page's code; it is not enumerable, so the model never sees it twice.
+    const out = { ok: true, next: "Call render_cruse with this result as the presentation, unchanged; then say in one or two sentences what is on the board and what was left off. Never write the board as your own table.",
+      version: 1, components, shown: kept.length, left_off: leftOff };
+    return Object.defineProperty(out, "presentation", { value: { version: 1, components }, enumerable: false });
   }
 
   /** The board's Markdown in a presentation, or null. */

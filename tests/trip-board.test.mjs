@@ -27,6 +27,12 @@ test("trip board: a valid board is one report and a button per own row, and the 
   assert.deepEqual(out.left_off, []);
   const { presentation, issues } = normalizePresentation(out.presentation, "x");
   assert.deepEqual(issues, []);
+  // What the model reads is itself a presentation: passing the whole result works too.
+  const seen = JSON.parse(JSON.stringify(out));
+  assert.equal(seen.presentation, undefined, "not twice");
+  const whole = normalizePresentation(seen, "x");
+  assert.deepEqual(whole.issues, []);
+  assert.deepEqual(whole.presentation.components.map((c) => c.id), presentation.components.map((c) => c.id));
   assert.deepEqual(presentation.components.map((c) => [c.kind, c.id]), [["report", BOARD_ID], ["action", "row-2"]]);
   const md = presentation.components[0].markdown;
   // Sorted by day and time: the morning sight first.

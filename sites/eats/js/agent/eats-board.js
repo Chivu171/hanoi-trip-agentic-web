@@ -31,7 +31,6 @@ export function eatsBoard(page, refs, ledger) {
     const date = withButtons[0].date;
     return [{
       kind: "action", id: "save-all", title: `All ${withButtons.length} Hanoi Eats rows · ${Calendar.short(date)}`,
-      description: "Opens Hanoi Eats' own dialog for the whole day. Nothing is saved until you confirm.",
       action: refs.saveDay, label: `Save all ${withButtons.length} to my plan`,
       arguments: { date, places: withButtons.map((r) => ({ place: r.button.arguments.place, ...(r.button.arguments.time ? { time: r.button.arguments.time } : {}) })) },
     }];
