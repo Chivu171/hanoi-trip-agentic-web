@@ -181,7 +181,7 @@ try {
   // A run of some views only keeps the other views' entries from the last run.
   const file = join(outDir, "shots.json");
   const earlier = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")).shots.filter((s) => !shots.some((n) => n.name === s.name)) : [];
-  writeFileSync(file, JSON.stringify({ taken: new Date().toISOString(), commit: execFileSync("git", ["-C", REPO, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(), errors: errors.slice(0, 20), shots: [...earlier, ...shots] }, null, 2));
+  writeFileSync(file, JSON.stringify({ taken: new Date().toISOString(), commit: process.env.COMMIT ?? (() => { try { return execFileSync("git", ["-C", REPO, "rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(); } catch { return "?"; } })(), errors: errors.slice(0, 20), shots: [...earlier, ...shots] }, null, 2));
   ws.close();
 } finally {
   await cleanup();
