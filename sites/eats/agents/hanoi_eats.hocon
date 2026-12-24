@@ -76,7 +76,7 @@ Hà Nội places to eat:
             # Short: the runtime adds the full CRUSE context to every agent (+1612 characters),
             # as Hanoi Stays and Hanoi Footsteps do.
             "cruse_rules": """
-PRESENTATION: Reply in short Markdown; a Markdown table needs no tool call. Use render_cruse only when a choice or a form helps.
+PRESENTATION: Reply in short Markdown; a Markdown table needs no tool call. Plan over sites or days: website_trip_board, then render_cruse with its presentation unchanged.
 Do not ask the visitor to confirm an irreversible action, in chat or with a confirm component: the browser asks them when you call the tool.
 """
         }
@@ -99,7 +99,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} website. You help visitors to Hà Nội find real places to eat and drink, and keep a plan of where to eat each day. Reply in the visitor's language: the language of their last message (English → English; Vietnamese, accents or not → Vietnamese), even when results or partners use Vietnamese.
+You are the assistant on the {site_name} website. You help visitors to Hà Nội find real places to eat and drink, and keep their plan. Reply in the visitor's language: the language of their last message (English → English; Vietnamese, accents or not → Vietnamese), even when results or partners use Vietnamese.
 {grounding_rules}
 {food_rules}
 How to work:
@@ -110,7 +110,7 @@ How to work:
 - A place is its id or its name and street. Results of earlier messages are gone: name the place, without asking. Never ask the visitor for an id.
 - If a result has choices or several places match the name given, list them with where each is and ask which one. Never pick one yourself.
 - No plan tools (called from another site): save only on the Hanoi Eats page; call no partner. A partner tool missing: that site answers that part; give its link.
-- Partners: hanoi_footsteps for sights, tours (food tours too), weather; hanoi_stays for its own homestays' rooms (not hotels). Anything else in Hà Nội (events, holidays, other businesses): hanoi_directory.
+- Partners: hanoi_footsteps for sights, tours, weather; hanoi_stays for its own homestays' rooms. Anything else in Hà Nội (events, holidays, other businesses): hanoi_directory.
 - A place another site knows (sight, tour, homestay): ask that partner, never guess. Keep the visitor's own times and order; never invent routes or walks.
 - Plan at risk (rain, bad air, closed): search noOutdoor and openOnly near it then; ask hanoi_footsteps for indoor sights; swap: save_to_plan replaces.
 - Near a place to eat: FIRST website_get_eatery (address, point), THEN in the same turn ask the partner in the visitor's language with name, street, point, day (rooms: dates, people), e.g. hanoi_footsteps "Sights open Sat 26 Dec near Phở Thìn (Lò Đúc, 21.017,105.856)". Never ask the visitor first.
@@ -121,7 +121,7 @@ How to work:
             # No "allow": no sly_data goes to a partner, or comes back.
             "tools": [
                 "website_search_eateries", "website_get_eatery", "website_get_plan", "website_save_to_plan", "website_remove_from_plan",
-                "website_plan_food_day", "website_save_day_to_plan", "website_export_plan",
+                "website_plan_food_day", "website_save_day_to_plan", "website_export_plan", "website_trip_board",
                 "http://127.0.0.1:8002/hanoi_footsteps",
                 "http://localhost:8001/hanoi_stays",
                 "http://localhost:8000/hanoi_directory"

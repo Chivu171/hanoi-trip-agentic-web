@@ -23,6 +23,8 @@ import { App } from "../sites/eats/js/app.js";
 import { registerActions } from "../sites/eats/site-actions.js";
 import * as bridge from "../sites/eats/bridge/bridge-actions.js";
 import { AssistantMount } from "../sites/eats/site.js";
+import { PartnerLedger } from "../sites/eats/js/shared/core/partner-ledger.js";
+import { normalizePresentation } from "../sites/eats/runtime/cruse.js";
 import { withLocalLlm, publicPaths } from "../scripts/serve.mjs";
 
 await pinClock([Calendar]); // Thursday 10 Dec 2026, 09:30
@@ -99,7 +101,7 @@ test("eats agent: the network is valid and keeps its grounding and Hà Nội foo
   assert.ok((loaded.config.max_steps ?? 12) <= 8, "few steps: each model call counts against the 90 seconds");
 });
 
-test("eats agent: the eight actions are registered, local-only, and only saving and removing ask first", async () => {
+test("eats agent: the nine actions are registered, local-only, and only saving and removing ask first", async () => {
   freshPage();
   const { manifest } = await load();
   const catalog = new Map((await registry()).catalog(scope).map((e) => [e.name, e]));
@@ -109,7 +111,7 @@ test("eats agent: the eight actions are registered, local-only, and only saving 
     assert.ok(!JSON.stringify([entry.description, entry.inputSchema]).includes("TODO"), name);
   }
   assert.deepEqual([...catalog].filter(([, e]) => e.effect === "irreversible").map(([n]) => n).sort(), ["remove_from_plan", "save_day_to_plan", "save_to_plan"]);
-  assert.deepEqual([...catalog].filter(([, e]) => e.effect === "read").map(([n]) => n).sort(), ["export_plan", "get_eatery", "get_plan", "plan_food_day", "search_eateries"]);
+  assert.deepEqual([...catalog].filter(([, e]) => e.effect === "read").map(([n]) => n).sort(), ["export_plan", "get_eatery", "get_plan", "plan_food_day", "search_eateries", "trip_board"]);
   // The cuisine list comes from the real data, so the model cannot invent a kind of food.
   assert.ok(catalog.get("search_eateries").inputSchema.properties.cuisine.enum.includes("Phở"));
 });
@@ -627,4 +629,92 @@ test("eats agent: a query that only repeats the kind asked for is the kind, near
   const kind = page.searchEateries({ cuisine: "Phở", near: "lake" });
   assert.deepEqual(both.places.map((p) => p.id), kind.places.map((p) => p.id));
   assert.ok(both.places.every((p) => !/km/.test(p.distance)), "all within a walk of the lake");
+});
+
+// ---- the trip board (docs/cruse-trip-board.md) ----
+
+/** The board action, run as the model would call it, with partner answers in the page's ledger. */
+async function board(rows, answers = []) {
+  const page = freshPage();
+  const r = await registry();
+  PartnerLedger.page.clear();
+  for (const a of answers) PartnerLedger.page.take({ phase: "note", kind: "agent_result", ...a });
+  const entry = r.entries.get(`${BASE}/${NETWORK}#trip_board`);
+  return { page, r, out: await entry.execute({ rows }) };
+}
+const BUN_CHA = ITEMS.find((e) => e.id === HUONG_LIEN);
+const FOOTSTEPS_ANSWER = { network: "hanoi_footsteps", agent: "footsteps_guide", text: "On Fri 11 Dec the Temple of Literature (Văn Miếu) is open 08:00–17:00." };
+
+test("eats board: a place to eat gets Save to my plan; the runtime keeps every button as it is", async () => {
+  const { r, out } = await board([
+    { day: "2026-12-11", time: "19:00", place: BUN_CHA.id, site: "Hanoi Eats", why: "bún chả for dinner" },
+    { day: "2026-12-11", time: "morning", place: "Temple of Literature", site: "Hanoi Footsteps", why: "history" },
+  ], [FOOTSTEPS_ANSWER]);
+  assert.equal(out.ok, true, JSON.stringify(out.left_off));
+  const { presentation, issues } = normalizePresentation(out.presentation, "t");
+  assert.deepEqual(issues, []);
+  const result = { presentation };
+  r.validatePresentation(result, new Set(r.catalog(scope).map((a) => a.ref)));
+  assert.equal(result.presentationIssues, undefined);
+  assert.deepEqual(result.presentation.components.map((c) => c.id), ["trip-board", "row-2"]);
+  const button = result.presentation.components[1];
+  assert.equal(button.action, `${BASE}/${NETWORK}#save_to_plan`);
+  assert.deepEqual(button.arguments, { place: BUN_CHA.id, date: "2026-12-11", time: "19:00" });
+  assert.equal(button.label, "Save to my plan");
+  const md = presentation.components[0].markdown;
+  assert.match(md, /\| 1 \| Fri 11 Dec \| morning \| Temple of Literature \| \[Hanoi Footsteps ↗\]\(http:\/\/127\.0\.0\.1:8002\/\) \| history \| Hanoi Footsteps's answer, \d\d:\d\d \|/);
+  assert.match(md, new RegExp(`\\| 2 \\| Fri 11 Dec \\| 19:00 \\| ${BUN_CHA.name}`));
+  assert.ok(PartnerLedger.page.built.includes(md), "kept for the copy check");
+});
+
+test("eats board: two places on one day add Save all; a partner place never gets a button", async () => {
+  const other = ITEMS.find((e) => e.id !== HUONG_LIEN && e.name.startsWith("Phở"));
+  const { out } = await board([
+    { day: "2026-12-12", time: "07:30", place: other.id, site: "Eats", why: "breakfast" },
+    { day: "2026-12-12", time: "evening", place: BUN_CHA.id, site: "hanoi_eats", why: "dinner" },
+    { day: "2026-12-12", time: "10:00", place: "Temple of Literature", site: "Hanoi Footsteps", why: "x" },
+  ], [FOOTSTEPS_ANSWER]);
+  const ids = out.presentation.components.map((c) => c.id);
+  assert.deepEqual(ids, ["trip-board", "row-1", "row-3", "save-all"]);
+  const all = out.presentation.components.at(-1);
+  assert.equal(all.action, `${BASE}/${NETWORK}#save_day_to_plan`);
+  assert.deepEqual(all.arguments, { date: "2026-12-12", places: [{ place: other.id, time: "07:30" }, { place: BUN_CHA.id }] });
+  assert.equal(all.label, "Save all 2 to my plan");
+});
+
+test("eats board: a place not on Hanoi Eats, or a partner's place said to be ours, is left off with its reason", async () => {
+  const { out } = await board([
+    { day: "2026-12-11", time: "12:00", place: "Temple of Literature", site: "Hanoi Eats", why: "lunch" },
+    { day: "2026-12-11", time: "12:00", place: "Nowhere Noodles", site: "Hanoi Eats", why: "lunch" },
+  ], [FOOTSTEPS_ANSWER]);
+  assert.equal(out.ok, false);
+  assert.equal(out.left_off.length, 2);
+  // Not one of Hanoi Eats' places: the site's own lookup says so (or offers its choices).
+  assert.match(out.left_off[0].reason, /places match "Temple of Literature"/);
+  assert.match(out.left_off[1].reason, /No place called "Nowhere Noodles" is in Hanoi Eats' list/);
+});
+
+test("eats board: a press opens the page's own save dialog; declined saves nothing, confirmed saves", async () => {
+  const { page, r, out } = await board([{ day: "2026-12-11", time: "19:00", place: BUN_CHA.id, site: "Hanoi Eats", why: "dinner" }]);
+  const button = out.presentation.components[1];
+  const plan = r.prepare(button);
+  let asked = null;
+  // The words the page's dialog shows for this press (site.js AssistantMount.dialogContent).
+  const ask = (answer) => async (items) => { asked = AssistantMount.dialogContent(items[0]); return answer; };
+  assert.equal(await r.execute(plan, ask(false), "t1"), null);
+  assert.equal(asked.title, "Save this place to your plan?");
+  assert.equal(asked.details.Place, BUN_CHA.name);
+  assert.deepEqual(page.plan().entries, [], "declined: nothing saved");
+  const receipts = await r.execute(r.prepare(button), ask(true), "t2");
+  assert.equal(receipts[0].status, "succeeded");
+  assert.deepEqual(page.plan().entries.map((e) => [e.name, e.date, e.time]), [[BUN_CHA.name, "2026-12-11", "19:00"]]);
+});
+
+test("eats board: trip_board is a read on this page only, never shared through the bridge", async () => {
+  const definitions = [];
+  await bridge.registerActions({ register: (d) => definitions.push(d) }, ITEMS);
+  assert.ok(!definitions.some((d) => d.name === "trip_board"));
+  const loaded = await load();
+  assert.ok(loaded.network.getAgentSpec("eats_guide").tools.includes("website_trip_board"));
+  assert.match(loaded.network.getAgentSpec("eats_guide").instructions, /website_trip_board, then render_cruse with its presentation unchanged/);
 });

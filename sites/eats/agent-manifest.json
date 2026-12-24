@@ -85,7 +85,8 @@
       "remove_from_plan",
       "plan_food_day",
       "save_day_to_plan",
-      "export_plan"
+      "export_plan",
+      "trip_board"
     ]
   }
 }
