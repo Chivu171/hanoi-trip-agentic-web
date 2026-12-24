@@ -166,3 +166,16 @@ test("privacy: no LAN or tailnet address and no key in the hub's, Events' or the
     }
   }
 });
+
+test("events: a month alone is that month within the stay (live D12: 'Lễ hội tháng 1' was refused)", async () => {
+  const { monthSpan } = await import("../sites/events/js/services/events-service.js");
+  assert.deepEqual(monthSpan("tháng 1", DATA.range), { from: "2027-01-01", to: "2027-01-31" });
+  assert.deepEqual(monthSpan("January", DATA.range), { from: "2027-01-01", to: "2027-01-31" });
+  assert.deepEqual(monthSpan("lễ hội tháng 12", DATA.range), { from: "2026-12-24", to: "2026-12-31" });
+  assert.deepEqual(monthSpan("Feb", DATA.range), { from: "2027-02-01", to: "2027-02-21" });
+  assert.equal(monthSpan("tháng 6", DATA.range), null);
+  assert.equal(monthSpan("31/12", DATA.range), null);
+  const jan = service.findEvents({ from: "tháng 1", kind: "tradition" });
+  assert.equal(jan.ok, true);
+  assert.deepEqual(jan.events.map((e) => e.id), ["ong-cong-ong-tao-2027"]);
+});

@@ -6,7 +6,7 @@ import { KINDS } from "../services/events-service.js";
  * because every record is public page data and a visitor reaches Events through the directory
  * from any member's page. Both only read: they wrap EventsService, where the rules are.
  */
-const DAY = { type: "string", maxLength: 40, description: "The visitor's words (\"this weekend\", \"31/12\", \"Tết\", \"giao thừa\", \"thứ 7\") or YYYY-MM-DD." };
+const DAY = { type: "string", maxLength: 40, description: "The visitor's words (\"this weekend\", \"tháng 1\", \"31/12\", \"Tết\", \"giao thừa\", \"thứ 7\") or YYYY-MM-DD." };
 
 export const EventsActions = {
   find(service, extra = {}) {

@@ -32,6 +32,32 @@ export function readDay(text) {
   return { date: dayOf(text) };
 }
 
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+/** Words around a month that change nothing: "in January", "lễ hội tháng 1", "the whole of December". */
+const MONTH_FILLERS = new Set(["in", "during", "the", "whole", "of", "month", "trong", "ca", "su", "kien", "le", "hoi", "festival", "festivals", "events"]);
+
+/**
+ * A month the visitor named ("January", "Jan", "tháng 1", "tháng 12 năm nay") → {from, to}, the
+ * year that falls in `range` (24 Dec 2026 – 21 Feb 2027), cut to the range; anything else → null.
+ * Live D12 (24/12): "Lễ hội tháng 1 ở Hà Nội có gì?" was refused as no date.
+ */
+export function monthSpan(text, range) {
+  const said = words(text).filter((w) => !MONTH_FILLERS.has(w) && !["nam", "nay", "2026", "2027"].includes(w));
+  let month = null;
+  if (said.length === 2 && said[0] === "thang" && /^\d{1,2}$/.test(said[1])) month = Number(said[1]);
+  else if (said.length === 1) {
+    const i = MONTHS.findIndex((m) => m === said[0] || m.slice(0, 3) === said[0]);
+    if (i >= 0) month = i + 1;
+  }
+  if (!month || month > 12) return null;
+  for (const year of [range.from.slice(0, 4), range.to.slice(0, 4)]) {
+    const first = `${year}-${String(month).padStart(2, "0")}-01`;
+    const last = Calendar.addDays(`${month === 12 ? Number(year) + 1 : year}-${String(month === 12 ? 1 : month + 1).padStart(2, "0")}-01`, -1);
+    if (first <= range.to && last >= range.from) return { from: first < range.from ? range.from : first, to: last > range.to ? range.to : last };
+  }
+  return null;
+}
+
 /** Where a visitor means: a homestay, a sight or a street → {name, point}, or null. */
 export function placeOf(text) {
   if (!text) return null;
@@ -81,6 +107,8 @@ export class EventsService {
     if (from && !to) {
       const named = spanOf(from);
       if (named) return { from: named.from, to: named.until };
+      const month = monthSpan(from, this.range);
+      if (month) return month;
       const day = readDay(from);
       if (day.ambiguous) return { from: day.dates[0], to: day.dates[1], ambiguous: day.ambiguous };
       return { from: day.date, to: day.date };
