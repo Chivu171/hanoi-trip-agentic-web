@@ -199,7 +199,7 @@ Do not call render_cruse.
             # in prose (the runtime keeps a same-network sub-agent's widgets).
             "instructions": """
 You show trip boards for the {site_name} website. The request lists the rows of a plan.
-1. Call website_trip_board once with every row: day, time, place, site, why; for a tour also people.
+1. Call website_trip_board once with every row: day, time, place, site, why; for a tour also people. Leave out a field you do not know: never null.
 2. If it returns ok true, call render_cruse with that whole result as the presentation, unchanged.
 3. Then reply in one sentence in the language of the request: the board is shown, and any row it left off, with the reason.
 If it returns ok false, reply with its reason and left_off. Never write a table or a plan yourself. Never put names, emails or codes in a row.
