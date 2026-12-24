@@ -7,7 +7,8 @@
 // - map (Stays, Footsteps, Eats): the map in view after 📍 Near me at Hoàn Kiếm; pin: then the first pin pressed.
 // - open: the chat section with a long 8 x 7 table drawn by the runtime's own renderMarkdown (the
 //   worst case for a phone), then one visitor message that asks a partner (its card allowed).
-// - board (with SHOTS_BOARD=1, after the trip board exists): the chat after the board messages.
+// - board (after the trip board exists): the chat after the board messages.
+// - link: the page opened from a partner's board link (?open=<name>&date=…), its detail open.
 // Staged so two runs compare fairly: a saved dinner tonight at 19:00 on Eats and a street food tour
 // tonight on Footsteps, so the rain banner shows. The replies differ from run to run (the model).
 // Per shot it writes whether the page scrolls sideways (scrollWidth > innerWidth) to shots.json.
@@ -46,6 +47,13 @@ const BOARD = {
   eats: ["Plan my food day tomorrow near Hoàn Kiếm Lake: breakfast, lunch and dinner, and show it as one trip board."],
   stays: ["A room near Hoàn Kiếm Lake for 2, two nights from Friday", "What can we see on Saturday near it?", "Put it all in one plan"],
   tours: ["Plan my Saturday: the 36 Streets walk in the morning for 2 people, and a vegetarian dinner near the Old Quarter at 19:00. Show one trip board."],
+};
+// Deep links from a partner's trip board (docs/cruse-trip-board.md 4).
+const saturday = (() => { const d = new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date())}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + ((6 - d.getUTCDay() + 7) % 7 || 7)); return d.toISOString().slice(0, 10); })();
+const LINK = {
+  eats: `open=${encodeURIComponent("Bún Chả Đắc Kim")}&date=${saturday}&time=19:00`,
+  stays: `open=${encodeURIComponent("Lantern Lane House")}&checkIn=${saturday}`,
+  tours: `open=${encodeURIComponent("The 36 Streets on Foot")}&date=${saturday}`,
 };
 // One long table, the worst case for a phone (8 rows, 7 columns).
 const LONG_TABLE = ["| # | Day | Time | Place | Site | Why | Source |", "|---|---|---|---|---|---|---|",
@@ -170,6 +178,15 @@ try {
       if (!process.env.NO_MODEL) await turn(site.ask);
       // The end of the chat in view at each width (a narrower chat is taller).
       for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await js(`(() => { const m = document.getElementById('ns-msgs'); m.scrollTop = m.scrollHeight; return 1; })()`); await shoot(`${site.key}-open-${v.name}`, { clipSelector: "#assistant" }); }
+    }
+    if (VIEWS.has("link") && LINK[site.key]) {
+      // A partner's board links here (?open=): the page opens that item's own detail.
+      for (const v of VIEWPORTS) {
+        await viewport(v); await open(`${site.url}?${LINK[site.key]}`);
+        const title = await js(`document.querySelector('dialog.drawer[open] #drawer-title, dialog.drawer[open] h2')?.textContent ?? null`);
+        console.log(`  link ${site.key}: ${title ? `opened "${title}"` : "NOT OPENED"}`);
+        await shoot(`${site.key}-link-${v.name}`);
+      }
     }
     if (VIEWS.has("board") && BOARD[site.key]) {
       await viewport(VIEWPORTS[0]); await open(site.url);
