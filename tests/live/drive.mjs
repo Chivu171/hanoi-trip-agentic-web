@@ -6,6 +6,14 @@
 //   Eats [::1]:8003, the hub's directory localhost:8000, Hanoi Events 127.0.0.1:8004), answers each consent card with the case's "consent" (allow | decline | a list,
 //   one per card) and each page dialog with "dialog" (send | decline; send types a fake name).
 // - "geo": [lat, lon] grants and overrides the browser location and presses the map's Near me.
+// - The living itinerary (cases-replan.json, docs/living-itinerary.md), run with
+//   LIVING_FORECAST=evening-rain so the dev server serves the made-up forecast:
+//   "setup": a message sent first in a fresh browser (storage cleared), its dialog answered "send";
+//     the page's state must change, else the case is SETUP FAILED and not graded.
+//   "banner": "click" waits up to 20 s for the plan banner, clicks its first "Ask for options" and,
+//     in a new chat, sends what the chat box then holds (or "text", when the case edits it);
+//     "none" checks that no banner shows within 20 s.
+//   "lang": "vi" makes navigator.language Vietnamese for the case (the prefill follows it).
 // - "needs": a label whose case must run first in the same chat (only when it was not picked).
 // - Logs per case: cards, what the browser fetched from partners, the dialog, the reply, the page's
 //   own calls, the ledger / plan before and after, and the time. A case whose page could not
@@ -124,23 +132,12 @@ try {
     await js(`import('/js/app.js').then(async ({ App }) => { await App.ready; window.__calls = []; for (const m of ${JSON.stringify(SITE[key].methods.split(","))}) { if (!App.page?.[m]) continue; const f = App.page[m].bind(App.page); App.page[m] = (...a) => { const note = (r) => { window.__calls.push({ m, a: JSON.stringify(a[0] ?? {}).slice(0, 300), r: r && r.ok === false ? 'REFUSED: ' + String(r.reason).slice(0, 200) : 'ok' }); return r; }; const r = f(...a); return r && typeof r.then === 'function' ? r.then(note) : note(r); }; } return 1; })`);
   }
 
-  for (const c of cases) for (let attempt = 0; ; attempt++) {
-    await startServer(c.only ?? "");
-    const key = c.site;
-    if (c.only || c.geo) await openSite(key, true); else await openSite(key, openKey !== key || c.reload === true);
-    if (c.geo) {
-      const origin = new URL(SITE[key].url).origin;
-      await send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
-      await send("Emulation.setGeolocationOverride", { latitude: c.geo[0], longitude: c.geo[1], accuracy: 20 });
-      await js(`document.getElementById('near-me')?.click()`);
-      await sleep(2500);
-    }
-    if (c.newChat !== false) { await js(`document.getElementById('ns-newchat')?.click()`); await sleep(500); }
+  // One visitor message, until the turn ends: cards and dialogs answered as the case says.
+  async function runTurn(text, c, key) {
     const before = await js(`document.querySelectorAll('#ns-msgs .ns-msg').length`);
-    const stateBefore = await js(SITE[key].state);
     await js(`window.__calls = []`);
     serverLines = [];
-    await js(`(() => { const i = document.getElementById('ns-input'); i.value = ${JSON.stringify(c.text)}; i.dispatchEvent(new Event('input', {bubbles:true})); document.getElementById('ns-send').click(); })()`);
+    await js(`(() => { const i = document.getElementById('ns-input'); i.value = ${JSON.stringify(text)}; i.dispatchEvent(new Event('input', {bubbles:true})); document.getElementById('ns-send').click(); })()`);
     const start = Date.now(); let dialog = null, dialogAnswer = null, done = false; const cards = []; const decisions = [].concat(c.consent ?? "allow");
     while (Date.now() - start < 170000) {
       await sleep(1000);
@@ -160,17 +157,75 @@ try {
     }
     const seconds = Math.round((Date.now() - start) / 100) / 10;
     const reply = await js(`[...document.querySelectorAll('#ns-msgs .ns-msg')].slice(${before}).map(m => m.innerText.trim()).filter(Boolean).join('\\n---\\n')`);
+    return { seconds, done, cards, dialog, dialogAnswer, reply };
+  }
+
+  /** The plan banner's text within `ms`, or null. */
+  async function bannerText(ms = 20000) {
+    for (const t0 = Date.now(); Date.now() - t0 < ms; await sleep(1000)) {
+      const text = await js(`(() => { const b = document.querySelector('.risk-banner:not([hidden])'); return b ? b.innerText.replace(/\\s+/g, ' ') : null; })()`);
+      if (text) return text;
+    }
+    return null;
+  }
+
+  let langScript = null;
+  for (const c of cases) for (let attempt = 0; ; attempt++) {
+    await startServer(c.only ?? "");
+    const key = c.site;
+    // The browser's language for this case: the prefilled message follows navigator.language.
+    const wantLang = c.lang === "vi" ? "vi-VN" : null;
+    if (langScript && !wantLang) { await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: langScript }); langScript = null; }
+    if (wantLang && !langScript) langScript = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `Object.defineProperty(navigator, 'language', { get: () => '${wantLang}' }); Object.defineProperty(navigator, 'languages', { get: () => ['${wantLang}', 'vi'] });` })).result?.identifier;
+    if (c.setup) {
+      // A fresh visitor: nothing saved, nothing hidden, before the plan is made.
+      await send("Storage.clearDataForOrigin", { origin: new URL(SITE[key].url).origin, storageTypes: "local_storage,session_storage" });
+      await openSite(key, true);
+    } else if (c.only || c.geo || c.lang) await openSite(key, true); else await openSite(key, openKey !== key || c.reload === true);
+    if (c.geo) {
+      const origin = new URL(SITE[key].url).origin;
+      await send("Browser.grantPermissions", { origin, permissions: ["geolocation"] });
+      await send("Emulation.setGeolocationOverride", { latitude: c.geo[0], longitude: c.geo[1], accuracy: 20 });
+      await js(`document.getElementById('near-me')?.click()`);
+      await sleep(2500);
+    }
+    let setup = null, banner = null, prefill = null;
+    if (c.setup) {
+      await js(`document.getElementById('ns-newchat')?.click()`); await sleep(500);
+      const planBefore = await js(SITE[key].state);
+      const turn = await runTurn(c.setup, { consent: "allow", dialog: "send" }, key);
+      const planAfter = await js(SITE[key].state);
+      setup = { text: c.setup, ok: planAfter !== planBefore, state: planAfter, dialog: turn.dialog, reply: turn.reply.slice(0, 600), seconds: turn.seconds };
+      console.log(`[setup ${setup.ok ? "ok" : "FAILED"}] ${planBefore} -> ${planAfter} (${turn.seconds}s)`);
+    }
+    if (c.banner && (!setup || setup.ok)) {
+      banner = await bannerText(20000);
+      console.log(`[banner] ${banner ?? "none"}`);
+      if (c.banner === "click" && banner) {
+        await js(`document.querySelector('.risk-banner .risk-ask')?.click()`); await sleep(500);
+        prefill = await js(`document.getElementById('ns-input')?.value ?? ''`);
+      }
+    }
+    const skip = (setup && !setup.ok) || c.banner === "none" || (c.banner === "click" && !prefill && !c.text);
+    const text = c.banner === "click" ? (c.text ?? prefill) : c.text;
+    if (c.newChat !== false && !skip) { await js(`document.getElementById('ns-newchat')?.click()`); await sleep(500); }
+    const stateBefore = await js(SITE[key].state);
+    const { seconds, done, cards, dialog, dialogAnswer, reply } = skip
+      ? { seconds: 0, done: true, cards: [], dialog: null, dialogAnswer: null, reply: setup && !setup.ok ? "SETUP FAILED" : c.banner === "none" ? "(no message: checks the banner only)" : "BANNER MISSING" }
+      : await runTurn(text, c, key);
     const panel = await js(`document.querySelector('.ns-agents')?.innerText.replace(/\\s+/g,' ').slice(0,400)`);
+    // After a swap the plan check runs again: the banner should be gone (or changed).
+    const bannerAfter = c.banner || c.setup || c.needs ? (await sleep(2000), await js(`(() => { const b = document.querySelector('.risk-banner:not([hidden])'); return b ? b.innerText.replace(/\\s+/g, ' ') : null; })()`)) : undefined;
     const state = await js(SITE[key].state);
     const calls = await js(`JSON.stringify(window.__calls)`);
     const privateNote = await js(`[...document.querySelectorAll('.ns-private-note')].map(n => n.innerText.replace(/\\s+/g,' ')).join(' | ')`);
     // What the browser fetched from the other sites' servers during this case (the card comes first).
     const partnerFetches = serverLines.filter((l) => /^:800[0-4] /.test(l) && !l.startsWith(`:${SITE[key].port} `) && /agent-manifest|network\.json|bridge/.test(l));
     const ownHostCard = cards.some((t) => t.includes(new URL(SITE[key].url).host));
-    const r = { label: c.label, site: key, text: c.text, expect: c.expect, only: c.only, geo: c.geo, consent: c.consent, seconds, done, cards, ownHostCard, partnerFetches,
+    const r = { label: c.label, site: key, text, setup, banner, prefill, bannerWanted: c.banner, bannerAfter, lang: c.lang, expect: c.expect, only: c.only, geo: c.geo, consent: c.consent, seconds, done, cards, ownHostCard, partnerFetches,
       dialog, dialogAnswer, reply, stateBefore, state, privateNote, panel, calls: JSON.parse(calls || "[]") };
     results.push(r);
-    console.log(`\n=== ${c.label} ${key} (${seconds}s${done ? "" : ", NOT DONE"}) ===\n> ${c.text}\n${cards.map((t) => `[card] ${t}`).join("\n")}\n[fetched from partners] ${partnerFetches.length ? partnerFetches.join(" ; ") : "nothing"}\n${dialog ? `[dialog ${dialogAnswer}] ${dialog.replace(/\s+/g, " ").slice(0, 200)}\n` : ""}${reply}\n[calls] ${calls}\n[expect] ${c.expect ?? ""}\n[state] ${stateBefore} -> ${state}${privateNote ? `\n[private] ${privateNote}` : ""}`);
+    console.log(`\n=== ${c.label} ${key} (${seconds}s${done ? "" : ", NOT DONE"}) ===\n> ${text}\n${cards.map((t) => `[card] ${t}`).join("\n")}\n[fetched from partners] ${partnerFetches.length ? partnerFetches.join(" ; ") : "nothing"}\n${dialog ? `[dialog ${dialogAnswer}] ${dialog.replace(/\s+/g, " ").slice(0, 200)}\n` : ""}${reply}\n[calls] ${calls}\n[expect] ${c.expect ?? ""}\n[state] ${stateBefore} -> ${state}${privateNote ? `\n[private] ${privateNote}` : ""}`);
     writeFileSync(outFile, JSON.stringify({ meta: { ...meta, model: modelLine }, results }, null, 2));
     // After the runtime's 90 s limit the home model is still generating the dropped call; let it
     // finish so the next case does not wait behind it.

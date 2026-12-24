@@ -43,6 +43,9 @@ throwaway Edge profile goes; default the OS temp dir; it is deleted at the end),
 | `needs` | the id of the case that must run first in the same chat |
 | `only` | `ONLY=` for the dev server, so the other sites are really down |
 | `geo` | `[lat, lon]`: grant and fake the browser location, then press 📍 Near me |
+| `setup` | (living itinerary) a message sent first, in a fresh browser (storage cleared), its dialog answered "send"; the page's state must change, else **SETUP FAILED** |
+| `banner` | `click`: wait up to 20 s for the plan banner, click "Ask for options", send what the chat box holds (or `text`) in a new chat; `none`: check no banner shows within 20 s |
+| `lang` | `vi`: `navigator.language` is Vietnamese for the case, so the prefilled message is too |
 
 ## Run day
 
@@ -59,3 +62,10 @@ run them whole, or pick a case together with the cases it builds on.
 `cases-new.json` (the visitor meaning themself, clock words, no accents, typos, follow-ups),
 `cases-run3.json` (run 3, 24/12: new wordings for that night's fixes, kept apart so the 11 suites
 stay at 233 cases).
+`cases-replan.json` (24/12, the living itinerary, [docs/living-itinerary.md](../../docs/living-itinerary.md)):
+18 cases, 9 English and 9 Vietnamese, each from a plan the driver saves through the page's own
+dialog. Run it with the made-up forecast, which only the dev server serves:
+
+```shell
+LIVING_FORECAST=evening-rain node tests/live/drive.mjs tests/live/cases-replan.json /tmp/replan.json
+```
