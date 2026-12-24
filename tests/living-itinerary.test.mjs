@@ -488,3 +488,17 @@ test("living: Eats' save_to_plan with replaces swaps in one dialog, all or nothi
   // Without replaces the dialog is the usual one.
   assert.equal(AssistantMount.dialogContent({ action: "save_to_plan", origin: "x", effect: "irreversible", arguments: { place: stall.id, date: NOW.date } }).title, "Save this place to your plan?");
 });
+
+test("living: 'bữa tối' in query is the meal, not a name (live R2, 24/12: it searched for places called 'bua')", async () => {
+  await pinSites();
+  const { Repository } = await import("../sites/eats/js/shared/core/repository.js");
+  const { MemoryStorage } = await import("../sites/eats/js/shared/core/storage.js");
+  const { TripPlan } = await import("../sites/eats/js/domain/trip-plan.js");
+  const { EatsService } = await import("../sites/eats/js/services/eats-service.js");
+  const { EatsPage } = await import("../sites/eats/js/agent/eats-page.js");
+  const page = new EatsPage({ service: new EatsService({ eateries: new Repository(EATERIES), plan: new TripPlan({ storage: new MemoryStorage() }) }) });
+  const result = page.searchEateries({ nearPlace: "Bánh Mỳ Patê", noOutdoor: true, openOnly: true, query: "bữa tối" });
+  assert.ok(result.places.length > 0, JSON.stringify(result).slice(0, 300));
+  assert.match(result.when, /at 19:00/, "the meal's usual time");
+  assert.ok(result.places.every((p) => p.open === "open" && p.setting !== "outdoor"));
+});

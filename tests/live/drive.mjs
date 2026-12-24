@@ -210,6 +210,9 @@ try {
     const text = c.banner === "click" ? (c.text ?? prefill) : c.text;
     if (c.newChat !== false && !skip) { await js(`document.getElementById('ns-newchat')?.click()`); await sleep(500); }
     const stateBefore = await js(SITE[key].state);
+    // No message sent: what the setup turn and the page's own plan check fetched (the holiday
+    // member's public bridge) is not an agent's partner call.
+    if (skip) serverLines = [];
     const { seconds, done, cards, dialog, dialogAnswer, reply } = skip
       ? { seconds: 0, done: true, cards: [], dialog: null, dialogAnswer: null, reply: setup && !setup.ok ? "SETUP FAILED" : c.banner === "none" ? "(no message: checks the banner only)" : "BANNER MISSING" }
       : await runTurn(text, c, key);

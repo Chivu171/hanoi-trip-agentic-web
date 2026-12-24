@@ -25,7 +25,7 @@ const HANOI_RADIUS_KM = 40;
 // What a visitor calls themself when they say where: "gần t", "near me", "chỗ mình".
 const SELF = new Set(["t", "tao", "toi", "minh", "em", "anh", "chi", "me", "i", "myself", "my location", "here", "day", "cho toi", "cho t", "cho minh", "cho tao", "vi tri toi", "vi tri t", "vi tri minh", "where i am"]);
 const NOT_FOOD = new Set(["near", "gan", "quanh", "around", "by", "the", "at", "a", "for", "to", "in", "of", "place", "places", "food", "eat",
-  "eating", "lunch", "dinner", "breakfast", "an", "trua", "sang", "toi", "quan", "cho", "o", "dau", "today", "tonight", "tomorrow",
+  "eating", "lunch", "dinner", "breakfast", "an", "bua", "trua", "sang", "toi", "quan", "cho", "o", "dau", "today", "tonight", "tomorrow",
   "on", "after", "this", "nearby", "good", "some", "any", "street", "local", "best", "great", "nice", "tasty", "famous", "ngon", "nhat"]);
 
 /** A meal in a query, and the time to check opening hours at when none is given. */
