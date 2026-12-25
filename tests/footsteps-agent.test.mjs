@@ -587,7 +587,9 @@ test("footsteps board (stage 6 finish): four steps, one website tool, an example
   assert.equal(spec.max_steps, 4);
   assert.deepEqual(spec.tools, ["website_trip_board"]);
   assert.match(spec.instructions, /Example: the line ".+" is the row \{"day": .+\}\./);
-  assert.match(spec.instructions, /your next call is render_cruse with that whole result/);
+  assert.match(spec.instructions, /reply at once: one sentence .+ then that whole result, unchanged, in a ```cruse-ui code block\. Do not call render_cruse\./);
   assert.match(spec.instructions, /"The board is shown above\. Do not repeat it\."/);
   assert.match(spec.function.description, /It shows the board itself: after it, answer in one sentence and never repeat the board\./);
+  // The split over two messages: a partner still to ask is asked now, the board comes next.
+  assert.match(spec.function.description, /Only with answers already in this chat\. If a partner must still be asked, ask it now, answer, and tell the visitor to ask for the board in their next message\./);
 });

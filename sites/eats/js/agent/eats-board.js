@@ -52,5 +52,5 @@ export function withFoodDayBoard(plan, board) {
   const rows = plan.meals.filter((m) => m.place?.id).map((m) => ({ day: plan.date, time: m.time, place: m.place.id, site: "Hanoi Eats", why: `${m.meal}: ${m.place.food}` }));
   const built = rows.length ? board.execute({ rows }) : null;
   if (!built?.ok) return plan;
-  return { next: "Call render_cruse with board as the presentation, unchanged. Then one sentence, no table of your own.", ...plan, board: built.presentation };
+  return { next: "Answer with one sentence, then board, unchanged, in a cruse-ui code block. No table of your own.", ...plan, board: built.presentation };
 }

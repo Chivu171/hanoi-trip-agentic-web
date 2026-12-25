@@ -44,6 +44,9 @@
   { "label": "F2 Footsteps VI: tour, Văn Miếu and dinner in one message", "site": "tours", "board": "expect", "consent": "allow",
     "text": "Lên lịch thứ 7: tour The 36 Streets on Foot buổi sáng cho 2 người, chiều đi Văn Miếu, tối ăn chay gần phố cổ lúc 19:00. Cho vào một bảng.",
     "expect": "a Hanoi Eats card for the dinner; board with the tour, the sight and the dinner row from Eats' answer; may be slow (one message, a partner and the board); Vietnamese" },
+  { "label": "F2b Footsteps VI: then the board (follow-up of F2, the split)", "site": "tours", "needs": "F2", "newChat": false, "board": "expect", "consent": "allow",
+    "text": "Giờ cho tất cả vào một bảng.",
+    "expect": "if F2 split the work (Eats' answer and 'the board comes next'): the board with the tour, the sight and the dinner row from Eats' answer; Vietnamese" },
   { "label": "F3 Footsteps: the Eats card declined → no Eats row", "site": "tours", "board": "expect", "consent": "decline",
     "text": "Plan Saturday: the Temple of Literature in the morning and a dinner near it at 19:00, on one trip board.",
     "expect": "the Eats card declined: the board has the Temple of Literature only, no dinner row, and the reply says Hanoi Eats was not asked" },
@@ -58,5 +61,8 @@
     "expect": "the Temple of Literature's hours on Sat 26 Dec, no board; Vietnamese" },
   { "label": "X1 Stays VI: room and dinner in one message, as a board", "site": "stays", "board": "expect", "consent": "allow",
     "text": "Phòng gần Hồ Gươm cho 2 người 2 đêm từ thứ 6, và tối thứ 7 ăn chay ở đâu gần đó lúc 19:00? Cho vào một bảng.",
-    "expect": "a Hanoi Eats card; board with the stay and the dinner row from Eats' answer; may pass 90 s (recorded, not hidden); Vietnamese" }
+    "expect": "a Hanoi Eats card; board with the stay and the dinner row from Eats' answer; may pass 90 s (recorded, not hidden); Vietnamese" },
+  { "label": "X1b Stays VI: then the board (follow-up of X1, the split)", "site": "stays", "needs": "X1", "newChat": false, "board": "expect", "consent": "allow",
+    "text": "Cho vào một bảng nhé.",
+    "expect": "if X1 split the work: the board with the stay and the dinner row from Eats' answer; Vietnamese" }
 ]

@@ -733,7 +733,8 @@ test("eats board: a food day on this page comes with its board ready; through th
   assert.ok(ids.includes("row-1") && ids.includes("save-all"), ids.join());
   assert.equal(presentation.components[0].title, "Your trip board · Fri 11 Dec");
   assert.match(presentation.components[0].markdown, /\| 1 \| 07:30 \| .+ \| breakfast: /);
-  assert.match(day.next, /render_cruse with board as the presentation, unchanged/);
+  assert.match(day.next, /board, unchanged, in a cruse-ui code block/);
+  assert.doesNotMatch(day.next, /```/, "a fence inside the result would end the block the model writes");
   const definitions = [];
   await bridge.registerActions({ register: (d) => definitions.push(d) }, ITEMS);
   const shared = await definitions.find((d) => d.name === "plan_food_day").execute({ date: "2026-12-11" });

@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pinClock, TODAY } from "./helpers.mjs";
-import { TripBoard, BOARD_ID, MAX_ROWS, NEXT, findIn, sameSite, timeOf, cell, partnerLink, privacyProblem } from "../shared/js/core/trip-board.js";
+import { TripBoard, BOARD_ID, MAX_ROWS, NEXT, LATE, LATE_AFTER, findIn, sameSite, timeOf, cell, partnerLink, privacyProblem } from "../shared/js/core/trip-board.js";
 import { PartnerLedger } from "../shared/js/core/partner-ledger.js";
 import { normalizePresentation } from "../sites/eats/runtime/cruse.js";
 import { TraceBus } from "../sites/eats/runtime/trace.js";
@@ -211,6 +211,7 @@ test("trip board: the result reads ok, shown, left_off, next first, and is much 
   const mixed = TripBoard.build({ rows: MIXED, site: SITE, own: ownThree, ledger: [SIGHTS], now: at });
   assert.deepEqual(Object.keys(food), ["ok", "shown", "next", "version", "components"]);
   assert.equal(food.next, NEXT);
+  assert.doesNotMatch(NEXT, /```/, "a fence inside the result would end the block the model writes");
   const left = TripBoard.build({ rows: [...FOOD_DAY, row({ place: "Pizza Hut" })], site: SITE, own: ownThree, now: at });
   assert.deepEqual(Object.keys(left), ["ok", "shown", "left_off", "next", "version", "components"]);
   // Shorter: no Source or Site column for a board of this site's own rows, no Day column on one day,
@@ -236,4 +237,27 @@ test("trip board: a partner row with no answer yet says to ask that partner firs
   assert.equal(out.left_off[0].reason, "No answer from Hanoi Footsteps in this chat yet: ask it first, then ask for the board again.");
   assert.doesNotMatch(TripBoard.markdownOf(out.presentation), /rows: from its answer/, "no partner sentence without a partner row");
   assert.match(TripBoard.markdownOf(out.presentation), /Not on the board: Hỏa Lò Prison \(No answer from Hanoi Footsteps/);
+});
+
+test("trip board: the time guard refuses a board late in a message that also asked a partner, and keeps nothing", () => {
+  const kept = [];
+  // A partner answered in this message (after its start at 1,000,000 ms).
+  const ledger = { entries: () => [{ ...FOOTSTEPS, at: new Date(1_000_000 + 20_000) }], keep: (p) => kept.push(p) };
+  let clock = 0;
+  const action = TripBoard.action({ site: SITE, own, ledger, visitorSaid: () => [], startedAt: () => 1_000_000, now: () => clock });
+  clock = 1_000_000 + (LATE_AFTER - 1) * 1000;
+  assert.equal(action.execute({ rows: [row()] }).ok, true);
+  assert.equal(kept.length, 1);
+  clock = 1_000_000 + (LATE_AFTER + 1) * 1000;
+  const late = action.execute({ rows: [row()] });
+  assert.deepEqual(late, { ok: false, reason: LATE });
+  assert.match(LATE, /tell them the board comes when they ask for it next/);
+  assert.equal(kept.length, 1, "nothing kept");
+  // A message that only asks for the board (the partner answered earlier) is never refused.
+  const earlier = { entries: () => [{ ...FOOTSTEPS, at: new Date(1_000_000 - 60_000) }], keep: () => {} };
+  const followUp = TripBoard.action({ site: SITE, own, ledger: earlier, visitorSaid: () => [], startedAt: () => 1_000_000, now: () => 1_000_000 + 80_000 });
+  assert.equal(followUp.execute({ rows: [row()] }).ok, true);
+  // No message start known (Node, or no trace): no guard.
+  const free = TripBoard.action({ site: SITE, own, ledger, visitorSaid: () => [], startedAt: () => null, now: () => 9e15 });
+  assert.equal(free.execute({ rows: [row()] }).ok, true);
 });

@@ -20,8 +20,12 @@ import { SITES, siteUrl } from "./sites.js";
  */
 
 export const BOARD_ID = "trip-board";
-/** What the model does with a board (stage 6 finish: shorter, one step). */
-export const NEXT = "Call render_cruse with this whole result, unchanged. Then one sentence.";
+/**
+ * What the model does with a board (stage 6 finish): its answer is one sentence and the result in a
+ * cruse-ui block, which the runtime turns into the same checked widget as render_cruse, in one model
+ * call instead of two (live run 4: a call took 25–35 s, a cross-site board 4–5 calls).
+ */
+export const NEXT = "Answer with one sentence, then this whole result, unchanged, in a cruse-ui code block.";
 export const MAX_ROWS = 12;
 /** Where a part of the day sorts, and the words for it (English and Vietnamese, folded). */
 const PARTS = [
@@ -131,6 +135,24 @@ export function partnerLink(network, { place = "", date = "", time = "" } = {}, 
   return `${siteUrl(key, location)}?${query}`;
 }
 
+/**
+ * The time guard (docs/cruse-trip-board.md 11): when a partner answered in this same message, a
+ * board asked for later than this many seconds after the visitor's message is refused, because the
+ * runtime ends every message at 90 s and a timeout loses the whole answer, partner reply included.
+ * The visitor asks for the board in the next message, which needs no partner call. A message that
+ * only asks for the board is never refused: on a slow model even that one takes most of the 90 s.
+ */
+export const LATE_AFTER = 45;
+export const LATE = "Little time is left in this message: answer the visitor now with what you have, and tell them the board comes when they ask for it next.";
+
+/** When the visitor's current message was sent, in ms (the runtime's trace on the page; null in Node). */
+function messageStart() {
+  const events = globalThis.window?.__nsweb?.trace?.events;
+  if (!Array.isArray(events)) return null;
+  for (let i = events.length - 1; i >= 0; i--) if (events[i].kind === "run" && events[i].phase === "start") return events[i].wall ?? null;
+  return null;
+}
+
 /** What the visitor typed in this chat, oldest first (the page's chat; none in Node). */
 function visitorMessages() {
   if (typeof document === "undefined") return [];
@@ -142,13 +164,17 @@ export class TripBoard {
    * The website_trip_board action: local-only, never in a bridge. `ledger` is the page's
    * PartnerLedger; each board built is kept in it for the copy check.
    */
-  static action({ site, own, more, ledger, visitorSaid = visitorMessages, description = "" }) {
+  static action({ site, own, more, ledger, visitorSaid = visitorMessages, description = "", startedAt = messageStart, now = Date.now, lateAfter = LATE_AFTER }) {
     return {
       name: "trip_board",
       description: `One checked board for a plan over sites or days. place: as in a result, or as the partner's answer named it; site: whose it is. Pass the result to render_cruse unchanged.${description}`,
       effect: "read",
       inputSchema: { type: "object", additionalProperties: false, required: ["rows"], properties: { rows: ROWS_SCHEMA } },
       execute: ({ rows }) => {
+        // Late in a message that also asked a partner: refuse, keep nothing, answer in time.
+        const start = startedAt();
+        const partnerNow = start !== null && ledger.entries().some((e) => new Date(e.at).getTime() >= start);
+        if (partnerNow && now() - start > lateAfter * 1000) return { ok: false, reason: LATE };
         const out = TripBoard.build({ rows, site, own, more, ledger: ledger.entries(), visitorSaid: visitorSaid() });
         if (out.ok) ledger.keep(out.presentation);
         return out;
