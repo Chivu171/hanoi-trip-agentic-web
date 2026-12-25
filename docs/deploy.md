@@ -128,7 +128,7 @@ Chạy bằng `live/stage5-local.mjs` (script nằm trong thư mục của đêm
 | Mạng sai tên: `http://[::1]:8003/hanoi_food` từ Footsteps | exit 1, báo rõ: "The manifest lists no network named "hanoi_food"… It lists: hanoi_eats." |
 | Đối tác tắt: `ONLY=hub,stays,tours`, kiểm tra Eats từ Footsteps | exit 1, báo rõ: "…cannot be fetched: nothing is listening there, so the partner's site may not be running." |
 | Gọi vòng A → B → A | unit test `tests/cross-site.test.mjs` (tool của A bị ẩn trong B); live lượt 1: 5 câu vòng gọi (FE9, FS10, EF9, ES9, SE9) **0 thẻ cho chính trang** ([cross-site.md](cross-site.md) §6) |
-| Key không tới trang: log Network của DevTools (CDP) trên mỗi site, 1 tin nhắn | Stays 204 / Footsteps 283 / Eats 253 request; model chỉ gọi `100.64.0.10:1234`; **0 request có header `Authorization`, 0 chuỗi giống key** (script chỉ đếm, không in giá trị) |
+| Key không tới trang: log Network của DevTools (CDP) trên mỗi site, 1 tin nhắn | Stays 204 / Footsteps 283 / Eats 253 request; model chỉ gọi `<home-model-host>:1234`; **0 request có header `Authorization`, 0 chuỗi giống key** (script chỉ đếm, không in giá trị) |
 | File phục vụ (`sites/**`: js, json, html, hocon, css, md) | 348 file quét, **0 chuỗi giống key** (`sk-…`, `Bearer …`) |
 | `sly_data` không sang site khác | cả 3 agent đầu (`stays_desk`, `footsteps_guide`, `eats_guide`) có 2 tool đối tác và **không** có `to_downstream` / `from_downstream`; có test trong `tests/cross-site.test.mjs` |
 | Proxy (Worker) | `node --test tests/llm-proxy.test.mjs` với fake (CORS, 429, model ép, key không trong response) |

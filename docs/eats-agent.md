@@ -208,7 +208,7 @@ ssh vu "%USERPROFILE%\.lmstudio\serve-hanoi.cmd && lms log stream"
 `serve-hanoi.cmd` (trên máy Windows) chạy 2 lệnh:
 
 ```
-lms server start --port 1234 --bind 100.64.0.10 --cors
+lms server start --port 1234 --bind <home-model-host> --cors
 lms load google/gemma-4-e4b --identifier gemma-4-e4b -c 16384 --gpu max -y
 ```
 
@@ -366,7 +366,7 @@ npm test
 `config.local.json` (không commit, đã có trong `.gitignore`):
 
 ```json
-{"llm": {"base_url": "http://100.64.0.10:1234/v1", "model": "gemma-4-e4b", "byok_router": "https://openrouter.ai/api/v1"}}
+{"llm": {"base_url": "http://<home-model-host>:1234/v1", "model": "gemma-4-e4b", "byok_router": "https://openrouter.ai/api/v1"}}
 ```
 
 File do build sinh ra, **không sửa tay**: `hanoi_eats.network.json`, `agent-mcp.json`,
