@@ -3,7 +3,9 @@
 Rules (challenge-overview.md §4): under 2 minutes, in English, in your own voice (no AI voice), no
 music, no third-party brands, logos or copyrighted material on screen. Upload to YouTube as Public.
 
-<!-- SCENES: only flows that passed in the final live check (live/GRADES.md). -->
+Every scene's message passed 3 of 3 graded tries in the final live check on 25/12/2026 (home model;
+`live/GRADES.md` in the night's task folder). Scene 6 shows the page's banner, which passed 3 of 3;
+the agent's answer after "Ask for options" did not (1 of 3), so it is not shown.
 
 ## Before recording
 
@@ -19,6 +21,9 @@ music, no third-party brands, logos or copyrighted material on screen. Upload to
   new chat.
 - The day before, type each message below once on the deployed site. Note how long it takes; cut the
   waits in editing and show a small "sped up" label while the video is sped up.
+- Start each scene scrolled to the chat. The photo heroes rotate: on Eats the phở photo (it shows a
+  soft drink's logo) is no longer in the hero since 25/12, and the other six were checked; Footsteps'
+  sight photos were not checked for signs or logos, so look at them once before recording.
 - Use a made-up name in the dialog: "Alex Sample", alex.sample@example.com.
 - Speak about 2.3 words a second. Each scene's words fit its time at that pace.
 

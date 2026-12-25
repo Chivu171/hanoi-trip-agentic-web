@@ -27,7 +27,6 @@ your own OpenRouter key in the chat's ⚙ settings.
 
 Open Hanoi Stays and type, one message at a time:
 
-<!-- TRY-IT: only questions that passed 3 of 3 graded live tries on 25/12/2026 (home model). -->
 1. *"Sunrise tomorrow and the dawn walk near Bamboo Shutters Stay?"* A card asks whether Stays may
    contact Hanoi Footsteps. Press **Allow**. The Footsteps agent runs in your browser and answers
    with tomorrow's sunrise (live, from Open-Meteo) and the dawn walk near that homestay.

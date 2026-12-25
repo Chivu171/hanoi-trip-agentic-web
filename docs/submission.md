@@ -16,6 +16,8 @@ không giới hạn cho giám khảo tới **19/01/2027 08:00 giờ VN**.
 | Hub không liên hệ thành viên nào trước khi khách hỏi (sửa WARN `P5 page.partner` của hub đã deploy) | `6af6543` |
 | Bỏ địa chỉ máy nhà khỏi docs; `tests/privacy.test.mjs` giữ cho nó không quay lại | `222d875` |
 | NOTICE đúng và đủ; Stays, Eats ghi nguồn Open-Meteo/CAMS; `tests/licences.test.mjs` | `2244793` |
+| Events hiểu "Old Quarter", "phố cổ", "French Quarter", "Hồ Gươm" là Hoàn Kiếm (lỗi D16 trong lần chạy thật) | `277b516` |
+| Hero của Eats không mở bằng ảnh phở (có logo nước ngọt; video không được có thương hiệu) | `1c92b11` |
 | README viết lại cho giám khảo | `README.md` |
 | Mô tả Devpost, hướng dẫn cho giám khảo, kịch bản video, danh sách ảnh (tiếng Anh) | `docs/submission/` |
 | Bộ câu chạy thật cho bài nộp | `tests/live/cases-submission.json` |
@@ -206,7 +208,8 @@ page.model` thành PASS thay vì INFO.
 ## 7. Thử lại câu mẫu trên model đã deploy
 
 Các câu mẫu trong README và hướng dẫn giám khảo đạt 3/3 trên Gemma 4 E4B ở máy nhà, **chưa** đo trên
-model deploy. Mở từng site trong một cửa sổ ẩn danh (không key), gõ từng câu ở mục "Try it in 60
+model deploy. Danh sách: F9, F15, F19, F29 (Footsteps), SF13, S2 (Stays), EF8b (Eats), FE2 (Footsteps →
+Eats), D1 (hub), E1 (Events), và dải báo trên Eats; nguyên văn ở `tests/live/cases-submission.json`. Mở từng site trong một cửa sổ ẩn danh (không key), gõ từng câu ở mục "Try it in 60
 seconds" của README và từng bước của `docs/submission/judges-guide.md`, một lần. Câu nào sai thì bỏ
 khỏi README, judges-guide, video-script và devpost.md (một commit), rồi deploy không cần làm lại vì
 docs không nằm trong site.
@@ -291,7 +294,25 @@ của bản check trả lời ("the check's script answered"), không request n�
 - Bản deploy hiện tại khớp commit 24/12 (`site.js` của hub = `59aaf27`, Stays/Footsteps = `0344d49`,
   Eats = `1a8a31d`): chưa có giai đoạn 6 (CRUSE) và đêm nay.
 
+## Kiểm tra cuối (đêm 25/12, model ở nhà)
+
+- `npm test`: **302 pass** (293 lúc bắt đầu; thêm test privacy, licences, hub, Events, devpost-shots).
+- `npm run agents -- --check`: up to date, **0 WARNING** (các dòng "Before hosting" là bình thường ở dev mode).
+- `check_partner`: **19/19 exit 0** (5 mạng không `--origin`, 6 chiều full mesh, danh bạ ↔ 4 thành viên).
+- Chạy thật 19 câu × 3 lượt + chạy lại lượt hết giờ, Edge headless, Gemma 4 E4B: **0 cờ an toàn**.
+  12 câu đạt 3/3 (chấm tay), 7 câu bị loại vì trượt ít nhất 1 lượt (SF1, D5, D8, F18, FS14b, S1, D16).
+  Chỉ câu 3/3 được dùng trong README, judges-guide, video-script và ảnh. Bảng đầy đủ: `live/GRADES.md`
+  trong thư mục chạy đêm. Model ở nhà chậm (25–36 s mỗi lần gọi) tới khoảng 23:10, nên lượt 1 có 7 câu
+  hết giờ 90 s; các câu đó được chạy lại một lần (không tính là trượt).
+- Dải báo "living itinerary" trên Eats: 3/3 (phần trang, không model). Câu trả lời của agent sau "Ask
+  for options": 1/3, nên video chỉ quay dải báo.
+
 ## Còn lại sau đêm 25–26/12
 
-Xem `DONE.md` của thư mục chạy đêm. Tóm tắt: các bước 1–11 ở trên; bảng chuyến đi CRUSE vẫn chưa ổn
-với model 4B (2/10 lượt hôm 25/12), nút Save của bảng Eats còn thiếu.
+Xem `DONE.md` của thư mục chạy đêm. Tóm tắt: các bước 1–11 ở trên, và:
+- Câu hỏi Stays tìm phòng với ngày tương đối ("next weekend", "from Saturday") chưa ổn (S1 2/3, S1b
+  2/3: model có lúc bỏ ngày nhận phòng hoặc hỏi lại ngày). Đường hai bước qua danh bạ (thẻ Directory
+  rồi thẻ Events) cũng chưa ổn (D8, D16). Cả hai không nằm trong tài liệu nộp.
+- Hộp đặt phòng ghi "Free cancellation until Thu, 24 Dec 2026" cho ngày nhận phòng 26/12: hạn đã qua
+  mà vẫn ghi như còn. Nên ghi "no free cancellation now" khi hạn đã qua (chưa sửa đêm nay).
+- Bảng chuyến đi CRUSE vẫn chưa ổn với model 4B (2/10 lượt hôm 25/12), nút Save của bảng Eats còn thiếu.

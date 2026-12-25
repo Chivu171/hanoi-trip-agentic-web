@@ -22,7 +22,8 @@ before the tour starts" (Footsteps), "Where should I eat?" (Eats), "What's on wh
 (Events), "Not sure which site to ask?" (hub). The status line says "Assistant connected to this
 page." when it is ready.
 
-<!-- STEPS: only flows that passed in the final live check (docs/submission.md, live/GRADES.md). -->
+Every message below passed 3 of 3 graded tries on 25/12/2026 on the home model. It has not yet been
+measured on the deployed model.
 
 ## 1. A site's own agent (Hanoi Footsteps)
 
