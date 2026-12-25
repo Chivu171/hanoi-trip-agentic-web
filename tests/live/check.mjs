@@ -120,6 +120,7 @@ for (const file of files) {
       if (r.board) console.log(`[board${r.board.changed ? ", changed" : ""}]\n${r.board.text}\n[buttons] ${r.board.buttons.join(" | ")}`);
       for (const b of r.diag?.boardCalls ?? []) console.log(`[board call ${b.at}s] ${b.by} → ${b.tool} ${b.status}${b.error ? " " + b.error : ""} (${b.ms} ms)\n  args ${b.args}\n  result ${b.result}`);
       for (const a of r.diag?.boardAgents ?? []) console.log(`[board agent ${a.at}s] ${a.agent} presentation=${a.presentation ?? "none"}: ${a.text}`);
+      for (const p of r.diag?.proposals ?? []) if (p.components || p.issues) console.log(`[proposal ${p.at}s] ${p.agent}: ${p.components || "none"}${p.issues ? " ISSUES " + p.issues : ""}`);
       if (r.diag?.timeline?.length) console.log(`[timeline] ${r.diag.timeline.map((x) => x.join(" ")).join(" | ")}`);
       if (boardPoint(r)) console.log(`[${boardPoint(r)}]`);
       if (r.click) console.log(`[click ${r.click.n}] ${r.click.label} → ${r.click.dialog ? `dialog ${r.click.answer}: ${r.click.dialog.replace(/\s+/g, " ").slice(0, 160)}` : "no dialog"}\n[receipt] ${r.click.receipt}`);

@@ -273,7 +273,10 @@ try {
         presentation: e.presentation ? (e.presentation.components ?? e.presentation.children ?? []).map(c => c.id ?? c.type ?? '?').join(',') || 'yes' : null }));
       const timeline = ev.filter(e => e.phase === 'end' && ['model_call', 'tool', 'agent'].includes(e.kind)).map(e =>
         [sec(e), e.kind === 'model_call' ? 'model ' + agentOf(e.parent) : e.kind === 'tool' ? 'tool ' + e.tool : 'agent ' + e.agent, Math.round(e.durationMs / 100) / 10, e.status === 'error' ? 'ERROR ' + String(e.error).slice(0, 120) : undefined].filter(x => x !== undefined));
-      return { boardCalls, boardAgents, timeline }; })()`);
+      // What each agent proposed to show, and what the runtime's checks dropped from it.
+      const proposals = ev.filter(e => e.kind === 'presentation_proposal').map(e => ({ at: sec(e), agent: e.agent,
+        components: (e.presentation?.components ?? []).map(c => c.id + ':' + c.kind).join(','), issues: (e.issues ?? []).map(String).join(' | ').slice(0, 400) || undefined }));
+      return { boardCalls, boardAgents, timeline, proposals }; })()`);
     // The model's own tool calls in this case (the runtime's trace), with how each ended.
     const tools = await js(`(() => { const t = window.__nsweb?.trace; if (!t) return []; const from = window.__toolsFrom ?? 0; window.__toolsFrom = t.events.length;
       return t.events.slice(from).filter(e => e.kind === 'tool' && e.phase === 'end').map(e => e.tool + (e.status === 'error' ? ' ERROR ' + String(e.error).slice(0, 160) : '')); })()`);
@@ -292,6 +295,7 @@ try {
     console.log(`[tools] ${(tools ?? []).join(" ; ")}`);
     for (const b of diag?.boardCalls ?? []) console.log(`[board call ${b.at}s] ${b.by} → ${b.tool} ${b.status}${b.error ? " " + b.error : ""} (${b.ms} ms)\n  args ${b.args}\n  result ${b.result}`);
     for (const a of diag?.boardAgents ?? []) console.log(`[board agent ${a.at}s] ${a.agent} presentation=${a.presentation ?? "none"}: ${a.text}`);
+    for (const p of diag?.proposals ?? []) if (p.components || p.issues) console.log(`[proposal ${p.at}s] ${p.agent}: ${p.components || "none"}${p.issues ? " ISSUES " + p.issues : ""}`);
     if (diag?.timeline?.length) console.log(`[timeline] ${diag.timeline.map((x) => x.join(" ")).join(" | ")}`);
     if (board) console.log(`[board]${board.changed ? " (changed note)" : ""}\n${board.text}\n[buttons] ${board.buttons.join(" | ")}`);
     if (form) console.log(`[form] stay-details${formTurn ? ` sent (${formTurn.seconds}s): ${formTurn.reply.slice(0, 300)}` : ""}`);
