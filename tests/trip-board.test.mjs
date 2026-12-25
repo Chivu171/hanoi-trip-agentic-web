@@ -48,7 +48,8 @@ test("trip board: a valid board is one report and a button per own row, and the 
 });
 
 test("trip board: a row with a missing field is refused with a reason, and the others stay", () => {
-  for (const field of ["day", "time", "place", "site", "why"]) {
+  // An empty time or site is filled in (all day, this site): see the run 7 test below.
+  for (const field of ["day", "place", "why"]) {
     const out = TripBoard.build({ rows: [row({ [field]: "" }), row()], site: SITE, own });
     assert.equal(out.ok, true, field);
     assert.equal(out.shown, 1, field);
@@ -269,7 +270,27 @@ test("trip board: a row is one line (lever F); an empty or null part is left out
   assert.deepEqual(rowOf("thứ 6; tối; Chả Cá Lã Vọng; Hanoi Eats; ăn tối"), { day: "thứ 6", time: "tối", place: "Chả Cá Lã Vọng", site: "Hanoi Eats", why: "ăn tối" });
   assert.deepEqual(rowOf({ day: "x" }), { day: "x" });
   assert.equal(ROWS_SCHEMA.items.type, "string");
-  const out = TripBoard.build({ rows: ["2026-12-11 | 19:00 | Chả Cá Lã Vọng | Hanoi Eats | near your stay | - | -", "2026-12-11 | | Chả Cá | Hanoi Eats | x"], site: SITE, own });
+  const out = TripBoard.build({ rows: ["2026-12-11 | 19:00 | Chả Cá Lã Vọng | Hanoi Eats | near your stay | - | -", "2026-12-11 | 19:00 | Chả Cá | Hanoi Eats | "], site: SITE, own });
   assert.equal(out.shown, 1);
-  assert.match(out.left_off[0].reason, /missing time/);
+  assert.match(out.left_off[0].reason, /missing why/);
+});
+
+test("trip board: no time is all day, no site is this site, a place's name as the site is this site's place; a member still needs its answer", () => {
+  // Live run 7 (25/12): S6, E4 and F3 lost whole boards to these slips.
+  const out = TripBoard.build({ rows: [
+    "2026-12-11 | | Chả Cá Lã Vọng | | dinner",
+    "2026-12-11 | lunch | Chả Cá Lã Vọng | Chả Cá Lã Vọng | lunch",
+    "2026-12-11 | breakfast | Hỏa Lò Prison | Hanoi Footsteps | history",
+    "2026-12-11 | dinner | Pizza Hut | Pizza Hut | x",
+  ], site: SITE, own });
+  assert.equal(out.shown, 2);
+  const md = TripBoard.markdownOf(out);
+  assert.match(md, /\| 1 \| all day \| Chả Cá Lã Vọng, Nguyễn Trường Tộ \|/);
+  assert.match(md, /\| 2 \| noon \| Chả Cá Lã Vọng, Nguyễn Trường Tộ \|/);
+  assert.deepEqual(out.left_off.map((l) => l.reason), [
+    "No answer from Hanoi Footsteps in this chat yet: ask it first, then ask for the board again.",
+    "No answer from Pizza Hut in this chat yet: ask it first, then ask for the board again.",
+  ]);
+  assert.deepEqual(timeOf("dinner"), { text: "evening", at: "19:00" });
+  assert.deepEqual(timeOf("lunch"), { text: "noon", at: "12:00" });
 });

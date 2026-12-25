@@ -30,9 +30,10 @@ export const MAX_ROWS = 12;
 /** Where a part of the day sorts, and the words for it (English and Vietnamese, folded). */
 const PARTS = [
   { word: "all day", at: "00:00", names: ["all day", "ca ngay"] },
-  { word: "morning", at: "09:00", names: ["morning", "sang", "buoi sang"] },
+  { word: "morning", at: "09:00", names: ["morning", "sang", "buoi sang", "breakfast", "an sang"] },
+  { word: "noon", at: "12:00", names: ["noon", "midday", "lunch", "an trua"] },
   { word: "afternoon", at: "14:00", names: ["afternoon", "chieu", "buoi chieu", "trua"] },
-  { word: "evening", at: "19:00", names: ["evening", "toi", "buoi toi"] },
+  { word: "evening", at: "19:00", names: ["evening", "toi", "buoi toi", "dinner", "an toi"] },
   { word: "night", at: "21:00", names: ["night", "dem", "ban dem"] },
 ];
 const CODE = /\bH[SF]-[A-Z0-9]{4}\b/i;
@@ -212,7 +213,13 @@ export class TripBoard {
     const sized = (row) => (row && typeof row === "object"
       ? Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === "string" ? v.slice(0, SIZES[k] ?? 80) : v]))
       : row);
-    (Array.isArray(rows) ? rows : []).map(rowOf).map(sized).forEach((row, i) => {
+    // Live run 7 (25/12): a stay row with no time, and this site's own rows with the site left empty
+    // or named after the place, refused whole boards. A row with no time is "all day"; a row with
+    // no site is this site's, and is checked against this site's data like any own row.
+    const filled = (row) => (row && typeof row === "object"
+      ? { ...row, time: row.time?.trim() ? row.time : "all day", site: row.site?.trim() ? row.site : site.name }
+      : row);
+    (Array.isArray(rows) ? rows : []).map(rowOf).map(filled).map(sized).forEach((row, i) => {
       const missing = REQUIRED.filter((k) => typeof row?.[k] !== "string" || !row[k].trim());
       if (missing.length) return refuse(i, row, `missing ${missing.join(", ")}`);
       const privacy = privacyProblem(row, visitorSaid);
@@ -224,16 +231,24 @@ export class TripBoard {
       if (!Calendar.isDate(date)) return refuse(i, row, `day "${cell(row.day)}" is not a date`);
       if (date < today) return refuse(i, row, `${Calendar.short(date)} is in the past`);
       const base = { n: 0, index: i, date, time, why: cell(row.why), row };
+      const ownRow = (found) => kept.push({ ...base, own: true, place: cell(found.place), siteCell: site.name, note: found.note ? cell(found.note) : "", button: found.button ?? null, found });
       if (sameSite(row.site, site)) {
         const found = own(row, date);
         if (!found?.ok) return refuse(i, row, found?.reason || `not found in ${site.name}`);
-        return kept.push({ ...base, own: true, place: cell(found.place), siteCell: site.name, note: found.note ? cell(found.note) : "", button: found.button ?? null, found });
+        return ownRow(found);
       }
       // "near Hoàn Kiếm Lake" is where, not a place (live S6, 24/12: it matched Eats' answer).
       if (/^(near|around|by|gan|quanh|ben|canh)\b/.test(fold(row.place).trim())) return refuse(i, row, "not a place's name");
       const answers = ledger.filter((e) => sameSite(row.site, { name: e.name, network: e.network }));
       // The split over two messages (docs/cruse-trip-board.md 11): ask the partner first.
-      if (!answers.length) return refuse(i, row, `No answer from ${cell(row.site)} in this chat yet: ask it first, then ask for the board again.`);
+      if (!answers.length) {
+        // A "site" that is no member at all ("Temple of Literature") is a slip for this site's own
+        // place: the place must then be in this site's data. A member's row needs its answer.
+        const member = Object.values(SITES).some((m) => sameSite(row.site, m));
+        const found = member ? null : own(row, date);
+        if (found?.ok) return ownRow(found);
+        return refuse(i, row, `No answer from ${cell(row.site)} in this chat yet: ask it first, then ask for the board again.`);
+      }
       // The newest answer that names the place wins.
       for (const answer of [...answers].reverse()) {
         const spelled = findIn(answer.text, row.place);
