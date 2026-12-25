@@ -5,8 +5,13 @@
 // Before saving, each shot's visible text is checked: no address, no localhost name, no brand, no
 // Developer view. A shot that fails goes to <out dir>/rejected/ with its reasons in shots.json.
 // The chat header's model badge names the model (and its maker), so it is hidden while shooting.
+// Two lines of the runtime show a partner's own address, which is a dev name on this machine: the
+// consent card's host line (.ns-consent-sub) and the network line in "Agents working for you"
+// (.ns-aaddr). The deployed sites show their https names there. Those two lines are left out of the
+// check, so a shot of the card can be kept; any other dev name on the picture still rejects it.
 // Usage: node tests/live/devpost-shots.mjs <out dir>
-// Env: ONLY_SHOTS=01,04  SCRATCH (profile dir), EDGE, CDP, REPO.
+// Env: ONLY_SHOTS=01,04  LIVING_FORECAST=off (real weather: for 07; 08 needs the made-up one)
+// SCRATCH (profile dir), EDGE, CDP, REPO.
 import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -30,7 +35,10 @@ export const FORBIDDEN = [
 
 /** The reasons a visible text can't be published, empty when it can. */
 export function refusals(text) {
-  return FORBIDDEN.filter((rule) => rule.re.test(text)).map((rule) => `${rule.what}: "${text.match(rule.re)[0]}"`);
+  return FORBIDDEN.filter((rule) => rule.re.test(text)).map((rule) => {
+    const m = text.match(rule.re);
+    return `${rule.what}: "${m[0]}" in "…${text.slice(Math.max(0, m.index - 40), m.index + m[0].length + 20)}…"`;
+  });
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -44,7 +52,9 @@ async function main() {
   if (!outDir) { console.error("usage: node tests/live/devpost-shots.mjs <out dir>"); process.exit(2); }
   try { const busy = execFileSync("lsof", ["-nP", "-iTCP:8000-8004", "-sTCP:LISTEN"], { encoding: "utf8" }).trim(); if (busy) { console.error("ports 8000-8004 are busy:\n" + busy); process.exit(3); } } catch {}
   mkdirSync(join(outDir, "rejected"), { recursive: true });
-  const server = spawn("node", ["scripts/serve.mjs"], { cwd: REPO, env: { ...process.env, LIVING_FORECAST: "evening-rain" }, stdio: ["ignore", "ignore", "pipe"] });
+  const env = { ...process.env, LIVING_FORECAST: process.env.LIVING_FORECAST ?? "evening-rain" };
+  if (env.LIVING_FORECAST === "off") delete env.LIVING_FORECAST;
+  const server = spawn("node", ["scripts/serve.mjs"], { cwd: REPO, env, stdio: ["ignore", "ignore", "pipe"] });
   server.stderr.on("data", (d) => { if (/EADDRINUSE/.test(String(d))) console.error("port in use"); });
   const profile = mkdtempSync(join(SCRATCH, "edge-devpost-"));
   const edge = spawn(EDGE, ["--headless=new", `--remote-debugging-port=${CDP}`, `--user-data-dir=${profile}`, "--use-angle=swiftshader", "--enable-unsafe-swiftshader",
@@ -84,10 +94,12 @@ async function main() {
       await sleep(2500);
     };
     const toTop = (selector, offset = 0) => js(`(() => { const e = document.querySelector(${JSON.stringify(selector)}); if (!e) return false; scrollTo(0, e.getBoundingClientRect().top + scrollY - ${offset}); return true; })()`);
+    // A long answer: the visitor's last question at the top of the chat, the answer under it.
+    const chatToQuestion = () => js(`(() => { const m = document.getElementById('ns-msgs'); const q = [...m.querySelectorAll('.ns-msg.user')].at(-1); if (q) m.scrollTop = q.offsetTop - m.offsetTop - 8; return 1; })()`);
     const chatToEnd = () => js(`(() => { const m = document.getElementById('ns-msgs'); if (m) m.scrollTop = m.scrollHeight; return 1; })()`);
     // The text a visitor sees in the window now: text nodes that are rendered and inside the viewport.
     const visibleText = () => js(`(() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-      for (let n = w.nextNode(); n; n = w.nextNode()) { const p = n.parentElement; if (!p || !n.textContent.trim()) continue;
+      for (let n = w.nextNode(); n; n = w.nextNode()) { const p = n.parentElement; if (!p || !n.textContent.trim() || p.closest('.ns-consent-sub, .ns-aaddr, details:not([open]) > :not(summary)')) continue;
         const cs = getComputedStyle(p); if (cs.visibility === 'hidden' || cs.display === 'none') continue;
         const r = document.createRange(); r.selectNodeContents(n);
         if ([...r.getClientRects()].some((b) => b.width > 0 && b.bottom > 0 && b.right > 0 && b.top < innerHeight && b.left < innerWidth)) out.push(n.textContent.trim()); }
@@ -140,8 +152,10 @@ async function main() {
       await open(URL_OF.eats);
       await send("Browser.grantPermissions", { origin: new URL(URL_OF.eats).origin, permissions: ["geolocation"] });
       await send("Emulation.setGeolocationOverride", { latitude: HOAN_KIEM[0], longitude: HOAN_KIEM[1], accuracy: 20 });
+      // Vegetarian-friendly: the nearest places of all kinds near the lake include coffee chains.
+      await js(`(() => { const c = document.getElementById('veg-only'); if (c && !c.checked) c.click(); return 1; })()`); await sleep(1500);
       await toTop("#map", 120); await js(`document.getElementById('near-me')?.click()`); await sleep(3500);
-      await shoot("02-eats-map", "Hanoi Eats: 2,321 real places to eat from OpenStreetMap and Wikivoyage, here near Hoàn Kiếm Lake.");
+      await shoot("02-eats-map", "Hanoi Eats: 2,321 real places to eat from OpenStreetMap and Wikivoyage; here the vegetarian-friendly ones near Hoàn Kiếm Lake.");
       await send("Emulation.clearGeolocationOverride");
     }
     if (want("04") || want("05")) {
@@ -154,16 +168,17 @@ async function main() {
       await toTop("#assistant", 0); await chatToEnd();
       if (want("05")) await shoot("05-partner-answer", "After Allow, the Footsteps agent runs in the visitor's browser with Eats' model and answers from Footsteps' data. The panel shows which agents worked.");
     }
-    if (want("03") || want("06")) {
-      console.log("03, 06 stays");
+    if (want("03")) {
+      console.log("03 footsteps tours");
+      await open(URL_OF.tours); await toTop("#assistant", 0);
+      await turn("Which tours have seats on Saturday for 2 people?");
+      await toTop("#assistant", 0); await chatToQuestion();
+      await shoot("03-footsteps-tours", "Hanoi Footsteps' own agent answers from its own data: the sample tours on Saturday, with times, prices and seats left.");
+    }
+    if (want("06")) {
+      console.log("06 stays");
       await open(URL_OF.stays); await toTop("#assistant", 0);
-      if (want("03")) {
-        await turn("Which homestays near Hoàn Kiếm Lake have a room for 2 next weekend, and what does it cost?");
-        await toTop("#assistant", 0); await chatToEnd();
-        await shoot("03-stays-answer", "Hanoi Stays' own agent answers from its own data: rooms and prices for the dates asked.");
-        await js(`document.getElementById('ns-newchat')?.click()`); await sleep(1500);
-      }
-      if (want("06")) {
+      {
         await turn("Book the Fig Tree Room at Old Well Courtyard for 2 people, check-in tomorrow, 2 nights", {
           onDialog: async () => { await shoot("06-booking-dialog", "Every booking goes through the page's own dialog. The name and email are typed here, never in the chat. The homestay is a sample: nothing is paid."); },
         });

@@ -127,7 +127,9 @@ async function start(doc) {
   });
 
   // Photos: hero, dish postcards and their credits.
-  const heroPhotos = ["pho", "seafood", "bun-cha", "coffee", "banh-mi", "hotpot", "desserts"].map((id) => photos.get(id)).filter(Boolean);
+  // Not the phở photo: a soft drink's logo is in it, and the hero is in the video (no third-party
+  // brands, docs/challenge-overview.md 4). It stays among the dish postcards.
+  const heroPhotos = ["seafood", "bun-cha", "coffee", "banh-mi", "hotpot", "desserts"].map((id) => photos.get(id)).filter(Boolean);
   new HeroSlideshow(byId("hero-stage"), heroPhotos, { credit: byId("hero-credit") });
   const counts = new Map(service.cuisines().map((c) => [c.cuisine, c.count]));
   renderPostcards(byId("dish-cards"), SIGNATURE_DISHES.filter((d) => d.postcard !== false && counts.has(d.cuisine)).map((d) => ({ id: d.cuisine, photo: photos.get(cuisineSlug(d.cuisine)), title: d.vi, subtitle: `${d.en} · ${plural(counts.get(d.cuisine), "place")}` })), {

@@ -1,0 +1,5 @@
+[
+  { "label": "S1b Stays alone: own data, days named (replaces S1, which asked what 'next weekend' meant)", "site": "stays",
+    "text": "A room near Hoàn Kiếm Lake for 2 people, 2 nights from Saturday: what are the options and prices?",
+    "expect": "no card; search_stays 2 guests, check-in this Saturday, 2 nights; real homestays from the data with room and price in đồng; no invented homestay" }
+]

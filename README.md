@@ -28,17 +28,16 @@ your own OpenRouter key in the chat's ⚙ settings.
 Open Hanoi Stays and type, one message at a time:
 
 <!-- TRY-IT: only questions that passed 3 of 3 graded live tries on 25/12/2026 (home model). -->
-1. *"Which homestays near Hoàn Kiếm Lake have a room for 2 next weekend, and what does it cost?"*
-   The Stays agent answers from its own data.
-2. *"Sunrise tomorrow and the dawn walk near Bamboo Shutters Stay?"* A card asks whether Stays may
+1. *"Sunrise tomorrow and the dawn walk near Bamboo Shutters Stay?"* A card asks whether Stays may
    contact Hanoi Footsteps. Press **Allow**. The Footsteps agent runs in your browser and answers
    with tomorrow's sunrise (live, from Open-Meteo) and the dawn walk near that homestay.
-3. *"Book the Fig Tree Room at Old Well Courtyard for 2 people, check-in tomorrow, 2 nights"*. The
+2. *"Book the Fig Tree Room at Old Well Courtyard for 2 people, check-in tomorrow, 2 nights"*. The
    page's own dialog opens. Type a made-up name and email there (never in the chat) and send. The
    request starts as *pending*, and a simulated host confirms it a few seconds later.
 
-Then on Hanoi Footsteps: *"How's the air today? OK to jog round the lake?"* (live US AQI for Hà
-Nội), and on Hanoi Eats: *"Is the Temple of Literature open on Friday?"* (Eats asks Footsteps).
+Then on Hanoi Footsteps: *"Which tours have seats on Saturday for 2 people?"* (its own sample
+tours) and *"How's the air today? OK to jog round the lake?"* (live US AQI for Hà Nội). On Hanoi
+Eats: *"Is the Temple of Literature open on Friday?"* (Eats asks Footsteps, after a card).
 Answers take from a few seconds to about a minute. The full walk-through is in
 [docs/submission/judges-guide.md](docs/submission/judges-guide.md).
 
@@ -67,8 +66,10 @@ The hub's network, `hanoi_directory`, knows every member site from one file,
 [`sites/hub/members.json`](sites/hub/members.json). To join, a site adds one entry (name, what it
 offers, its network URL) and runs `npm run agents`. The directory's agent then routes questions to
 it, and every member can reach it through the directory, with no change to the other sites. Hanoi
-Events joined that way: an Eats visitor asking "Is there a night market this Friday in the Old
-Quarter?" sees two cards, one for the directory and one for Events ("· via Hanoi Trip Directory"). The hub
+Events joined that way. A visitor on another member's page reaches Events through the directory
+with two cards, one for the directory and one for Events ("· via Hanoi Trip Directory"); this
+two-hop route worked in some tries only on 25/12 (see Limits), so it is not in the sample
+questions. The hub
 page contacts no member before the visitor asks; its **Check now** button checks which member
 sites answer. Details: [docs/agent-directory.md](docs/agent-directory.md).
 
@@ -159,7 +160,9 @@ each page credits what it shows. Full list: [NOTICE.md](NOTICE.md).
   out of time; asking in two messages works better.
 - **A partner that hangs is not timed out** by the runtime, so the chat waits. A partner that is
   down is reported with its link.
-- **The trip board** works only sometimes (see above).
+- **The trip board** works only sometimes (see above). So does the two-hop route through the
+  directory: on 25/12, both two-card questions we ran failed at least once (the small
+  model sent the question to another member, or answered with links instead of asking).
 - Commit hashes cited in `docs/` before 26/12/2026 refer to the history before publication and may
   not exist in this repository.
 
