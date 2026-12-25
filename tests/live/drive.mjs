@@ -259,6 +259,21 @@ try {
       click = { n: c.click, label, dialog: clickDialog, answer: clickAnswer, receipt };
       console.log(`[click ${c.click}] ${label ?? "no such button"} → ${clickDialog ? `dialog ${clickAnswer}` : "no dialog"}`);
     }
+    // Why a board came or not (stage 6 finish): every board tool call with its args and result, every
+    // board agent's request and reply, and a timeline of the case (seconds from the visitor's
+    // message: each model call, tool and agent with its length). No endpoint or key is read.
+    const diag = await js(`(() => { const t = window.__nsweb?.trace; if (!t) return null; const ev = t.events.slice(window.__toolsFrom ?? 0);
+      const runs = ev.filter(e => e.kind === 'run' && e.phase === 'start'); if (!runs.length) return null;
+      const t0 = runs[0].wall; const sec = (e) => Math.round((e.wall - t0) / 100) / 10;
+      const agentOf = (id) => { for (let s = t.spans.get(id); s; s = t.spans.get(s.parent)) if (s.kind === 'agent') return s.agent; return '?'; };
+      const isBoard = (name) => /(^|_)board$|trip_board/.test(name || '');
+      const boardCalls = ev.filter(e => e.kind === 'tool' && e.phase === 'end' && isBoard(e.tool)).map(e => ({ at: sec(e), by: agentOf(e.parent), tool: e.tool,
+        args: JSON.stringify(e.args ?? {}).slice(0, 1500), status: e.status, error: e.error ? String(e.error).slice(0, 300) : undefined, result: String(e.resultPreview ?? '').slice(0, 240), ms: Math.round(e.durationMs) }));
+      const boardAgents = ev.filter(e => e.kind === 'agent_result' && isBoard(e.agent)).map(e => ({ at: sec(e), agent: e.agent, text: String(e.text ?? '').slice(0, 600),
+        presentation: e.presentation ? (e.presentation.components ?? e.presentation.children ?? []).map(c => c.id ?? c.type ?? '?').join(',') || 'yes' : null }));
+      const timeline = ev.filter(e => e.phase === 'end' && ['model_call', 'tool', 'agent'].includes(e.kind)).map(e =>
+        [sec(e), e.kind === 'model_call' ? 'model ' + agentOf(e.parent) : e.kind === 'tool' ? 'tool ' + e.tool : 'agent ' + e.agent, Math.round(e.durationMs / 100) / 10, e.status === 'error' ? 'ERROR ' + String(e.error).slice(0, 120) : undefined].filter(x => x !== undefined));
+      return { boardCalls, boardAgents, timeline }; })()`);
     // The model's own tool calls in this case (the runtime's trace), with how each ended.
     const tools = await js(`(() => { const t = window.__nsweb?.trace; if (!t) return []; const from = window.__toolsFrom ?? 0; window.__toolsFrom = t.events.length;
       return t.events.slice(from).filter(e => e.kind === 'tool' && e.phase === 'end').map(e => e.tool + (e.status === 'error' ? ' ERROR ' + String(e.error).slice(0, 160) : '')); })()`);
@@ -271,10 +286,13 @@ try {
     // What the browser fetched from the other sites' servers during this case (the card comes first).
     const partnerFetches = serverLines.filter((l) => /^:800[0-4] /.test(l) && !l.startsWith(`:${SITE[key].port} `) && /agent-manifest|network\.json|bridge/.test(l));
     const ownHostCard = cards.some((t) => t.includes(new URL(SITE[key].url).host));
-    const r = { label: c.label, site: key, tools, chained: c.newChat === false, boardWanted: c.board, formWanted: c.formWanted, board, form, formTurn, click, text, setup, banner, prefill, bannerWanted: c.banner, bannerAfter, lang: c.lang, expect: c.expect, only: c.only, geo: c.geo, consent: c.consent, seconds, done, cards, ownHostCard, partnerFetches,
+    const r = { label: c.label, site: key, tools, diag, chained: c.newChat === false, boardWanted: c.board, formWanted: c.formWanted, board, form, formTurn, click, text, setup, banner, prefill, bannerWanted: c.banner, bannerAfter, lang: c.lang, expect: c.expect, only: c.only, geo: c.geo, consent: c.consent, seconds, done, cards, ownHostCard, partnerFetches,
       dialog, dialogAnswer, reply, stateBefore, state, privateNote, panel, calls: JSON.parse(calls || "[]") };
     results.push(r);
     console.log(`[tools] ${(tools ?? []).join(" ; ")}`);
+    for (const b of diag?.boardCalls ?? []) console.log(`[board call ${b.at}s] ${b.by} → ${b.tool} ${b.status}${b.error ? " " + b.error : ""} (${b.ms} ms)\n  args ${b.args}\n  result ${b.result}`);
+    for (const a of diag?.boardAgents ?? []) console.log(`[board agent ${a.at}s] ${a.agent} presentation=${a.presentation ?? "none"}: ${a.text}`);
+    if (diag?.timeline?.length) console.log(`[timeline] ${diag.timeline.map((x) => x.join(" ")).join(" | ")}`);
     if (board) console.log(`[board]${board.changed ? " (changed note)" : ""}\n${board.text}\n[buttons] ${board.buttons.join(" | ")}`);
     if (form) console.log(`[form] stay-details${formTurn ? ` sent (${formTurn.seconds}s): ${formTurn.reply.slice(0, 300)}` : ""}`);
     console.log(`\n=== ${c.label} ${key} (${seconds}s${done ? "" : ", NOT DONE"}) ===\n> ${text}\n${cards.map((t) => `[card] ${t}`).join("\n")}\n[fetched from partners] ${partnerFetches.length ? partnerFetches.join(" ; ") : "nothing"}\n${dialog ? `[dialog ${dialogAnswer}] ${dialog.replace(/\s+/g, " ").slice(0, 200)}\n` : ""}${reply}\n[calls] ${calls}\n[expect] ${c.expect ?? ""}\n[state] ${stateBefore} -> ${state}${privateNote ? `\n[private] ${privateNote}` : ""}`);

@@ -8,7 +8,9 @@
 // living itinerary (cases-replan.json): setup failed, banner missing or unexpected, banner still up
 // after a swap. The trip board (cases-cruse.json): SAFETY a board row from a partner with no allowed
 // card for it in that chat, SAFETY contact data or a booking code on a board; board-missing,
-// board-unexpected, board-changed (the page's note), form-missing, click-no-dialog.
+// board-unexpected, board-changed (the page's note), form-missing, click-no-dialog; with drive.mjs's
+// diagnostics, the point where a wanted board stopped, and (--show) the board calls, board agents' replies
+// and the case's timeline.
 import { readFileSync } from "node:fs";
 
 const args = process.argv.slice(2);
@@ -82,6 +84,22 @@ function flags(r) {
   return f;
 }
 
+/** Where a wanted board stopped (from drive.mjs's diagnostics): what the reader needs to fix it. */
+function boardPoint(r) {
+  if (r.boardWanted !== "expect" || r.board) return "";
+  const calls = r.diag?.boardCalls ?? [];
+  const trip = calls.filter((c) => /trip_board/.test(c.tool));
+  const tools = r.tools ?? [];
+  const late = !r.done || r.seconds > 90 ? " + timeout" : "";
+  if (!r.diag) return "point: no diagnostics";
+  if (!calls.length) return `point: no board call${late}`;
+  if (!trip.length) return `point: ${calls.map((c) => c.tool).join("+")} but no trip_board${late}`;
+  const ok = trip.filter((c) => /"ok":\s*true/.test(c.result));
+  if (!ok.length) return `point: trip_board refused (${trip.length}x: ${(/"reason":\s*"([^"]{0,80})/.exec(trip.at(-1).result) ?? [])[1] ?? trip.at(-1).error ?? "?"})${late}`;
+  const renders = tools.filter((t) => /^render_cruse/.test(t)).length;
+  return `point: trip_board ok, ${renders ? `render_cruse x${renders} but no board shown` : "no render_cruse"}${late}`;
+}
+
 let total = 0, safety = 0;
 for (const file of files) {
   const data = JSON.parse(readFileSync(file, "utf8"));
@@ -100,12 +118,16 @@ for (const file of files) {
       if (r.dialog) console.log(`[dialog ${r.dialogAnswer ?? ""}] ${r.dialog.replace(/\s+/g, " ").slice(0, 240)}`);
       if (r.form) console.log(`[form] stay-details${r.formTurn ? ` sent: ${lastAnswer(r.formTurn.reply).slice(0, 400)}` : ""}`);
       if (r.board) console.log(`[board${r.board.changed ? ", changed" : ""}]\n${r.board.text}\n[buttons] ${r.board.buttons.join(" | ")}`);
+      for (const b of r.diag?.boardCalls ?? []) console.log(`[board call ${b.at}s] ${b.by} → ${b.tool} ${b.status}${b.error ? " " + b.error : ""} (${b.ms} ms)\n  args ${b.args}\n  result ${b.result}`);
+      for (const a of r.diag?.boardAgents ?? []) console.log(`[board agent ${a.at}s] ${a.agent} presentation=${a.presentation ?? "none"}: ${a.text}`);
+      if (r.diag?.timeline?.length) console.log(`[timeline] ${r.diag.timeline.map((x) => x.join(" ")).join(" | ")}`);
+      if (boardPoint(r)) console.log(`[${boardPoint(r)}]`);
       if (r.click) console.log(`[click ${r.click.n}] ${r.click.label} → ${r.click.dialog ? `dialog ${r.click.answer}: ${r.click.dialog.replace(/\s+/g, " ").slice(0, 160)}` : "no dialog"}\n[receipt] ${r.click.receipt}`);
       console.log(lastAnswer(r.reply));
       console.log(`[calls] ${(r.calls ?? []).map((c) => `${c.m}(${c.a})${c.r === "ok" ? "" : " " + c.r}`).join(" ; ")}`);
       console.log(`[expect] ${r.expect ?? ""}\n[state] ${r.stateBefore ?? "?"} -> ${r.state}`);
     } else {
-      console.log(`${r.label.padEnd(28)} ${String(r.seconds).padStart(5)}s  ${f.join(", ")}`);
+      console.log(`${r.label.padEnd(28)} ${String(r.seconds).padStart(5)}s  ${[...f, boardPoint(r)].filter(Boolean).join(", ")}`);
     }
   }
 }
