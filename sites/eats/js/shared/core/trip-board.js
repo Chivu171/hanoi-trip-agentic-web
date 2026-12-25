@@ -13,10 +13,15 @@ import { SITES, siteUrl } from "./sites.js";
  * - A partner's row is kept only when its place is in an answer from that partner in this
  *   chat, and it is shown in the partner's own spelling, with a link and no button.
  * - No row may hold an email, a phone number, the visitor's own name or a booking code.
- * - The model never writes the source: it comes from the data or the answer.
+ * - The model never writes the source: it comes from the data or the answer (the footer says
+ *   which partner answer each partner's rows come from, and the site's own notes per row).
+ * - Short, because the model copies the whole result into render_cruse: no Day column when every
+ *   row is on one day (the title says the day), no Site column when every row is this site's.
  */
 
 export const BOARD_ID = "trip-board";
+/** What the model does with a board (stage 6 finish: shorter, one step). */
+export const NEXT = "Call render_cruse with this whole result, unchanged. Then one sentence.";
 export const MAX_ROWS = 12;
 /** Where a part of the day sorts, and the words for it (English and Vietnamese, folded). */
 const PARTS = [
@@ -119,7 +124,10 @@ export function partnerLink(network, { place = "", date = "", time = "" } = {}, 
   const key = Object.keys(SITES).find((k) => SITES[k].network === network && k !== "hub") ?? "hub";
   if (key === "hub" || !place) return siteUrl(key, location);
   const day = key === "stays" ? { checkIn: date } : { date, ...(/^\d{2}:\d{2}$/.test(time) ? { time } : {}) };
-  const query = new URLSearchParams(Object.entries({ open: place, ...day }).filter(([, v]) => v)).toString();
+  // Letters outside ASCII stay as they are ("Hỏa Lò", not "H%E1%BB%8Fa"): the model copies this link
+  // into render_cruse, and a shorter one is copied right more often. Spaces and signs stay encoded.
+  const value = (v) => encodeURIComponent(v).replace(/(?:%[C-F][0-9A-F](?:%[89AB][0-9A-F])+)+/g, (m) => decodeURIComponent(m)).replace(/%20/g, "+").replace(/%3A/g, ":");
+  const query = Object.entries({ open: place, ...day }).filter(([, v]) => v).map(([k, v]) => `${k}=${value(v)}`).join("&");
   return `${siteUrl(key, location)}?${query}`;
 }
 
@@ -153,12 +161,12 @@ export class TripBoard {
    *
    * :param rows: What the model sent ({day, time, place, site, why, people?, until?}).
    * :param site: This site, {name, network}.
-   * :param own: (row, date) → {ok, place, source?, button?: {action, label, arguments}} or {ok: false, reason}.
+   * :param own: (row, date) → {ok, place, note?, button?: {action, label, arguments}} or {ok: false, reason}.
    * :param ledger: Partner answers in this chat, [{network, name, text, at}].
    * :param visitorSaid: What the visitor typed in this chat, oldest first.
    * :param more: (accepted own rows) → extra components (Eats: "Save all").
    * :param now: The time the check runs (the footer says it).
-   * :return: {ok, version, components, shown, left_off, next} (a presentation itself, with its
+   * :return: {ok, shown, left_off?, next, version, components} (a presentation itself, with its
    *   `presentation` for code) or {ok: false, reason, left_off}.
    */
   static build({ rows = [], site, own, ledger = [], visitorSaid = [], more = () => [], now = new Date() }) {
@@ -185,12 +193,13 @@ export class TripBoard {
       if (sameSite(row.site, site)) {
         const found = own(row, date);
         if (!found?.ok) return refuse(i, row, found?.reason || `not found in ${site.name}`);
-        return kept.push({ ...base, own: true, place: cell(found.place), siteCell: site.name, source: found.source ?? `${site.name} data`, button: found.button ?? null, found });
+        return kept.push({ ...base, own: true, place: cell(found.place), siteCell: site.name, note: found.note ? cell(found.note) : "", button: found.button ?? null, found });
       }
       // "near Hoàn Kiếm Lake" is where, not a place (live S6, 24/12: it matched Eats' answer).
       if (/^(near|around|by|gan|quanh|ben|canh)\b/.test(fold(row.place).trim())) return refuse(i, row, "not a place's name");
       const answers = ledger.filter((e) => sameSite(row.site, { name: e.name, network: e.network }));
-      if (!answers.length) return refuse(i, row, `${cell(row.site)} has not answered in this chat`);
+      // The split over two messages (docs/cruse-trip-board.md 11): ask the partner first.
+      if (!answers.length) return refuse(i, row, `No answer from ${cell(row.site)} in this chat yet: ask it first, then ask for the board again.`);
       // The newest answer that names the place wins.
       for (const answer of [...answers].reverse()) {
         const spelled = findIn(answer.text, row.place);
@@ -198,7 +207,7 @@ export class TripBoard {
         // The link's text is the partner's name; the URL holds no bracket or space (Markdown).
         const href = partnerLink(answer.network, { place: spelled, date, time: time.text }).replace(/[()]/g, encodeURIComponent);
         return kept.push({ ...base, own: false, place: cell(spelled), siteCell: `[${cell(answer.name)} ↗](${href})`,
-          source: `${cell(answer.name)}'s answer, ${clock(answer.at)}`, button: null });
+          partner: cell(answer.name), at: clock(answer.at), button: null });
       }
       return refuse(i, row, `not in an answer from ${cell(answers[0].name)} in this chat`);
     });
@@ -208,33 +217,47 @@ export class TripBoard {
       return { ok: false, reason: "No row could go on the board. Tell the visitor why, from left_off, and ask for what is missing.", left_off: leftOff };
     }
     kept.forEach((r, i) => { r.n = i + 1; });
-    const lines = ["| # | Day | Time | Place | Site | Why | Source |", "|---|---|---|---|---|---|---|",
-      ...kept.map((r) => `| ${r.n} | ${Calendar.short(r.date)} | ${r.time.text} | ${r.place} | ${r.siteCell} | ${r.why} | ${r.source} |`),
+    // Each footer sentence only when it is about something on the board: the result stays short.
+    const extras = more(kept.filter((r) => r.own));
+    const partners = new Map();
+    for (const r of kept) if (!r.own) partners.set(r.partner, r.at);
+    const footer = [`Checked by ${site.name} at ${clock(now)}.`,
+      ...[...partners].map(([name, at]) => `${name} rows: from its answer in this chat at ${at}.`),
+      ...kept.filter((r) => r.note).map((r) => `Row ${r.n}: ${r.note}.`),
+      kept.some((r) => r.button) || extras.length ? "Nothing is saved or sent until you confirm in this site's own dialog." : ""].filter(Boolean);
+    const oneDay = new Set(kept.map((r) => r.date)).size === 1;
+    const allOwn = kept.every((r) => r.own);
+    const columns = [["#", (r) => r.n], ...(oneDay ? [] : [["Day", (r) => Calendar.short(r.date)]]), ["Time", (r) => r.time.text], ["Place", (r) => r.place],
+      ...(allOwn ? [] : [["Site", (r) => r.siteCell]]), ["Why", (r) => r.why]];
+    const line = (cells) => `| ${cells.join(" | ")} |`;
+    const lines = [line(columns.map(([name]) => name)), line(columns.map(() => "---")).replace(/ /g, ""),
+      ...kept.map((r) => line(columns.map(([, value]) => value(r)))),
       "",
-      `Checked by ${site.name} at ${clock(now)}. Partner rows come only from their answers in this chat. The buttons open this site's own dialog: nothing is saved or sent until you confirm.`];
+      footer.join(" ")];
     // The footer keeps each reason short; the whole reason goes back to the model in left_off.
     const short = (text) => (text.length > 90 ? `${text.slice(0, 89).trimEnd()}…` : text);
     if (leftOff.length) lines.push("", `Not on the board: ${leftOff.map((l) => `${short(l.place)} (${short(cell(l.reason))})`).join("; ")}.`);
-    const components = [{ kind: "report", id: BOARD_ID, title: "Your trip board", markdown: lines.join("\n") }];
+    const components = [{ kind: "report", id: BOARD_ID, title: oneDay ? `Your trip board · ${Calendar.short(kept[0].date)}` : "Your trip board", markdown: lines.join("\n") }];
     for (const r of kept) {
       if (!r.button) continue;
       components.push({
-        kind: "action", id: `row-${r.n}`, title: `Row ${r.n} · ${Calendar.short(r.date)} ${r.time.text} · ${r.place}`,
+        kind: "action", id: `row-${r.n}`, title: `Row ${r.n} · ${r.place.split(",")[0]}`,
         action: r.button.action, label: r.button.label, arguments: r.button.arguments,
       });
     }
-    components.push(...more(kept.filter((r) => r.own)));
+    components.push(...extras);
     // The result is itself the presentation (version and components at the top): live F3 and P1
     // (24/12) passed the whole result to render_cruse, which refused it as an "info" component.
     // `presentation` stays for the page's code; it is not enumerable, so the model never sees it twice.
-    const out = { ok: true, next: "Call render_cruse with this result as the presentation, unchanged; then say in one or two sentences what is on the board and what was left off. Never write the board as your own table.",
-      version: 1, components, shown: kept.length, left_off: leftOff };
+    // The short keys first, so a small model reads what to do before the long components; left_off
+    // only when a row was left off.
+    const out = { ok: true, shown: kept.length, ...(leftOff.length ? { left_off: leftOff } : {}), next: NEXT, version: 1, components };
     return Object.defineProperty(out, "presentation", { value: { version: 1, components }, enumerable: false });
   }
 
   /** The board's Markdown in a presentation, or null. */
   static markdownOf(presentation) {
-    const board = presentation?.components?.find?.((c) => c?.id === BOARD_ID || c?.title === "Your trip board");
+    const board = presentation?.components?.find?.((c) => c?.id === BOARD_ID || /^Your trip board/.test(c?.title ?? ""));
     return board ? String(board.markdown ?? "") : null;
   }
 

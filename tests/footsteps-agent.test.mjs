@@ -543,7 +543,7 @@ test("footsteps board: a tour with people gets Request seats; a sight never has 
   assert.equal(button.action, `${BASE}/${NETWORK}#request_tour_booking`);
   assert.deepEqual(button.arguments, { tour: "thirty-six-streets", date: "2026-12-12", people: 2 });
   assert.equal(button.label, "Request seats");
-  assert.match(presentation.components[0].markdown, /\| 2 \| Sat 12 Dec \| afternoon \| Temple of Literature \| Hanoi Footsteps \| history \| Hanoi Footsteps data \|/);
+  assert.match(presentation.components[0].markdown, /\| 2 \| afternoon \| Temple of Literature \| Hanoi Footsteps \| history \|$/m);
 });
 
 test("footsteps board: Request seats opens the operator dialog; no sends nothing, yes sends one request", async () => {
@@ -579,4 +579,15 @@ test("footsteps board: guide → footsteps_board → trip_board → render_cruse
   assert.ok(!model.toolNames(0).includes("website_trip_board"));
   assert.deepEqual(result.presentation?.components.map((c) => c.id), ["trip-board", "row-1"], JSON.stringify(result.presentationIssues ?? null));
   assert.equal(result.presentation.components[1].label, "Request seats");
+});
+
+test("footsteps board (stage 6 finish): four steps, one website tool, an example row; its description says it shows the board itself", async () => {
+  const loaded = await load();
+  const spec = loaded.network.getAgentSpec("footsteps_board");
+  assert.equal(spec.max_steps, 4);
+  assert.deepEqual(spec.tools, ["website_trip_board"]);
+  assert.match(spec.instructions, /Example: the line ".+" is the row \{"day": .+\}\./);
+  assert.match(spec.instructions, /your next call is render_cruse with that whole result/);
+  assert.match(spec.instructions, /"The board is shown above\. Do not repeat it\."/);
+  assert.match(spec.function.description, /It shows the board itself: after it, answer in one sentence and never repeat the board\./);
 });

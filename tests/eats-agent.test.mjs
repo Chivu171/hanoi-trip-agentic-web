@@ -662,8 +662,9 @@ test("eats board: a place to eat gets Save to my plan; the runtime keeps every b
   assert.deepEqual(button.arguments, { place: BUN_CHA.id, date: "2026-12-11", time: "19:00" });
   assert.equal(button.label, "Save to my plan");
   const md = presentation.components[0].markdown;
-  assert.match(md, /\| 1 \| Fri 11 Dec \| morning \| Temple of Literature \| \[Hanoi Footsteps ↗\]\(http:\/\/127\.0\.0\.1:8002\/\?open=Temple\+of\+Literature&date=2026-12-11\) \| history \| Hanoi Footsteps's answer, \d\d:\d\d \|/);
-  assert.match(md, new RegExp(`\\| 2 \\| Fri 11 Dec \\| 19:00 \\| ${BUN_CHA.name}`));
+  assert.match(md, /\| 1 \| morning \| Temple of Literature \| \[Hanoi Footsteps ↗\]\(http:\/\/127\.0\.0\.1:8002\/\?open=Temple\+of\+Literature&date=2026-12-11\) \| history \|$/m);
+  assert.match(md, /Hanoi Footsteps rows: from its answer in this chat at \d\d:\d\d\./);
+  assert.match(md, new RegExp(`\\| 2 \\| 19:00 \\| ${BUN_CHA.name}`));
   assert.ok(PartnerLedger.page.built.includes(md), "kept for the copy check");
 });
 
@@ -730,7 +731,8 @@ test("eats board: a food day on this page comes with its board ready; through th
   const ids = presentation.components.map((c) => c.id);
   assert.equal(ids[0], "trip-board");
   assert.ok(ids.includes("row-1") && ids.includes("save-all"), ids.join());
-  assert.match(presentation.components[0].markdown, /\| 1 \| Fri 11 Dec \| 07:30 \| .+ \| Hanoi Eats \| breakfast: /);
+  assert.equal(presentation.components[0].title, "Your trip board · Fri 11 Dec");
+  assert.match(presentation.components[0].markdown, /\| 1 \| 07:30 \| .+ \| breakfast: /);
   assert.match(day.next, /render_cruse with board as the presentation, unchanged/);
   const definitions = [];
   await bridge.registerActions({ register: (d) => definitions.push(d) }, ITEMS);

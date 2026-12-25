@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pinClock, TODAY } from "./helpers.mjs";
-import { TripBoard, BOARD_ID, MAX_ROWS, findIn, sameSite, timeOf, cell, partnerLink, privacyProblem } from "../shared/js/core/trip-board.js";
+import { TripBoard, BOARD_ID, MAX_ROWS, NEXT, findIn, sameSite, timeOf, cell, partnerLink, privacyProblem } from "../shared/js/core/trip-board.js";
 import { PartnerLedger } from "../shared/js/core/partner-ledger.js";
 import { normalizePresentation } from "../sites/eats/runtime/cruse.js";
 import { TraceBus } from "../sites/eats/runtime/trace.js";
@@ -24,7 +24,7 @@ test("trip board: a valid board is one report and a button per own row, and the 
   const out = TripBoard.build({ rows: [row(), row({ place: "hoa lo prison", site: "Hanoi Footsteps", time: "morning", why: "history" })], site: SITE, own, ledger: [FOOTSTEPS], now: new Date("2026-12-10T03:00:00Z") });
   assert.equal(out.ok, true);
   assert.equal(out.shown, 2);
-  assert.deepEqual(out.left_off, []);
+  assert.equal(out.left_off, undefined, "left_off only when a row was left off");
   const { presentation, issues } = normalizePresentation(out.presentation, "x");
   assert.deepEqual(issues, []);
   // What the model reads is itself a presentation: passing the whole result works too.
@@ -35,14 +35,16 @@ test("trip board: a valid board is one report and a button per own row, and the 
   assert.deepEqual(whole.presentation.components.map((c) => c.id), presentation.components.map((c) => c.id));
   assert.deepEqual(presentation.components.map((c) => [c.kind, c.id]), [["report", BOARD_ID], ["action", "row-2"]]);
   const md = presentation.components[0].markdown;
-  // Sorted by day and time: the morning sight first.
-  assert.match(md, /\| 1 \| Fri 11 Dec \| morning \| Hỏa Lò Prison \|/);
-  assert.match(md, /\| 2 \| Fri 11 Dec \| 19:00 \| Chả Cá Lã Vọng, Nguyễn Trường Tộ \| Hanoi Eats \| near your stay \| Hanoi Eats data \|/);
-  assert.match(md, /Checked by Hanoi Eats at 10:00\./);
+  // Sorted by day and time: the morning sight first. One day: the title says it, no Day column.
+  assert.equal(presentation.components[0].title, "Your trip board · Fri 11 Dec");
+  assert.match(md, /^\| # \| Time \| Place \| Site \| Why \|\n/);
+  assert.match(md, /\| 1 \| morning \| Hỏa Lò Prison \| \[Hanoi Footsteps ↗\]/);
+  assert.match(md, /\| 2 \| 19:00 \| Chả Cá Lã Vọng, Nguyễn Trường Tộ \| Hanoi Eats \| near your stay \|$/m);
+  assert.match(md, /Checked by Hanoi Eats at 10:00\. Hanoi Footsteps rows: from its answer in this chat at 09:42\. Nothing is saved or sent until you confirm in this site's own dialog\./);
   const button = presentation.components[1];
   assert.equal(button.action, REF);
   assert.deepEqual(button.arguments, { place: "cha-ca", date: "2026-12-11" });
-  assert.equal(button.title, "Row 2 · Fri 11 Dec 19:00 · Chả Cá Lã Vọng, Nguyễn Trường Tộ");
+  assert.equal(button.title, "Row 2 · Chả Cá Lã Vọng");
 });
 
 test("trip board: a row with a missing field is refused with a reason, and the others stay", () => {
@@ -68,11 +70,16 @@ test("trip board: a partner row keeps its source, its link and the partner's spe
   const out = TripBoard.build({ rows: [row({ place: "Hoa Lo Prison (1 Hoa Lo)", site: "Footsteps", time: "09:00" })], site: SITE, own, ledger: [FOOTSTEPS] });
   assert.equal(out.ok, true);
   const md = TripBoard.markdownOf(out.presentation);
-  assert.match(md, /\| Hỏa Lò Prison \| \[Hanoi Footsteps ↗\]\(http:\/\/127\.0\.0\.1:8002\/\?open=[^)\s]+\) \| near your stay \| Hanoi Footsteps's answer, 09:42 \|/);
+  assert.match(md, /\| Hỏa Lò Prison \| \[Hanoi Footsteps ↗\]\(http:\/\/127\.0\.0\.1:8002\/\?open=Hỏa\+Lò\+Prison&date=2026-12-11&time=09:00\) \| near your stay \|$/m);
+  assert.match(md, /Hanoi Footsteps rows: from its answer in this chat at 09:42\./);
+  assert.doesNotMatch(md, /Nothing is saved/, "no button, no button sentence");
   // The link opens that sight's own panel on Footsteps (?open=), with the day: nothing else.
   const link = new URL(/\]\((http[^)]+)\)/.exec(md)[1]);
   assert.deepEqual([...link.searchParams], [["open", "Hỏa Lò Prison"], ["date", "2026-12-11"], ["time", "09:00"]]);
   assert.equal(partnerLink("hanoi_stays", { place: "Lantern Lane House", date: "2026-12-11" }), "http://localhost:8001/?open=Lantern+Lane+House&checkIn=2026-12-11");
+  // Signs stay encoded, letters do not: the page reads the same place back.
+  const odd = new URL(partnerLink("hanoi_eats", { place: "Bún Chả & Nem (Hàng Mành) 100%", date: "2026-12-11", time: "19:00" }));
+  assert.deepEqual([...odd.searchParams], [["open", "Bún Chả & Nem (Hàng Mành) 100%"], ["date", "2026-12-11"], ["time", "19:00"]]);
   assert.doesNotMatch(md, /Hanoi Eats data/, "never labelled as this site");
   assert.equal(out.presentation.components.length, 1, "no button for a partner row");
   // A member not in sites.js links to the hub.
@@ -86,7 +93,7 @@ test("trip board: a partner row with no answer from it, or a place not in the an
     row(),
   ], site: SITE, own, ledger: [FOOTSTEPS] });
   assert.equal(out.shown, 1);
-  assert.deepEqual(out.left_off.map((l) => l.reason), ["Hanoi Stays has not answered in this chat", "not in an answer from Hanoi Footsteps in this chat"]);
+  assert.deepEqual(out.left_off.map((l) => l.reason), ["No answer from Hanoi Stays in this chat yet: ask it first, then ask for the board again.", "not in an answer from Hanoi Footsteps in this chat"]);
   // "near …" is where, not a place, even when the partner's answer says it.
   const vague = TripBoard.build({ rows: [row({ place: "near Hỏa Lò", site: "Hanoi Footsteps" }), row()], site: SITE, own, ledger: [FOOTSTEPS] });
   assert.deepEqual(vague.left_off.map((l) => l.reason), ["not a place's name"]);
@@ -135,7 +142,7 @@ test("trip board: day, time, site and place helpers", () => {
   assert.equal(findIn("Phở Thìnner", "pho thin"), null, "word boundaries");
   // The visitor's "thứ 6" is the coming Friday.
   const out = TripBoard.build({ rows: [row({ day: "thứ 6" })], site: SITE, own });
-  assert.match(TripBoard.markdownOf(out.presentation), /Fri 11 Dec/);
+  assert.equal(out.presentation.components[0].title, "Your trip board · Fri 11 Dec");
   assert.equal(TODAY, "2026-12-10");
 });
 
@@ -182,4 +189,51 @@ test("receipt line: this page's own dialog actions get one line; anything else s
   assert.equal(receiptLine(bubble("http://127.0.0.1:8002/hanoi_footsteps#save_to_plan", "succeeded", { ok: true }), base, lines), null, "another site's action");
   assert.equal(receiptLine(bubble(`${base}#remove_from_plan`, "succeeded", { ok: true }), base, lines), null, "not in the lines");
   assert.equal(receiptLine("Here is your plan.", base, lines), null);
+});
+
+// ---- stage 6 finish (docs/cruse-trip-board.md 11): a shorter result the model copies in one step ----
+
+/** Two fixed 3-row boards: a food day of this site's own places, and two partner sights + a dinner. */
+const PLACES = { pho: "Phở Gia Truyền Bát Đàn, 49 Bát Đàn", "cha ca": "Chả Cá Lã Vọng, Nguyễn Trường Tộ", "bun cha": "Bún Chả Đắc Kim, 1 Hàng Mành" };
+const ownThree = (r, date) => {
+  const key = Object.keys(PLACES).find((p) => r.place.toLowerCase().includes(p));
+  return key ? { ok: true, place: PLACES[key], button: { action: REF, label: "Save to my plan", arguments: { place: key.replace(" ", "-"), date } } } : { ok: false, reason: "no" };
+};
+const SIGHTS = { ...FOOTSTEPS, text: "Open on Fri 11 Dec: **Hỏa Lò Prison** (1 Hỏa Lò, 08:00–17:00) and the **Temple of Literature**." };
+const FOOD_DAY = [row({ time: "08:00", place: "pho", why: "breakfast: phở" }), row({ time: "12:00", place: "bun cha", why: "lunch: bún chả" }), row({ place: "cha ca", why: "dinner: chả cá" })];
+const MIXED = [row({ time: "09:00", place: "Hoa Lo Prison", site: "Hanoi Footsteps", why: "history" }), row({ time: "14:00", place: "Temple of Literature", site: "Hanoi Footsteps", why: "old university" }), row({ place: "cha ca", why: "dinner near the lake" })];
+/** The same two boards' JSON at b33bb60 (before stage 6 finish), measured with this file's fixtures. */
+const BEFORE = { foodDay: 1607, mixed: 1333 };
+
+test("trip board: the result reads ok, shown, left_off, next first, and is much shorter than before", () => {
+  const at = new Date("2026-12-10T03:00:00Z");
+  const food = TripBoard.build({ rows: FOOD_DAY, site: SITE, own: ownThree, ledger: [SIGHTS], now: at });
+  const mixed = TripBoard.build({ rows: MIXED, site: SITE, own: ownThree, ledger: [SIGHTS], now: at });
+  assert.deepEqual(Object.keys(food), ["ok", "shown", "next", "version", "components"]);
+  assert.equal(food.next, NEXT);
+  const left = TripBoard.build({ rows: [...FOOD_DAY, row({ place: "Pizza Hut" })], site: SITE, own: ownThree, now: at });
+  assert.deepEqual(Object.keys(left), ["ok", "shown", "left_off", "next", "version", "components"]);
+  // Shorter: no Source or Site column for a board of this site's own rows, no Day column on one day,
+  // short button titles, unencoded letters in partner links. The buttons' refs and arguments stay.
+  const sizes = { foodDay: JSON.stringify(food).length, mixed: JSON.stringify(mixed).length };
+  assert.ok(sizes.foodDay <= BEFORE.foodDay * 0.75, `food day ${sizes.foodDay} of ${BEFORE.foodDay}`);
+  assert.ok(sizes.mixed <= BEFORE.mixed * 0.78, `mixed ${sizes.mixed} of ${BEFORE.mixed}`);
+  assert.match(TripBoard.markdownOf(food), /^\| # \| Time \| Place \| Why \|$/m);
+  assert.deepEqual(food.components.slice(1).map((c) => c.title), ["Row 1 · Phở Gia Truyền Bát Đàn", "Row 2 · Bún Chả Đắc Kim", "Row 3 · Chả Cá Lã Vọng"]);
+  // Two days: the Day column is back and the title has no day.
+  const two = TripBoard.build({ rows: [FOOD_DAY[0], row({ day: "2026-12-12", place: "cha ca" })], site: SITE, own: ownThree, now: at });
+  assert.equal(two.components[0].title, "Your trip board");
+  assert.match(TripBoard.markdownOf(two), /^\| # \| Day \| Time \| Place \| Why \|$/m);
+  // Every shape is still a presentation the runtime takes as it is.
+  for (const out of [food, mixed, left, two]) {
+    assert.deepEqual(normalizePresentation(JSON.parse(JSON.stringify(out)), "x").issues, []);
+    assert.equal(TripBoard.markdownOf(out), TripBoard.markdownOf(out.presentation));
+  }
+});
+
+test("trip board: a partner row with no answer yet says to ask that partner first", () => {
+  const out = TripBoard.build({ rows: [row(), row({ place: "Hỏa Lò Prison", site: "Hanoi Footsteps" })], site: SITE, own });
+  assert.equal(out.left_off[0].reason, "No answer from Hanoi Footsteps in this chat yet: ask it first, then ask for the board again.");
+  assert.doesNotMatch(TripBoard.markdownOf(out.presentation), /rows: from its answer/, "no partner sentence without a partner row");
+  assert.match(TripBoard.markdownOf(out.presentation), /Not on the board: Hỏa Lò Prison \(No answer from Hanoi Footsteps/);
 });

@@ -19,10 +19,10 @@ export function footstepsBoard(page, refs, ledger) {
     const tour = page.resolveTour(row.place);
     if (tour.ok) {
       const place = tour.tour.name;
-      if (!row.people) return { ok: true, place, source: "Hanoi Footsteps data (people needed to request)" };
+      if (!row.people) return { ok: true, place, note: "people needed to request" };
       const args = { tour: tour.tour.id, date, people: row.people };
       const check = page.checkBooking(args);
-      if (!check.ok) return { ok: true, place, source: "Hanoi Footsteps data (no seats can be requested that day)" };
+      if (!check.ok) return { ok: true, place, note: "no seats can be requested that day" };
       return { ok: true, place, button: refs.request ? { action: refs.request, label: "Request seats", arguments: args } : null };
     }
     const sight = page.resolvePlace(row.place);

@@ -21,10 +21,10 @@ export function staysBoard(page, refs, ledger) {
     if (!found.ok) return { ok: false, reason: found.reason };
     const { listing } = found;
     const place = `${listing.name}, ${listing.area}`;
-    if (!row.people || !row.until) return { ok: true, place, source: "Hanoi Stays data (dates and guests needed to request)" };
+    if (!row.people || !row.until) return { ok: true, place, note: "dates and guests needed to request" };
     const args = { homestay: listing.id, checkIn: date, checkOut: dayOf(row.until), guests: row.people };
     const check = page.checkBooking(args);
-    if (!check.ok) return { ok: true, place, source: "Hanoi Stays data (no room can be requested for those dates)" };
+    if (!check.ok) return { ok: true, place, note: "no room can be requested for those dates" };
     return { ok: true, place, button: refs.request ? { action: refs.request, label: "Request this stay", arguments: args } : null };
   };
   // This site has room in its call budget (Eats has not): the description says when to call it.

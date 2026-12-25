@@ -437,8 +437,8 @@ test("stays board: a stay with guests and check-out gets Request this stay, whic
   assert.equal(button.arguments.checkOut, "2026-12-13");
   assert.equal(button.arguments.guests, 2);
   const md = presentation.components[0].markdown;
-  assert.match(md, /Hanoi Stays data \(dates and guests needed to request\)/);
-  assert.match(md, /\| Uu Dam Chay \| \[Hanoi Eats ↗\]\(http:\/\/\[::1\]:8003\/\?open=Uu\+Dam\+Chay&date=2026-12-11&time=19%3A00\) \| vegetarian \| Hanoi Eats's answer/);
+  assert.match(md, /Row 3: dates and guests needed to request\./);
+  assert.match(md, /\| Uu Dam Chay \| \[Hanoi Eats ↗\]\(http:\/\/\[::1\]:8003\/\?open=Uu\+Dam\+Chay&date=2026-12-11&time=19:00\) \| vegetarian \|$/m);
 });
 
 test("stays board: the button opens the page's request dialog; no sends nothing, yes sends one request", async () => {
@@ -525,4 +525,15 @@ test("stays board: desk → stays_board → trip_board → render_cruse; the des
   const ids = result.presentation?.components.map((c) => c.id);
   assert.deepEqual(ids, ["trip-board", "row-1"], JSON.stringify(result.presentationIssues ?? null));
   assert.equal(result.presentation.components[1].action, `${BASE}/${NETWORK}#request_booking`);
+});
+
+test("stays board (stage 6 finish): four steps, one website tool, an example row; its description says it shows the board itself", async () => {
+  const loaded = await load();
+  const spec = loaded.network.getAgentSpec("stays_board");
+  assert.equal(spec.max_steps, 4);
+  assert.deepEqual(spec.tools, ["website_trip_board"]);
+  assert.match(spec.instructions, /Example: the line ".+" is the row \{"day": .+\}\./);
+  assert.match(spec.instructions, /your next call is render_cruse with that whole result/);
+  assert.match(spec.instructions, /"The board is shown above\. Do not repeat it\."/);
+  assert.match(spec.function.description, /It shows the board itself: after it, answer in one sentence and never repeat the board\./);
 });
