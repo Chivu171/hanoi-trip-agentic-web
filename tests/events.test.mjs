@@ -179,3 +179,21 @@ test("events: a month alone is that month within the stay (live D12: 'Lễ hội
   assert.equal(jan.ok, true);
   assert.deepEqual(jan.events.map((e) => e.id), ["ong-cong-ong-tao-2027"]);
 });
+
+test("events: the Old Quarter, the French Quarter or Hồ Gươm as an area is Hoàn Kiếm, and a place to measure from (live D16, 25/12)", async () => {
+  const { districtOf, placeOf } = await import("../sites/events/js/services/events-service.js");
+  assert.equal(districtOf("Old Quarter"), "Hoàn Kiếm");
+  assert.equal(districtOf("the old quarter"), "Hoàn Kiếm");
+  assert.equal(districtOf("phố cổ"), "Hoàn Kiếm");
+  assert.equal(districtOf("French Quarter"), "Hoàn Kiếm");
+  assert.equal(districtOf("Hồ Gươm"), "Hoàn Kiếm");
+  assert.equal(districtOf("Tây Hồ"), "Tây Hồ", "any other area is matched as given");
+  const market = (args) => service.findEvents({ from: "2026-12-25", query: "night market", ...args }).events.map((e) => e.name);
+  assert.ok(market({ area: "Old Quarter" }).some((n) => /night market/i.test(n)), "the Old Quarter's own night market");
+  assert.deepEqual(market({ area: "Old Quarter" }), market({ area: "Hoàn Kiếm" }));
+  assert.deepEqual(market({ area: "Tây Hồ" }), []);
+  assert.equal(placeOf("Old Quarter").name, "Old Quarter");
+  assert.equal(placeOf("near the old quarter").name, "Old Quarter");
+  assert.equal(service.findEvents({ from: "2026-12-25", near: "Old Quarter", query: "night market" }).ok, true);
+  assert.equal(placeOf("Lantern Lane House").name.startsWith("Lantern Lane House"), true, "a homestay still wins");
+});

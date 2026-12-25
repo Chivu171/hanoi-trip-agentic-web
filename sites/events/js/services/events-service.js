@@ -59,6 +59,27 @@ export function monthSpan(text, range) {
 }
 
 /** Where a visitor means: a homestay, a sight or a street → {name, point}, or null. */
+/**
+ * Parts of a district that visitors name as an area or a place. The records' area is the district
+ * ("Hoàn Kiếm"), so "night market in the Old Quarter" found nothing (live 25/12, D16).
+ */
+export const NEIGHBOURHOODS = [
+  { name: "Old Quarter", names: ["old quarter", "pho co", "36 streets"], district: "Hoàn Kiếm", point: { lat: 21.0345, lng: 105.8505 } },
+  { name: "French Quarter", names: ["french quarter", "khu pho phap"], district: "Hoàn Kiếm", point: { lat: 21.0245, lng: 105.8555 } },
+  { name: "Hoàn Kiếm Lake", names: ["hoan kiem lake", "ho hoan kiem", "ho guom", "sword lake"], district: "Hoàn Kiếm", point: { lat: 21.0287, lng: 105.8524 } },
+];
+
+/** The neighbourhood a text names, or null. */
+export function neighbourhoodIn(text) {
+  const asked = ` ${words(text ?? "").join(" ")} `;
+  return NEIGHBOURHOODS.find((n) => n.names.some((name) => asked.includes(` ${name} `))) ?? null;
+}
+
+/** The district to match records' area against: a neighbourhood's district, else the text itself. */
+export function districtOf(area) {
+  return neighbourhoodIn(area)?.district ?? area;
+}
+
 export function placeOf(text) {
   if (!text) return null;
   const point = /^\s*(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)\s*$/.exec(text);
@@ -68,7 +89,9 @@ export function placeOf(text) {
   const sight = sightPlaceIn(text);
   if (sight) return { name: sight.name, point: sight.point };
   const street = streetPointIn(text);
-  return street ? { name: street.street, point: street.point } : null;
+  if (street) return { name: street.street, point: street.point };
+  const part = neighbourhoodIn(text);
+  return part ? { name: part.name, point: part.point } : null;
 }
 
 export const KINDS = ["holiday", "countdown", "religious", "weekly", "market", "tradition", "day-note"];
@@ -137,7 +160,7 @@ export class EventsService {
     // "Giao thừa": the two nights, not the weeks between them.
     let found = span.ambiguous ? [...this.between(from, from), ...this.between(to, to).filter((e) => !(e.start <= from && e.end >= from))] : this.between(from, to);
     if (args.kind) found = found.filter((e) => e.kind === args.kind);
-    if (args.area) found = found.filter((e) => words(e.area ?? "").join(" ").includes(words(args.area).join(" ")) || e.area === "all Hà Nội");
+    if (args.area) found = found.filter((e) => words(e.area ?? "").join(" ").includes(words(districtOf(args.area)).join(" ")) || e.area === "all Hà Nội");
     if (args.query) {
       const asked = words(args.query).filter((w) => w.length > 2);
       found = found.filter((e) => asked.some((w) => words(`${e.name} ${e.nameVi} ${e.summary} ${e.kind}`).includes(w)));
