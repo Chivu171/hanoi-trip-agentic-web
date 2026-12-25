@@ -588,7 +588,9 @@ test("footsteps board (stage 6 finish): four steps, one website tool, an example
   assert.equal(spec.max_steps, 4);
   assert.deepEqual(spec.tools, ["website_trip_board"]);
   assert.match(spec.instructions, /Example: the line ".+" is the row ".+ \| .+ \| .+ \| .+ \| .+ \| .* \|.*"/);
-  assert.match(spec.instructions, /reply at once: one sentence .+ then that whole result, unchanged, in a ```cruse-ui code block\. Do not call render_cruse\./);
+  assert.match(spec.instructions, /If it returns ok true, call render_cruse with that whole result as the presentation, unchanged\. Then reply with one sentence /);
+  // Live 26/12 (fixed model): the board agent's cruse-ui block could not be parsed in 6 of 6 boards.
+  assert.doesNotMatch(spec.instructions, /cruse-ui/);
   assert.match(spec.instructions, /"The board is shown above\. Do not repeat it\."/);
   assert.match(spec.function.description, /It shows the board itself: after it, answer in one sentence and never repeat the board\./);
   // The split over two messages: a partner still to ask is asked now, the board comes next.

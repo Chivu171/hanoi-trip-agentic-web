@@ -535,14 +535,16 @@ test("stays board (stage 6 finish): four steps, one website tool, an example row
   assert.equal(spec.max_steps, 4);
   assert.deepEqual(spec.tools, ["website_trip_board"]);
   assert.match(spec.instructions, /Example: the line ".+" is the row ".+ \| .+ \| .+ \| .+ \| .+ \| .* \|.*"/);
-  assert.match(spec.instructions, /reply at once: one sentence .+ then that whole result, unchanged, in a ```cruse-ui code block\. Do not call render_cruse\./);
+  assert.match(spec.instructions, /If it returns ok true, call render_cruse with that whole result as the presentation, unchanged\. Then reply with one sentence /);
+  // Live 26/12 (fixed model): the board agent's cruse-ui block could not be parsed in 6 of 6 boards.
+  assert.doesNotMatch(spec.instructions, /cruse-ui/);
   assert.match(spec.instructions, /"The board is shown above\. Do not repeat it\."/);
   assert.match(spec.function.description, /It shows the board itself: after it, answer in one sentence and never repeat the board\./);
   // The split over two messages: a partner still to ask is asked now, the board comes next.
   assert.match(spec.function.description, /Only with answers already in this chat\. If a partner must still be asked, ask it now, answer, and tell the visitor to ask for the board in their next message\./);
 });
 
-test("stays board (stage 6 finish): the board agent's reply carries the board in a cruse-ui block; it reaches the chat checked, in one model call less", async () => {
+test("stays board: a board agent's reply that carries the board in a cruse-ui block still reaches the chat checked", async () => {
   freshPage();
   const loaded = await load();
   PartnerLedger.page.clear();
@@ -554,7 +556,7 @@ test("stays board (stage 6 finish): the board agent's reply carries the board in
   const model = new ScriptedModel([
     { tool: "stays_board", arguments: { request: "Fri 11 Dec 14:00; Lantern Lane House; Hanoi Stays; near the lake; 2 guests until 13 Dec\nSat 12 Dec 19:00; Uu Dam Chay; Hanoi Eats; vegetarian" } },
     { tool: "website_trip_board", arguments: { rows: rows.map(asLine) } },
-    // No render_cruse: one sentence and the whole result in a fence, as the result's `next` says.
+    // No render_cruse: one sentence and the whole result in a fence (stage 6 finish's way; `next` now asks for render_cruse).
     { get text() { return `The board is shown above. Do not repeat it.\n\n\`\`\`cruse-ui\n${JSON.stringify(model.toolResults(2)[0].result)}\n\`\`\``; } },
     { text: "Here is your plan." },
   ]);

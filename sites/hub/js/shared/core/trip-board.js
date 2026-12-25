@@ -21,11 +21,12 @@ import { SITES, siteUrl } from "./sites.js";
 
 export const BOARD_ID = "trip-board";
 /**
- * What the model does with a board (stage 6 finish): its answer is one sentence and the result in a
- * cruse-ui block, which the runtime turns into the same checked widget as render_cruse, in one model
- * call instead of two (live run 4: a call took 25–35 s, a cross-site board 4–5 calls).
+ * What the model does with a board: a render_cruse call with the result, then one sentence. Stage 6
+ * finish had it write the result in a cruse-ui block instead, to save a model call when one took
+ * 25–35 s; on the fixed home model (26/12) every board agent's block could not be parsed (6 of 6)
+ * and the food day's lost its buttons, while render_cruse kept them on 24/12. A call now costs seconds.
  */
-export const NEXT = "One sentence, then this result unchanged, as JSON in a Markdown code block of language cruse-ui.";
+export const NEXT = "Call render_cruse with this result as the presentation, unchanged; then one sentence.";
 export const MAX_ROWS = 12;
 /** Where a part of the day sorts, and the words for it (English and Vietnamese, folded). */
 const PARTS = [

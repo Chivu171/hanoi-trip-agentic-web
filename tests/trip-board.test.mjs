@@ -213,6 +213,9 @@ test("trip board: the result reads ok, shown, left_off, next first, and is much 
   assert.deepEqual(Object.keys(food), ["ok", "shown", "next", "version", "components"]);
   assert.equal(food.next, NEXT);
   assert.doesNotMatch(NEXT, /```/, "a fence inside the result would end the block the model writes");
+  // Live 26/12 (fixed model): boards copied into a cruse-ui block could not be parsed or lost their buttons.
+  assert.match(NEXT, /^Call render_cruse with this result as the presentation, unchanged;/);
+  assert.doesNotMatch(NEXT, /cruse-ui/);
   const left = TripBoard.build({ rows: [...FOOD_DAY, row({ place: "Pizza Hut" })], site: SITE, own: ownThree, now: at });
   assert.deepEqual(Object.keys(left), ["ok", "shown", "left_off", "next", "version", "components"]);
   // Shorter: no Source or Site column for a board of this site's own rows, no Day column on one day,
