@@ -1,147 +1,180 @@
 # Hanoi Trip Agentic Web
 
-Entry for the **Open Agentic Web Challenge** (Track 1: agentify an existing website).
-Deadline: **11 Jan 2027, 16:00 UTC (23:00 Hanoi time)**.
+An entry for the **Open Agentic Web Challenge**, Track 1 (agentify an existing website).
 
-## Idea
+Five small websites for visitors to Hà Nội, each on its own origin and each with its own agent
+network that runs in the visitor's browser. A homestay site, a sights-and-tours site, a site with
+the city's places to eat, a site of events and public holidays, and a directory that knows them
+all. When a question is outside one site's knowledge, its agent asks the visitor, then borrows the
+other site's agent and runs it locally, with its own model. The places to eat, the sights, the
+events, the weather and the air quality are real Hà Nội data with their sources. The homestays and
+tours are sample businesses, so they can be "booked" safely: nothing is paid or sent to anyone.
 
-Three Hanoi travel sites for visitors from abroad. Each one lists many places, not a single
-business, and each has its own browser-run AI agent. The agents can borrow each other to plan
-a trip in one chat:
+## The five sites
 
-| Site | Agent network | What a visitor does there |
+| Site | URL | What it has |
 |---|---|---|
-| `sites/stays` · **Hanoi Stays** | `hanoi_stays` | Browse 12 homestays on a map, compare rooms, send a booking request |
-| `sites/tours` · **Hanoi Footsteps** | `hanoi_footsteps` | See 15 real sights (hours, tickets, tips) and request seats on 8 tours |
-| `sites/eats` · **Hanoi Eats** | `hanoi_eats` | Find among 2,321 real places to eat (by name, food, open at a time, veggie, price, near you), save them to a day-by-day plan |
+| **Hanoi Stays** (start here) | <https://hanoi-stays.hanoi-trip-agentic-web.workers.dev/> | 12 sample homestays on a map, rooms, prices, booking requests |
+| **Hanoi Footsteps** | <https://hanoi-footsteps.hanoi-trip-agentic-web.workers.dev/> | 15 real sights (hours, tickets, tips), 8 sample tours, live weather, sunrise and air quality |
+| **Hanoi Eats** | <https://hanoi-eats.hanoi-trip-agentic-web.workers.dev/> | 2,321 real places to eat (OpenStreetMap + Wikivoyage), a day-by-day plan |
+| **Hanoi Events** | <https://hanoi-events.hanoi-trip-agentic-web.workers.dev/> | events, public holidays and what closes, 24 Dec 2026 – 21 Feb 2027, each with its source |
+| **Hanoi Trip Directory** (hub) | <https://hanoi-trip.hanoi-trip-agentic-web.workers.dev/> | the front door: an agent directory of the four member sites |
 
-Places to eat are real, from OpenStreetMap and Wikivoyage (`npm run data`, see
-[docs/data-pipeline-eats.md](docs/data-pipeline-eats.md)); they can't be booked here, only saved to a
-plan. The sights are real places, their hours, tickets and locations from Wikidata, OpenStreetMap,
-Wikivoyage and each sight's own website, every fact naming its source (`npm run data:sights`, see
-[docs/data-pipeline-footsteps.md](docs/data-pipeline-footsteps.md)). Homestays and tours are fictional samples, so they can be
-booked: bookings are **requests** that start `pending`, and a simulated host confirms them a
-few seconds later. Nothing is paid. Weather, sunrise and air quality come from Open-Meteo (`shared/js/core/weather.js`, `shared/js/core/air-quality.js`; CC BY 4.0, air quality from CAMS).
+No key is needed: the sites pay for a default model through a small proxy. You can also bring
+your own OpenRouter key in the chat's ⚙ settings.
 
-Demo question: *"A room near the lake for 2 nights. Is there a food tour on Saturday night?
-And a vegetarian dinner on Sunday."* The Hanoi Stays agent answers with its own data, asks the
-guest for consent, then loads `hanoi_footsteps` and `hanoi_eats` from the other sites and runs them
-**in the guest's browser**, with Hanoi Stays' model. The other sites never see the key.
+## Try it in 60 seconds
 
-## How it works (per the challenge MVP spec)
+Open Hanoi Stays and type, one message at a time:
 
-- Each site publishes static, public files: `agent-manifest.json`, `<name>.network.json`, `links.json`, plus `runtime/`.
-- `<name>.network.json` and the files under `bridge/` and `.well-known/` are generated from `.hocon` sources with the `agentify-website` skill's `build_network.mjs` (Node ≥ 22). Never hand-edit them.
-- Hanoi Eats has its assistant working: see [docs/eats-agent.md](docs/eats-agent.md) for the diagram, the actions and a test run with a real model.
-- Hanoi Stays has a two-agent assistant (`stays_desk` + `stays_bookings`) that books with the guest's confirmation and asks Hanoi Eats with their consent: see [docs/stays-agent.md](docs/stays-agent.md). The guest types their name and email in the confirmation dialog, never in the chat, and the booking code reaches only them (`sly_data`).
-- Hanoi Footsteps has a two-agent assistant (`footsteps_guide` + `footsteps_bookings`): sights with hours and tickets on the visitor's day, tours with free seats, weather, sunrise and air quality from Open-Meteo, and tour requests after the guest confirms. It asks Hanoi Eats for food near a sight, and Hanoi Stays asks it what to see near a homestay: see [docs/footsteps-agent.md](docs/footsteps-agent.md).
-- The hub is the front door: an agent directory (`hanoi_directory`) that knows every member site from one file, `sites/hub/members.json`. A new business joins with one entry there and `npm run agents`, without any change to the three sites. The fourth site, Hanoi Events (events, public holidays and what closes, 24 Dec 2026 – 21 Feb 2027, real dates with sources), joined that way: see [docs/agent-directory.md](docs/agent-directory.md).
-- Site actions (`website_*`) are JS functions with JSON Schema. Write actions need the guest's confirmation.
-- No server and no API keys in the repo. Hosted on GitHub Pages over HTTPS.
+<!-- TRY-IT: only questions that passed 3 of 3 live runs on 25–26/12/2026 (see Limits). -->
+1. *"Which homestays near Hoàn Kiếm Lake have a room for 2 next weekend, and what does it cost?"*
+   The Stays agent answers from its own data.
+2. *"What can I see near Lantern Lane House tomorrow, and is it open?"* A card asks whether Stays may
+   contact Hanoi Footsteps. Press **Allow**. The Footsteps agent runs in your browser and answers
+   with tomorrow's opening hours.
+3. *"Book the Fig Tree Room at Old Well Courtyard for 2 people, check-in tomorrow, 2 nights"*. The
+   page's own dialog opens. Type a made-up name and email there (never in the chat) and send. The
+   request starts as *pending*, and a simulated host confirms it a few seconds later.
 
-## Run locally
+Then on Hanoi Footsteps: *"How's the air today? OK to jog round the lake?"* (live US AQI for Hà
+Nội). Answers take from a few seconds to about a minute. The full walk-through is in
+[docs/submission/judges-guide.md](docs/submission/judges-guide.md).
+
+## How the agents work together
+
+Every site publishes the files the challenge's MVP spec asks for: `agent-manifest.json`, its
+network as resolved JSON (`<name>.network.json`, built from a `.hocon` source with the challenge's
+`build_network.mjs`), `links.json` and the challenge's browser runtime in `runtime/`.
+
+| Site | Network | Agents | Site actions (`website_*`) | Can ask |
+|---|---|---|---|---|
+| Stays | `hanoi_stays` | `stays_desk` (front), `stays_bookings`, `stays_board` | search, homestay, quote, my requests, request and cancel a booking, trip board | Eats, Footsteps, Directory |
+| Footsteps | `hanoi_footsteps` | `footsteps_guide` (front), `footsteps_bookings`, `footsteps_board` | search and get sights and tours, weather, my requests, request and cancel a tour, trip board | Eats, Stays, Directory |
+| Eats | `hanoi_eats` | `eats_guide` | search and get places, the plan (get, save, remove, a food day, save a day, export), trip board | Footsteps, Stays, Directory |
+| Events | `hanoi_events` | `events_guide` | find events, day info (holidays, closures) | Directory |
+| Directory | `hanoi_directory` | `directory_desk` | list members, find a member | Stays, Footsteps, Eats, Events |
+
+Stays, Footsteps and Eats form a full mesh: each can ask the other two (six directions). Each
+borrow happens only after the visitor agrees on a card. The borrowed agent runs **in the visitor's
+browser**, with the host site's model, so the partner site never sees the key and can't change the
+model. Partners only share read actions.
+
+## The directory, and how a new site joins
+
+The hub's network, `hanoi_directory`, knows every member site from one file,
+[`sites/hub/members.json`](sites/hub/members.json). To join, a site adds one entry (name, what it
+offers, its network URL) and runs `npm run agents`. The directory's agent then routes questions to
+it, and every member can reach it through the directory, with no change to the other sites. Hanoi
+Events joined that way: a Stays visitor asking "What's on near Lantern Lane House this weekend?"
+sees two cards, one for the directory and one for Events ("· via Hanoi Trip Directory"). The hub
+page contacts no member before the visitor asks; its **Check now** button checks which member
+sites answer. Details: [docs/agent-directory.md](docs/agent-directory.md).
+
+## The living itinerary
+
+Stays, Footsteps and Eats look at what the visitor saved for the **next 48 hours** (a meal, a tour,
+a check-in) and compare it with a fresh forecast: rain (a chance of at least 60 % and at least
+0.5 mm in an hour), air quality (US AQI above 150), a very cold day (daily mean at or below 13 °C),
+the place's own hours, and public holidays from Hanoi Events. When something is at risk the page
+shows a calm banner with the numbers and their source, and an **Ask for options** button that puts
+a question in the chat. It never changes the plan by itself. This runs in the page, with no model.
+Details: [docs/living-itinerary.md](docs/living-itinerary.md).
+
+## The trip board (CRUSE extension)
+
+The agents can answer with a trip board: one table across the sites, with buttons that open the
+page's own dialog (for example "Save to my plan" on Eats). It is built on the runtime's CRUSE
+support. With the small model we test on, it is not reliable yet: on 25/12/2026 the board showed in
+2 of 10 tries, and the Stays booking form in 2 of 6. So it is not in the sample questions above.
+Details: [docs/cruse-trip-board.md](docs/cruse-trip-board.md).
+
+## Privacy and consent
+
+- **A card before any other site is contacted.** It names the site and shows the request. Allow
+  runs it once, Always allow remembers the site, Decline sends nothing.
+- **No personal data on a card.** The page refuses to send a request that holds the visitor's name,
+  email or phone number, and says so.
+- **Every write goes through the page's own dialog.** The model cannot confirm it. The name and
+  email are typed in the dialog, never in the chat.
+- **Booking codes stay private.** They are `sly_data`, shown under "Private to you" and never sent
+  to the model or to a partner.
+- **The key never reaches a partner.** The default model's key is a secret of the proxy (a
+  Cloudflare Worker); the pages hold no key. A visitor's own key goes only to the BYOK router.
+- The "Agents working for you" panel shows which sites' agents ran for the current answer.
+
+## Run it locally
+
+Needs Node.js 22 or newer and the challenge repository cloned next to this one
+(`../agentic-web`, or set `AGENTIC_WEB`).
 
 ```shell
-npm run serve        # hub :8000, stays :8001, tours :8002, eats :8003, events :8004
-LOCAL_LLM=off npm run serve   # as deployed: ignore config.local.json, visitors bring a key in ⚙
-npm run data         # Eats: places to eat from OpenStreetMap and Wikivoyage
-npm run data:sights  # Footsteps: the 15 sights' facts from Wikidata, OSM, Wikivoyage, official sites
-npm test             # domain, service and agent tests (node:test, Node >= 22)
-npm run runtime      # copy the agent runtime from the skill (pinned commit) into sites with agents
-npm run agents       # build agents/*.hocon into network files (add -- --check to only compare)
-node scripts/fetch-photos.mjs tours   # sight photos (Footsteps), from Wikimedia Commons
-node scripts/fetch-photos.mjs eats    # dish photos (Eats); add --force or --only=pho,coffee
+npm test                       # unit, service and agent tests (node:test, no network)
+LOCAL_LLM=off npm run serve    # as deployed: hub :8000, Stays :8001, Footsteps :8002, Eats :8003, Events :8004
+npm run agents -- --check      # the network files match their .hocon sources
 ```
 
-Each site has one address on this machine, for its page and for its partners alike: Stays
-`http://localhost:8001`, Footsteps `http://127.0.0.1:8002`, Eats `http://[::1]:8003`, the hub `http://localhost:8000`, Events `http://127.0.0.1:8004` (the server
-binds `127.0.0.1` and `::1`). Open each site under that name: the three assistants call each
-other there, and the runtime then knows which site the visitor is on (docs/cross-site.md).
-`ONLY=hub,stays,tours npm run serve` serves some sites only, e.g. to try a partner that is down.
+Open each site under its own dev name, so each is its own origin: hub `http://localhost:8000`,
+Stays `http://localhost:8001`, Footsteps `http://127.0.0.1:8002`, Eats `http://[::1]:8003`, Events
+`http://127.0.0.1:8004`. With `LOCAL_LLM=off` the chat asks for your own key in ⚙. To use a model on
+your machine instead, put a gitignored `config.local.json` at the root:
+`{"llm": {"base_url": "http://<host>:1234/v1", "model": "<model id>"}}`. `npm run serve` then
+serves it as the default model; the files on disk stay unchanged.
 
-To open it from a phone or tablet on your tailnet: `BIND="127.0.0.1 ::1 $(tailscale ip -4)" npm run serve`.
+Other commands: `npm run data` (rebuild the places to eat), `npm run data:sights`, `npm run
+data:events`, `npm run runtime` (copy the runtime from the challenge repo at the pinned commit),
+`./scripts/sync-shared.sh` (copy `shared/` into each site). The live visitor runs (headless Edge
+and a real model) are in [tests/live/](tests/live/README.md), outside `npm test`.
 
-The agents need the challenge repo cloned next to this one (`../agentic-web`, or set
-`AGENTIC_WEB`). To use your own model while developing, put a gitignored `config.local.json`
-at the root: `{"llm": {"base_url": "http://<host>:1234/v1", "model": "<model id>", "byok_router": "https://openrouter.ai/api/v1"}}`.
-`npm run serve` then serves it as the sites' default model; the files on disk stay unchanged.
-Otherwise visitors enter their own OpenRouter key in the chat's ⚙ settings.
+## Data sources and licences
 
-Each site gets its own port, so each is its own origin, like separate domains. Use the server
-rather than opening files: browsers don't run JavaScript modules from `file://`.
+The code is under the [MIT License](LICENSE). Data, text and photos keep their own licences, and
+each page credits what it shows. Full list: [NOTICE.md](NOTICE.md).
 
-Sites link to each other with the trip's details, e.g. a sent tour request offers
-`http://localhost:8003/?date=2026-12-12&people=2&near=21.03,105.85#browse` (places to eat near
-the meeting point). Stays reads `checkIn, checkOut, guests`; Footsteps reads `date, until, people`;
-Eats reads `date, people, near`.
+| Data | Source | Licence |
+|---|---|---|
+| Places to eat | © OpenStreetMap contributors; Wikivoyage "Hanoi" | ODbL 1.0; Wikivoyage text CC BY-SA 4.0 |
+| Sights | Wikidata, OpenStreetMap, Wikivoyage, the sights' own sites | ODbL 1.0 (Wikidata CC0) |
+| Events and holidays | typed by hand from the linked pages; venue points from Wikidata | facts; CC0 |
+| Weather, sunrise, air quality | Open-Meteo (air quality from CAMS forecasts), live in the browser | CC BY 4.0 |
+| Photos | Wikimedia Commons, credited one by one | CC BY, CC BY-SA or public domain |
+| Map | OpenFreeMap tiles from OpenStreetMap data; MapLibre GL JS | ODbL; BSD-3-Clause |
+| Agent runtime | the challenge's `agentify-website` skill, copied unchanged | Apache-2.0 |
+| Homestays and tours | written for this project, sample businesses | CC0 |
 
-## Layout
+## Limits
 
-Small modules, one job each (SOLID). Business rules never touch the DOM; the UI never decides
-a rule. Every operation returns `{ok: true, ...}` or `{ok: false, errors: {field: message}}` and
-changes nothing when it refuses, which is what the agents' site actions will wrap.
+- **The homestays and tours are samples.** Booking requests are simulated and stay in your browser.
+- **Answers vary.** We measured 233 visitor questions in English and Vietnamese, across all six
+  directions, on a small model at home (Gemma 4 E4B, 24/12/2026): 175/233 (75.1 %) in a first full
+  run, 186/233 (79.8 %) in a second, and 185/233 (79.4 %) after the fixes of that night. Every
+  failure and its cause is listed in [docs/cross-site.md](docs/cross-site.md) §6. The deployed
+  sites use a different, larger free model (NVIDIA Nemotron 3 Ultra through OpenRouter, with two
+  fallbacks), which we have not measured on those questions.
+- **The free model can be busy.** The page then says so; trying again a little later, or your own
+  key in ⚙, helps.
+- **The runtime gives one message 90 seconds.** A question that needs two partners at once can run
+  out of time; asking in two messages works better.
+- **A partner that hangs is not timed out** by the runtime, so the chat waits. A partner that is
+  down is reported with its link.
+- **The trip board** works only sometimes (see above).
+- Commit hashes cited in `docs/` before 26/12/2026 refer to the history before publication and may
+  not exist in this repository.
+
+## Repository layout
 
 ```
-sites/hub/                 the hub: agent directory (members.json), network map, member cards
-shared/                   the one place to edit shared code; copied into each site
-  js/core/                no DOM: calendar, money, geo, opening hours, weather (Open-Meteo),
-                          request ledger, host simulator, storage, repository, dataset loader, site list
-  js/ui/                  DOM pieces: map view (MapLibre GL), drawer, results list, filters,
-                          contact fields, request list, …
-  css/base.css            shared styles (each site adds css/theme.css)
-  vendor/maplibre/        MapLibre GL JS 5.24.2 (BSD-3); map style in js/ui/map-style.js (OpenFreeMap, no key)
-sites/<site>/             stays | tours | eats | events, each deployable on its own
-  index.html, css/theme.css, favicon.svg
-  data/*.json             {source: {name, url, license, fetchedAt, sample}, items: [...]}
-  img/places/, img/dishes/   sight photos (tours), dish photos (eats); credits in data/photos.json
-  js/domain/              rules: filters, pricing, availability, booking limits
-  js/services/            one service per site: search, quote, request, look up, cancel
-  js/ui/                  cards, detail drawer, request form, page filters
-  js/app.js               composition root: builds and connects the pieces, no rules
-  js/shared/, vendor/, css/base.css   copies from shared/ (don't edit)
-  agents/                 hocon sources → built network files (Eats so far)
-  js/agent/               what the assistant sees: a page object and the action definitions
-  site-actions.js, site.js, bridge/   register actions, mount the chat, share reads with other sites
-  runtime/                the challenge's agent runtime, copied by npm run runtime (don't edit)
-scripts/
-  serve.mjs               serve the hub + 4 sites (Node, no dependencies)
-  fetch-photos.mjs        fetch free-licence photos; which ones: photo-sources.mjs
-  sync-shared.sh          copy shared/ into every site
-  copy-runtime.sh         npm run runtime
-  build-agents.sh         npm run agents
-tests/                    node:test; a test fails if a site's copy of shared/ is stale
-docs/                     notes, schedule, spec checklist
+sites/<site>/      hub | stays | tours (Footsteps) | eats | events: each deployable on its own
+  agents/          .hocon sources; <name>.network.json, bridge/, .well-known/ are built from them
+  js/domain/       rules (filters, prices, availability, limits), no DOM
+  js/services/     one service per site; js/agent/ wraps it as site actions
+  data/, img/      the site's data and photos, with their sources
+  runtime/         the challenge's runtime (copied, never edited)
+shared/            code shared by the sites (calendar, weather, map, request ledger, chat pieces)
+scripts/           dev server, data pipelines, agent build, deploy
+llm-proxy/         the Cloudflare Worker that holds the default model's key
+tests/             node:test; tests/live/ has the live visitor runs
+docs/              design notes (mostly in Vietnamese), the schedule and the submission material
 ```
 
-All three pages share one layout (in `shared/css/base.css`): a search bar, a strip of filter
-chips, a list of rows and a big map. Each site's `css/theme.css` gives it its own look:
-lacquer red for Eats, ocean blue for Stays, jade and gold for Footsteps. Eats and Footsteps
-open with a photo hero that slowly changes picture, then a row of postcards.
-
-Photos come only from Wikimedia Commons under a free licence (CC0, CC BY, CC BY-SA,
-public domain), each credited on the page. A test fails if one isn't. Dish photos show the
-dish, not the listed (sample) place, and the page says so.
-
-Edit shared code in `shared/`, then run `./scripts/sync-shared.sh`.
-
-## Status
-
-Schedule: [docs/schedule.md](docs/schedule.md). Where everything runs, why Cloudflare, and how the data gets from the pipelines to the sites: [docs/deploy-architecture.md](docs/deploy-architecture.md).
-
-- [x] UI for the three sites + hub: aggregators with map, filters, details, booking requests (no agents yet)
-- [ ] Run the upstream example `marrow_point_pizza_agentified` locally
-- [ ] Data pipeline: real context data (sights, weather, holidays) with provenance
-- [x] Hanoi Stays + `hanoi_stays` network (≥ 2 agents) — 20/12
-- [x] Hanoi Footsteps + `hanoi_footsteps` network (≥ 2 agents) on a second origin — 22/12
-- [ ] Cross-site borrow with consent (Stays → Eats 20/12; Footsteps → Eats and Stays → Footsteps 22/12, locally); prove the key isn't leaked (DevTools Network)
-- [ ] Error cases: wrong network, loops, limits, blocked domain
-- [ ] Extension: CRUSE UI or cross-site booking via `bridge/`
-- [ ] Deploy to GitHub Pages, record < 2 min video, submit on Devpost
-
-## License
-
-Code: [MIT](LICENSE). Data, text and photos keep their own licences: places to eat are ODbL
-(© OpenStreetMap contributors) with Wikivoyage text under CC BY-SA 4.0, and photos are under
-their Wikimedia Commons licences. See [NOTICE.md](NOTICE.md).
-
-Upstream: <https://github.com/cognizant-ai-labs/agentic-web>
+Challenge repository: <https://github.com/cognizant-ai-labs/agentic-web>
