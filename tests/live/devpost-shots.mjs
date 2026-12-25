@@ -35,6 +35,9 @@ export function refusals(text) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+// The banner looks only at what is still ahead: after 18:00 the staged 19:00 dinner is tomorrow's.
+const lateNow = Number(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", hourCycle: "h23" }).format(new Date())) >= 18;
+const dinnerDay = lateNow ? new Date(Date.parse(`${today}T12:00:00Z`) + 86400000).toISOString().slice(0, 10) : today;
 
 async function main() {
   const [outDir] = process.argv.slice(2);
@@ -141,21 +144,23 @@ async function main() {
       await shoot("02-eats-map", "Hanoi Eats: 2,321 real places to eat from OpenStreetMap and Wikivoyage, here near Hoàn Kiếm Lake.");
       await send("Emulation.clearGeolocationOverride");
     }
-    if (want("03") || want("04") || want("05") || want("06")) {
-      console.log("03–06 stays");
+    if (want("04") || want("05")) {
+      // Eats → Footsteps: the cross-site flow that finished within 90 s on the slow home model (25/12).
+      console.log("04–05 eats → footsteps");
+      await open(URL_OF.eats); await toTop("#assistant", 0);
+      await turn("Is the Temple of Literature open on Friday?", {
+        onCard: async () => { if (want("04")) { await toTop("#assistant", 0); await chatToEnd(); await shoot("04-consent-card", "Before Eats contacts another site, a card names the site and shows the exact request. Decline sends nothing."); } },
+      });
+      await toTop("#assistant", 0); await chatToEnd();
+      if (want("05")) await shoot("05-partner-answer", "After Allow, the Footsteps agent runs in the visitor's browser with Eats' model and answers from Footsteps' data. The panel shows which agents worked.");
+    }
+    if (want("03") || want("06")) {
+      console.log("03, 06 stays");
       await open(URL_OF.stays); await toTop("#assistant", 0);
       if (want("03")) {
         await turn("Which homestays near Hoàn Kiếm Lake have a room for 2 next weekend, and what does it cost?");
         await toTop("#assistant", 0); await chatToEnd();
         await shoot("03-stays-answer", "Hanoi Stays' own agent answers from its own data: rooms and prices for the dates asked.");
-        await js(`document.getElementById('ns-newchat')?.click()`); await sleep(1500);
-      }
-      if (want("04") || want("05")) {
-        await turn("What can I see near Lantern Lane House tomorrow, and is it open?", {
-          onCard: async () => { if (want("04")) { await toTop("#assistant", 0); await chatToEnd(); await shoot("04-consent-card", "Before Stays contacts another site, a card names the site and shows the request. Decline sends nothing."); } },
-        });
-        await toTop("#assistant", 0); await chatToEnd();
-        if (want("05")) await shoot("05-partner-answer", "After Allow, the Footsteps agent runs in the visitor's browser with Stays' model and answers with tomorrow's hours. The panel shows which agents worked.");
         await js(`document.getElementById('ns-newchat')?.click()`); await sleep(1500);
       }
       if (want("06")) {
@@ -174,11 +179,11 @@ async function main() {
     if (want("08")) {
       console.log("08 eats banner");
       await open(URL_OF.eats);
-      console.log("  seed:", await js(`import('/js/app.js').then(async ({ App }) => { await App.ready; const r = App.page.savePlace({ place: 'Bánh Mỳ Patê, 11 Hàng Cá', date: '${today}', time: '19:00' }); return r.ok ? 'ok' : JSON.stringify(r).slice(0, 200); })`));
+      console.log("  seed:", await js(`import('/js/app.js').then(async ({ App }) => { await App.ready; const r = App.page.savePlace({ place: 'Bánh Mỳ Patê, 11 Hàng Cá', date: '${dinnerDay}', time: '19:00' }); return r.ok ? 'ok' : JSON.stringify(r).slice(0, 200); })`));
       await open(URL_OF.eats);
       for (let i = 0; i < 20 && !(await js(`!!document.querySelector('.risk-banner:not([hidden])')`)); i++) await sleep(1000);
       await toTop(".risk-banner", 140);
-      await shoot("08-plan-banner", "The living itinerary: a saved street-stall dinner tonight meets a rain forecast, and the page says so with the numbers and their source. (Forecast simulated for this picture.)");
+      await shoot("08-plan-banner", "The living itinerary: a saved street-stall dinner meets a rain forecast, and the page says so with the numbers and their source. (Forecast simulated for this picture.)");
     }
     if (want("09")) {
       console.log("09 events");

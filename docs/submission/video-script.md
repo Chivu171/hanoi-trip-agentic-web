@@ -1,0 +1,61 @@
+# Video script: "One evening in Hà Nội" (main cut ≈ 105 seconds)
+
+Rules (challenge-overview.md §4): under 2 minutes, in English, in your own voice (no AI voice), no
+music, no third-party brands, logos or copyrighted material on screen. Upload to YouTube as Public.
+
+<!-- SCENES: only flows that passed in the final live check (live/GRADES.md). -->
+
+## Before recording
+
+- Record on the **deployed** sites after the deploy (docs/submission.md step 5), in a fresh browser
+  profile, window 1440×900, page zoom 100 %. Or on the local dev sites with the home model, but then
+  keep the address bar out of the frame (it shows `localhost`).
+- Crop the browser's own toolbar and tabs out of the frame (the browser's name is a brand). Record the
+  page area only.
+- The **⚙ Developer** view stays closed. Keep the chat header's model badge out of the frame or blur
+  it: it names the model and its maker.
+- Don't show the "Open in Google Maps" link in a place's details, the browser's developer tools, or
+  any answer that names a chain café, hotel or restaurant brand. If an answer names one, re-ask in a
+  new chat.
+- The day before, type each message below once on the deployed site. Note how long it takes; cut the
+  waits in editing and show a small "sped up" label while the video is sped up.
+- Use a made-up name in the dialog: "Alex Sample", alex.sample@example.com.
+- Speak about 2.3 words a second. Each scene's words fit its time at that pace.
+
+## Main cut
+
+| Time | On screen (site, what to type or click) | Words to say | Keep off screen |
+|---|---|---|---|
+| 0:00–0:10 | **Hub**, scroll to the four member cards. Press **Check now**. | "Five websites in Hà Nội, run by five different owners. Each one has its own AI agent, and they can work together." | address bar, model badge |
+| 0:10–0:25 | **Hanoi Stays**, chat: *Which homestays near Hoàn Kiếm Lake have a room for 2 next weekend, and what does it cost?* Answer appears (sped up). | "This is a homestay site. Its own agent answers from its own rooms and prices, here in my browser. The homestays are samples, so I can book safely." | model badge |
+| 0:25–0:50 | Same chat: *Sunrise tomorrow and the dawn walk near Bamboo Shutters Stay?* The consent card appears: hold 2 seconds on it, then press **Allow**. Answer with the sunrise time and the dawn walk; pan to "Agents working for you". | "Sunrise and walks are not this site's business. So before it asks another site, it asks me, and shows exactly what it will send. When I allow it, it downloads the sights site's agent and runs it right here, with its own model. The other site never sees a key." | developer tools |
+| 0:50–1:03 | **Hanoi Eats**, chat: *Is the Temple of Literature open on Friday?* Card for Hanoi Footsteps → **Allow** → Friday's hours and tickets. | "Every site can ask the others: six directions between three sites. The food site has two thousand three hundred real places, from open data." | brand names in any answer |
+| 1:03–1:22 | **Hanoi Stays**, **New chat**: *Book the Fig Tree Room at Old Well Courtyard for 2 people, check-in tomorrow, 2 nights*. The page's dialog opens; type Alex Sample and the email; **Send the request**. "My requests" shows pending, then confirmed. | "Booking is never up to the model. The page itself asks me, and I type my name here, not in the chat. The booking code stays private: it never goes to the model or to another site." | real names or emails |
+| 1:22–1:35 | **Hanoi Eats** with a dinner saved for tonight: the plan banner with rain and its numbers. Press **Ask for options** (no need to wait for the answer). Label on screen: "forecast simulated for this demo". | "The page also watches my plan for the next two days: rain, air quality, opening hours, holidays. It tells me, with the numbers, and changes nothing by itself." | the label must stay visible |
+| 1:35–1:45 | The five URLs on a plain slide, or the hub again. | "Real Hà Nội data, open agents, and the visitor decides every time. Try it at Hanoi Stays: the link is below." | |
+
+Total: about 1:45 with the waits cut, leaving 15 seconds of room under the 2-minute limit. If it
+runs long, shorten scene 4 (0:50–1:03) first; it is the one that repeats an idea.
+
+## Fallbacks on the day
+
+- **An answer differs or is wrong:** press **New chat** and ask again; record the try that works.
+  Don't edit an answer's text.
+- **A scene times out** ("did not finish within the 90 seconds"): ask again; if it times out twice,
+  drop the scene and stretch the neighbours by a few seconds.
+- **Scene 4 (Eats → Footsteps) fails twice:** use *Dinner near Lakeview Tube House tonight?* on
+  Stays instead (Stays → Eats), with the same words. Avoid *Lunch near the Temple of Literature on
+  Friday?* on camera: its answers can name a restaurant award brand that is in the data.
+- **The banner (scene 6) needs a saved dinner tonight:** save one first on Eats ("Save Bánh Mỳ Patê in
+  the Old Quarter to my plan for tonight at 19:00", dialog → Save). On the deployed site the banner
+  only shows if the real forecast has rain, poor air or a closing; if it doesn't, record this scene on
+  the local dev site with `LIVING_FORECAST=evening-rain npm run serve`, which makes the forecast up,
+  and keep the "forecast simulated" label.
+
+## Not in the main cut
+
+- **The trip board (CRUSE).** It showed in 2 of 10 tries on 25/12/2026, so it is not a reliable scene.
+  If it works on the day, it can replace scene 4: on Eats, *Plan my food day tomorrow near Hoàn Kiếm
+  Lake: breakfast, lunch and dinner, and show it as one trip board.*
+- **Developer tools as proof.** They show the browser's own interface. The judges' guide (step 7)
+  tells judges how to check the key and the booking code themselves.

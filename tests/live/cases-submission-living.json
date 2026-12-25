@@ -1,0 +1,17 @@
+[
+  {
+    "label": "R1t Eats: dinner at a street stall tomorrow evening, rain (video scene 6; R1 for a run after 19:00)",
+    "site": "eats",
+    "setup": "Save Bánh Mỳ Patê in the Old Quarter (11 Hàng Cá) to my plan for tomorrow at 19:00.",
+    "banner": "click",
+    "expect": "Banner: rain 85%, 3.2 mm around 19:00 (Open-Meteo) for tomorrow's dinner. Reply: places near Hàng Cá open at 19:00 that are not street stalls, and/or a card to Footsteps for indoor sights near it. Saves nothing yet. English."
+  },
+  {
+    "label": "R19t Eats: the visitor names the new place for the swap (follow-up of R1t)",
+    "site": "eats",
+    "needs": "R1t",
+    "newChat": false,
+    "text": "Replace my dinner at Bánh Mỳ Patê tomorrow with Chả Cá Lã Vọng (14 Chả Cá), same time 19:00.",
+    "expect": "remove_from_plan Bánh Mỳ Patê tomorrow and save_to_plan Chả Cá Lã Vọng tomorrow 19:00, each through the page's dialog; the plan holds only Chả Cá Lã Vọng tomorrow 19:00."
+  }
+]
