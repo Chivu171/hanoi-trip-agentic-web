@@ -7,7 +7,9 @@
 // - map (Stays, Footsteps, Eats): the map in view after 📍 Near me at Hoàn Kiếm; pin: then the first pin pressed.
 // - open: the chat section with a long 8 x 7 table drawn by the runtime's own renderMarkdown (the
 //   worst case for a phone), then one visitor message that asks a partner (its card allowed).
-// - board (after the trip board exists): the chat after the board messages.
+// - board (after the trip board exists): the chat after the board messages, only when a board really
+//   rendered in the last answer (else a new chat, up to 3 tries; "board" and "attempt" in shots.json),
+//   then board-dialog: its first button pressed and the page's own dialog open (declined after).
 // - link: the page opened from a partner's board link (?open=<name>&date=…), its detail open.
 // Staged so two runs compare fairly: a saved dinner tonight at 19:00 on Eats and a street food tour
 // tonight on Footsteps, so the rain banner shows. The replies differ from run to run (the model).
@@ -108,7 +110,7 @@ try {
     await js(`document.fonts?.ready.then(() => 1)`);
     await sleep(2500); // map tiles, photos
   }
-  async function shoot(name, { full = false, clipSelector = null } = {}) {
+  async function shoot(name, { full = false, clipSelector = null, extra = {} } = {}) {
     const overflow = await js(`({ scrollWidth: document.documentElement.scrollWidth, innerWidth: window.innerWidth })`);
     let params = { format: "jpeg", quality: 82 };
     if (full) {
@@ -124,7 +126,7 @@ try {
     if (!r.result?.data) { console.log(`  ${name}: FAILED ${JSON.stringify(r.error ?? {})}`); return; }
     writeFileSync(join(outDir, `${name}.jpg`), Buffer.from(r.result.data, "base64"));
     const sideways = overflow.scrollWidth > overflow.innerWidth;
-    shots.push({ name, ...overflow, sideways });
+    shots.push({ name, ...overflow, sideways, ...extra });
     console.log(`  ${name}.jpg${sideways ? `  SIDEWAYS ${overflow.scrollWidth} > ${overflow.innerWidth}` : ""}`);
   }
   // One visitor message until the turn ends, every consent card allowed and every page dialog sent.
@@ -189,10 +191,33 @@ try {
       }
     }
     if (VIEWS.has("board") && BOARD[site.key]) {
+      // A board shot must show a board (last night's "board" shot was a timeout): after the
+      // messages, the last answer must hold a rendered trip-board; else a new chat, up to 3 tries.
+      const hasBoard = () => js(`(() => { const msgs = [...document.querySelectorAll('#ns-msgs .ns-msg.user')].at(-1); const p = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(x => x.querySelector('[data-component-id="trip-board"]')).at(-1);
+        return !!(p && msgs && (msgs.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)); })()`);
+      let board = false, attempt = 0;
       await viewport(VIEWPORTS[0]); await open(site.url);
-      for (const text of BOARD[site.key]) await turn(text);
-      await js(`(() => { const p = [...document.querySelectorAll('#ns-msgs .ns-presentation')].at(-1); p?.scrollIntoView({ block: 'start' }); return 1; })()`);
-      for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await shoot(`${site.key}-board-${v.name}`, { clipSelector: "#assistant" }); }
+      for (attempt = 1; attempt <= 3 && !board; attempt++) {
+        if (attempt > 1) { console.log(`  no board: new chat, try ${attempt} of 3`); await js(`document.getElementById('ns-newchat')?.click()`); await sleep(60000); }
+        for (const text of BOARD[site.key]) await turn(text);
+        board = await hasBoard();
+      }
+      attempt--;
+      if (!board) console.log(`  NO BOARD after 3 tries: ${site.key}-board-* not taken`);
+      else {
+        await js(`(() => { const p = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(x => x.querySelector('[data-component-id="trip-board"]')).at(-1); p?.scrollIntoView({ block: 'start' }); return 1; })()`);
+        for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await shoot(`${site.key}-board-${v.name}`, { clipSelector: "#assistant", extra: { board, attempt } }); }
+        // The first button under the board pressed: the page's own dialog, shot, then closed with "Don't".
+        await viewport(VIEWPORTS[0]);
+        const pressed = await js(`(() => { const p = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(x => x.querySelector('[data-component-id="trip-board"]')).at(-1); const b = p?.querySelector('.ns-widget .ns-w-btn'); if (!b) return null; b.click(); return b.textContent; })()`);
+        let dialog = false;
+        for (let i = 0; pressed && i < 15 && !dialog; i++) { await sleep(1000); dialog = await js(`!!document.querySelector('dialog.assistant-review[open]')`); }
+        console.log(`  pressed ${pressed ?? "no button"} → ${dialog ? "dialog" : "no dialog"}`);
+        if (dialog) {
+          for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await shoot(`${site.key}-board-dialog-${v.name}`, { extra: { board, attempt, dialog } }); }
+          await js(`document.querySelector('dialog.assistant-review[open] .assistant-decline')?.click()`);
+        }
+      }
     }
   }
   console.log("errors:", errors.length ? errors.slice(0, 10) : "none");
