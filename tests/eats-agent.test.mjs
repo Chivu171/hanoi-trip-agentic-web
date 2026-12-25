@@ -734,9 +734,10 @@ test("eats board: a food day on this page comes with its board ready; through th
   assert.ok(ids.includes("row-1") && ids.includes("save-all"), ids.join());
   assert.equal(presentation.components[0].title, "Your trip board · Fri 11 Dec");
   assert.match(presentation.components[0].markdown, /\| 1 \| 07:30 \| .+ \| breakfast: /);
-  // Live run 6 (E1): without the fence written out, the model made up HTML. The board is its own key,
-  // so the fence in `next` is never inside what the model copies.
-  assert.match(day.next, /then a line ```cruse-ui, then board as JSON, unchanged, then a line ```/);
+  // Live 25–26/12: copied into a cruse-ui block, every board lost its Save buttons (the model kept only
+  // the first component); copied into render_cruse's argument it kept them on 24/12.
+  assert.match(day.next, /^Call render_cruse with board as the presentation, unchanged;/);
+  assert.doesNotMatch(day.next, /cruse-ui|```/);
   assert.doesNotMatch(JSON.stringify(day.board), /```/);
   const definitions = [];
   await bridge.registerActions({ register: (d) => definitions.push(d) }, ITEMS);
