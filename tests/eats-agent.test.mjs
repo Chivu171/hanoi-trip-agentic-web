@@ -24,6 +24,7 @@ import { registerActions } from "../sites/eats/site-actions.js";
 import * as bridge from "../sites/eats/bridge/bridge-actions.js";
 import { AssistantMount } from "../sites/eats/site.js";
 import { PartnerLedger } from "../sites/eats/js/shared/core/partner-ledger.js";
+import { eatsBoard, withFoodDayBoard } from "../sites/eats/js/agent/eats-board.js";
 import { normalizePresentation } from "../sites/eats/runtime/cruse.js";
 import { withLocalLlm, publicPaths } from "../scripts/serve.mjs";
 
@@ -741,4 +742,24 @@ test("eats board: a food day on this page comes with its board ready; through th
   await bridge.registerActions({ register: (d) => definitions.push(d) }, ITEMS);
   const shared = await definitions.find((d) => d.name === "plan_food_day").execute({ date: "2026-12-11" });
   assert.equal(shared.board, undefined);
+});
+
+test("eats board: a food day gets its board only when the visitor's message asks for one", () => {
+  freshPage();
+  PartnerLedger.page.clear();
+  const page = App.page;
+  const board = eatsBoard(page, { save: "ref-save", saveDay: "ref-save-day" }, PartnerLedger.page);
+  const plan = () => page.foodDay({ date: "2026-12-11", meals: ["breakfast", "lunch", "dinner"] });
+  for (const said of [
+    "Plan my food day tomorrow near Hoàn Kiếm Lake: breakfast, lunch and dinner, and show it as one trip board.",
+    "Lên lịch ăn cả ngày thứ 7 gần phố cổ: sáng, trưa và tối, cho vào một bảng.",
+    "Put it all in one plan",
+  ]) assert.ok(withFoodDayBoard(plan(), board, said).board, said);
+  // uc-eats EA8: a plain food day is answered without copying a board (24/12 JSON as text, 25/12 over 90 s).
+  for (const said of ["Lên lịch ăn chay cả ngày mai gần Hồ Tây", "Plan my food day tomorrow near the Old Quarter"]) {
+    const day = withFoodDayBoard(plan(), board, said);
+    assert.equal(day.ok, true);
+    assert.equal(day.board, undefined, said);
+    assert.equal(day.next, undefined, said);
+  }
 });

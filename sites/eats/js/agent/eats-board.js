@@ -38,17 +38,30 @@ export function eatsBoard(page, refs, ledger) {
   return TripBoard.action({ site, own, more, ledger });
 }
 
+/** Words that ask for a board in the visitor's message ("show it as one trip board", "cho vào một bảng"). */
+export const ASKS_BOARD = /\bboards?\b|bảng|\bone plan\b/i;
+
+/** The visitor's last message in the page's chat (null in Node). */
+function lastVisitorMessage() {
+  if (typeof document === "undefined") return null;
+  return [...document.querySelectorAll("#ns-msgs .ns-msg.user")].at(-1)?.textContent ?? null;
+}
+
 /**
  * plan_food_day on this page, with its day already on a board (result.board): a small model
  * often answers a food day in Markdown and never calls trip_board (live E1, 24/12), so the code
  * builds the board from the plan and the model only shows it. The "why" is the meal and the food,
  * in English, from the data. Never through the bridge: a partner must not show this site's board.
+ * Only when the visitor's message asks for a board: copying it makes the answer ~500 tokens longer,
+ * and a plain food day then wrote the JSON as text (uc-eats EA8, 24/12) or passed 90 s (25/12, 3 runs).
  *
  * @param plan  the plan_food_day result
  * @param board  the trip_board action from eatsBoard()
+ * @param said  the visitor's last message; null (Node) keeps the board
  */
-export function withFoodDayBoard(plan, board) {
+export function withFoodDayBoard(plan, board, said = lastVisitorMessage()) {
   if (!plan?.ok) return plan;
+  if (said !== null && !ASKS_BOARD.test(said)) return plan;
   const rows = plan.meals.filter((m) => m.place?.id).map((m) => ({ day: plan.date, time: m.time, place: m.place.id, site: "Hanoi Eats", why: `${m.meal}: ${m.place.food}` }));
   const built = rows.length ? board.execute({ rows }) : null;
   if (!built?.ok) return plan;
