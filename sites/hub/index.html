@@ -28,7 +28,7 @@
 
       <section class="map" aria-labelledby="map-heading">
         <h2 id="map-heading" class="visually-hidden">How the sites connect</h2>
-        <svg viewBox="0 0 960 470" role="img" aria-label="Diagram: the Hanoi Stays agent borrows the Footsteps and Eats agents with the guest's consent, and reaches Hanoi Events through the directory; every model call goes only to the host site's LLM router.">
+        <svg viewBox="0 0 960 500" role="img" aria-label="Diagram: the Hanoi Stays agent borrows the Footsteps and Eats agents with the guest's consent, and reaches Hanoi Events through the directory; every model call goes only to the host site's LLM router.">
           <defs>
             <linearGradient id="g-stays" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e07a45"/><stop offset="1" stop-color="#8f3d1c"/></linearGradient>
             <linearGradient id="g-tours" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2fbf9c"/><stop offset="1" stop-color="#0d5446"/></linearGradient>
@@ -39,20 +39,20 @@
           </defs>
 
           <!-- the guest's browser: everything inside runs locally -->
-          <rect x="24" y="20" width="912" height="330" rx="26" class="browser"/>
+          <rect x="24" y="20" width="912" height="380" rx="26" class="browser"/>
           <circle cx="52" cy="44" r="6" fill="#ff5f57"/><circle cx="72" cy="44" r="6" fill="#febc2e"/><circle cx="92" cy="44" r="6" fill="#28c840"/>
           <text x="116" y="49" class="browser-label">Guest's browser · every agent runs here</text>
 
           <!-- edges -->
-          <path id="e-tours" d="M300 182 C 420 118, 500 102, 568 102" class="edge"/>
-          <path id="e-eats" d="M300 238 C 420 302, 500 290, 568 286" class="edge"/>
-          <path id="e-events" d="M300 210 C 470 206, 620 196, 766 193" class="edge"/>
-          <path id="e-llm" d="M200 270 L 200 395" class="edge key"/>
+          <path id="e-tours" d="M300 197 C 420 133, 480 124, 528 122" class="edge"/>
+          <path id="e-eats" d="M300 253 C 420 317, 480 312, 528 310" class="edge"/>
+          <path id="e-events" d="M300 225 C 450 222, 600 218, 728 216" class="edge"/>
+          <path id="e-llm" d="M200 285 L 200 437" class="edge key"/>
 
-          <g class="edge-label"><rect x="336" y="96" width="188" height="28" rx="14"/><text x="430" y="115">borrow hanoi_footsteps ✓ consent</text></g>
-          <g class="edge-label"><rect x="348" y="282" width="164" height="28" rx="14"/><text x="430" y="301">borrow hanoi_eats ✓ consent</text></g>
-          <g class="edge-label"><rect x="388" y="188" width="198" height="28" rx="14"/><text x="487" y="207">via the directory ✓ consent</text></g>
-          <g class="edge-label key"><rect x="214" y="358" width="208" height="28" rx="14"/><text x="318" y="377">model calls + key go only here</text></g>
+          <g class="edge-label"><rect x="320" y="119" width="188" height="28" rx="14"/><text x="414" y="138">borrow hanoi_footsteps ✓ consent</text></g>
+          <g class="edge-label"><rect x="340" y="292" width="164" height="28" rx="14"/><text x="422" y="311">borrow hanoi_eats ✓ consent</text></g>
+          <g class="edge-label"><rect x="360" y="208" width="198" height="28" rx="14"/><text x="459" y="227">via the directory ✓ consent</text></g>
+          <g class="edge-label key"><rect x="214" y="405" width="208" height="28" rx="14"/><text x="318" y="424">model calls + key go only here</text></g>
 
           <!-- moving messages -->
           <circle r="7" class="pulse"><animateMotion dur="3.2s" repeatCount="indefinite"><mpath href="#e-tours"/></animateMotion></circle>
@@ -62,42 +62,42 @@
 
           <!-- nodes -->
           <a class="node" data-site="stays" href="#">
-            <circle cx="200" cy="210" r="88" fill="url(#g-stays)" filter="url(#glow)" opacity=".55"/>
-            <circle cx="200" cy="210" r="78" fill="url(#g-stays)"/>
-            <text x="200" y="198" class="node-title">Hanoi Stays</text>
-            <text x="200" y="220" class="node-sub">Homestays · host</text>
-            <text x="200" y="242" class="node-net">hanoi_stays</text>
+            <circle cx="200" cy="225" r="88" fill="url(#g-stays)" filter="url(#glow)" opacity=".55"/>
+            <circle cx="200" cy="225" r="78" fill="url(#g-stays)"/>
+            <text x="200" y="213" class="node-title">Hanoi Stays</text>
+            <text x="200" y="235" class="node-sub">Homestays · host</text>
+            <text x="200" y="257" class="node-net">hanoi_stays</text>
           </a>
           <a class="node" data-site="tours" href="#">
-            <circle cx="640" cy="100" r="70" fill="url(#g-tours)" filter="url(#glow)" opacity=".55"/>
-            <circle cx="640" cy="100" r="62" fill="url(#g-tours)"/>
-            <text x="640" y="92" class="node-title small">Hanoi Footsteps</text>
-            <text x="640" y="112" class="node-sub">Sights &amp; tours</text>
-            <text x="640" y="130" class="node-net">hanoi_footsteps</text>
+            <circle cx="600" cy="122" r="70" fill="url(#g-tours)" filter="url(#glow)" opacity=".55"/>
+            <circle cx="600" cy="122" r="62" fill="url(#g-tours)"/>
+            <text x="600" y="114" class="node-title small">Hanoi Footsteps</text>
+            <text x="600" y="134" class="node-sub">Sights &amp; tours</text>
+            <text x="600" y="152" class="node-net">hanoi_footsteps</text>
           </a>
           <a class="node" data-site="eats" href="#">
-            <circle cx="640" cy="286" r="70" fill="url(#g-eats)" filter="url(#glow)" opacity=".55"/>
-            <circle cx="640" cy="286" r="62" fill="url(#g-eats)"/>
-            <text x="640" y="278" class="node-title small">Hanoi Eats</text>
-            <text x="640" y="298" class="node-sub">Places to eat</text>
-            <text x="640" y="316" class="node-net">hanoi_eats</text>
+            <circle cx="600" cy="310" r="70" fill="url(#g-eats)" filter="url(#glow)" opacity=".55"/>
+            <circle cx="600" cy="310" r="62" fill="url(#g-eats)"/>
+            <text x="600" y="302" class="node-title small">Hanoi Eats</text>
+            <text x="600" y="322" class="node-sub">Places to eat</text>
+            <text x="600" y="340" class="node-net">hanoi_eats</text>
           </a>
           <a class="node" data-member="events" href="#">
-            <circle cx="838" cy="193" r="70" fill="url(#g-events)" filter="url(#glow)" opacity=".55"/>
-            <circle cx="838" cy="193" r="62" fill="url(#g-events)"/>
-            <text x="838" y="185" class="node-title small">Hanoi Events</text>
-            <text x="838" y="205" class="node-sub">Dates &amp; holidays</text>
-            <text x="838" y="223" class="node-net">hanoi_events</text>
+            <circle cx="800" cy="216" r="70" fill="url(#g-events)" filter="url(#glow)" opacity=".55"/>
+            <circle cx="800" cy="216" r="62" fill="url(#g-events)"/>
+            <text x="800" y="208" class="node-title small">Hanoi Events</text>
+            <text x="800" y="228" class="node-sub">Dates &amp; holidays</text>
+            <text x="800" y="246" class="node-net">hanoi_events</text>
           </a>
 
           <!-- outside the browser -->
-          <rect x="110" y="398" width="180" height="56" rx="14" class="llm"/>
-          <text x="200" y="422" class="llm-title">LLM router</text>
-          <text x="200" y="441" class="llm-sub">the host site's model &amp; key</text>
+          <rect x="110" y="440" width="180" height="56" rx="14" class="llm"/>
+          <text x="200" y="464" class="llm-title">LLM router</text>
+          <text x="200" y="483" class="llm-sub">the host site's model &amp; key</text>
           <g class="blocked">
-            <rect x="614" y="398" width="250" height="56" rx="14"/>
-            <text x="739" y="422" class="llm-title">Partner sites' servers</text>
-            <text x="739" y="441" class="llm-sub">get no key, can't change the model</text>
+            <rect x="614" y="440" width="250" height="56" rx="14"/>
+            <text x="739" y="464" class="llm-title">Partner sites' servers</text>
+            <text x="739" y="483" class="llm-sub">get no key, can't change the model</text>
           </g>
         </svg>
         <p class="map-note">Click a circle to open that site. Each site is served from its own origin, like separate domains.</p>

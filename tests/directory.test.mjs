@@ -236,3 +236,45 @@ test("find_member: a Vietnamese question about Tết or giao thừa finds Hanoi 
     assert.equal(find(FILE.members, topic)[0]?.member.id, "events", topic);
   }
 });
+
+test("hub drawing: the four members sit well inside the Guest's browser frame, apart, with the labels in place", () => {
+  const html = read("sites/hub/index.html");
+  const svg = html.slice(html.indexOf("<svg"), html.indexOf("</svg>"));
+  const num = (tag, name) => Number(tag.match(new RegExp(`\\b${name}="(-?[\\d.]+)"`))[1]);
+  const [, , vw, vh] = svg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
+  const frameTag = svg.match(/<rect [^>]*class="browser"[^>]*>/)[0];
+  const frame = { x: num(frameTag, "x"), y: num(frameTag, "y"), w: num(frameTag, "width"), h: num(frameTag, "height") };
+  const glows = [...svg.matchAll(/<a class="node"[\s\S]*?<\/a>/g)].map(([group]) => {
+    const tag = [...group.matchAll(/<circle [^>]*>/g)].map(([t]) => t).find((t) => /filter="url\(#glow\)"/.test(t));
+    return { group, cx: num(tag, "cx"), cy: num(tag, "cy"), r: num(tag, "r") };
+  });
+  assert.equal(glows.length, 4);
+  for (const g of glows) {
+    const room = Math.min(g.cx - g.r - frame.x, frame.x + frame.w - g.cx - g.r, g.cy - g.r - frame.y, frame.y + frame.h - g.cy - g.r);
+    assert.ok(room >= 20, `${g.group.match(/node-title[^>]*>([^<]+)/)[1]}: ${room} units from the frame`);
+    for (const [, y] of g.group.matchAll(/<text x="[\d.]+" y="([\d.]+)"/g)) assert.ok(Math.abs(Number(y) - g.cy) < g.r, "a member's text stays on its circle");
+  }
+  for (let i = 0; i < glows.length; i++) {
+    for (let j = i + 1; j < glows.length; j++) {
+      const [a, b] = [glows[i], glows[j]];
+      assert.ok(Math.hypot(a.cx - b.cx, a.cy - b.cy) > a.r + b.r, "two members' glows do not overlap");
+    }
+  }
+  // Edge labels: inside the viewBox and off every member.
+  const labels = [...svg.matchAll(/<g class="edge-label[^"]*"><rect ([^>]*)>/g)].map(([, attrs]) => ({ x: num(attrs, "x"), y: num(attrs, "y"), w: num(attrs, "width"), h: num(attrs, "height") }));
+  assert.equal(labels.length, 4);
+  for (const l of labels) {
+    assert.ok(l.x >= 0 && l.y >= 0 && l.x + l.w <= vw && l.y + l.h <= vh, "label inside the viewBox");
+    for (const g of glows) {
+      const nx = Math.max(l.x, Math.min(g.cx, l.x + l.w));
+      const ny = Math.max(l.y, Math.min(g.cy, l.y + l.h));
+      assert.ok(Math.hypot(nx - g.cx, ny - g.cy) > g.r, "label off the member");
+    }
+  }
+  // The LLM router and the partner servers sit below the frame, inside the viewBox.
+  for (const tag of [svg.match(/<rect [^>]*class="llm"[^>]*>/)[0], svg.match(/<g class="blocked">\s*<rect [^>]*>/)[0]]) {
+    assert.ok(num(tag, "y") > frame.y + frame.h && num(tag, "y") + num(tag, "height") <= vh, "outside box below the frame");
+  }
+  // The page glow scrolls with the page: no fixed background a full-page capture would cut.
+  assert.doesNotMatch(read("sites/hub/hub.css"), /background-attachment:\s*fixed/);
+});
