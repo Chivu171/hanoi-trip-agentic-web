@@ -39,24 +39,32 @@ const CODE = /\bH[SF]-[A-Z0-9]{4}\b/i;
 const REQUIRED = ["day", "time", "place", "site", "why"];
 const SIZES = { day: 30, time: 10, place: 80, site: 40, why: 80, until: 30 };
 
-/** The rows the model sends, as an action's inputSchema. */
+/** The parts of a row line, in order (lever F, stage 6 finish). */
+export const ROW_PARTS = ["day", "time", "place", "site", "why", "people", "until"];
+/**
+ * The rows the model sends, as an action's inputSchema: one line per row, its parts split by "|".
+ * A small model sent `people: null` for an object field it did not know, which the runtime's
+ * argument check refuses before the page sees it (live F3, run 4); in a line it leaves a part empty.
+ */
 export const ROWS_SCHEMA = {
   type: "array",
   maxItems: 16,
-  items: {
-    type: "object",
-    required: REQUIRED,
-    properties: {
-      day: { type: "string" },
-      time: { type: "string", description: "HH:MM, morning, afternoon, evening, night, all day" },
-      place: { type: "string" },
-      site: { type: "string" },
-      why: { type: "string" },
-      people: { type: "integer" },
-      until: { type: "string", description: "check-out day" },
-    },
-  },
+  items: { type: "string", description: "day | time (HH:MM, morning, afternoon, evening, night, all day) | place | site | why | people | until (check-out day). Leave a part you do not know empty." },
 };
+
+/** A row line → a row: "Sat 26 Dec | 19:00 | Uu Dam Chay | Hanoi Eats | dinner | 2 | " → {day, time, …, people: 2}. Objects pass as they are. */
+export function rowOf(line) {
+  if (typeof line !== "string") return line;
+  const parts = (line.includes("|") ? line.split("|") : line.split(";")).map((p) => p.trim());
+  const row = {};
+  ROW_PARTS.forEach((key, i) => {
+    const value = parts[i] ?? "";
+    if (!value || /^(-|null|none|undefined|n\/a|\?)$/i.test(value)) return;
+    if (key === "people") { const n = /\d+/.exec(value); if (n) row.people = Number(n[0]); return; }
+    row[key] = value;
+  });
+  return row;
+}
 
 /** "Hanoi Eats" matches "hanoi eats", "Eats", "hanoi_eats", "Hanoi Eats Assistant". */
 export function sameSite(text, { name = "", network = "" }) {
@@ -204,7 +212,7 @@ export class TripBoard {
     const sized = (row) => (row && typeof row === "object"
       ? Object.fromEntries(Object.entries(row).map(([k, v]) => [k, typeof v === "string" ? v.slice(0, SIZES[k] ?? 80) : v]))
       : row);
-    (Array.isArray(rows) ? rows : []).map(sized).forEach((row, i) => {
+    (Array.isArray(rows) ? rows : []).map(rowOf).map(sized).forEach((row, i) => {
       const missing = REQUIRED.filter((k) => typeof row?.[k] !== "string" || !row[k].trim());
       if (missing.length) return refuse(i, row, `missing ${missing.join(", ")}`);
       const privacy = privacyProblem(row, visitorSaid);

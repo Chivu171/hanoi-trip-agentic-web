@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pinClock, TODAY } from "./helpers.mjs";
-import { TripBoard, BOARD_ID, MAX_ROWS, NEXT, LATE, LATE_AFTER, findIn, sameSite, timeOf, cell, partnerLink, privacyProblem } from "../shared/js/core/trip-board.js";
+import { TripBoard, BOARD_ID, MAX_ROWS, NEXT, LATE, LATE_AFTER, ROWS_SCHEMA, rowOf, findIn, sameSite, timeOf, cell, partnerLink, privacyProblem } from "../shared/js/core/trip-board.js";
 import { PartnerLedger } from "../shared/js/core/partner-ledger.js";
 import { normalizePresentation } from "../sites/eats/runtime/cruse.js";
 import { TraceBus } from "../sites/eats/runtime/trace.js";
@@ -260,4 +260,16 @@ test("trip board: the time guard refuses a board late in a message that also ask
   // No message start known (Node, or no trace): no guard.
   const free = TripBoard.action({ site: SITE, own, ledger, visitorSaid: () => [], startedAt: () => null, now: () => 9e15 });
   assert.equal(free.execute({ rows: [row()] }).ok, true);
+});
+
+test("trip board: a row is one line (lever F); an empty or null part is left out, never refused by the schema", () => {
+  assert.deepEqual(rowOf("Sat 12 Dec | 19:00 | Chả Cá Lã Vọng | Hanoi Eats | dinner | 2 guests | "), { day: "Sat 12 Dec", time: "19:00", place: "Chả Cá Lã Vọng", site: "Hanoi Eats", why: "dinner", people: 2 });
+  assert.deepEqual(rowOf("Fri 11 Dec | 14:00 | Lantern Lane House | Hanoi Stays | room | null | 13 Dec"), { day: "Fri 11 Dec", time: "14:00", place: "Lantern Lane House", site: "Hanoi Stays", why: "room", until: "13 Dec" });
+  // The request's own form ("day; time; …") works too, and an object passes as it is.
+  assert.deepEqual(rowOf("thứ 6; tối; Chả Cá Lã Vọng; Hanoi Eats; ăn tối"), { day: "thứ 6", time: "tối", place: "Chả Cá Lã Vọng", site: "Hanoi Eats", why: "ăn tối" });
+  assert.deepEqual(rowOf({ day: "x" }), { day: "x" });
+  assert.equal(ROWS_SCHEMA.items.type, "string");
+  const out = TripBoard.build({ rows: ["2026-12-11 | 19:00 | Chả Cá Lã Vọng | Hanoi Eats | near your stay | - | -", "2026-12-11 | | Chả Cá | Hanoi Eats | x"], site: SITE, own });
+  assert.equal(out.shown, 1);
+  assert.match(out.left_off[0].reason, /missing time/);
 });

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { pinClock, dataset, ledger, GUEST } from "./helpers.mjs";
 import { ScriptedModel } from "./helpers/scripted-model.mjs";
+import { ROW_PARTS } from "../sites/tours/js/shared/core/trip-board.js";
 import { ActionRegistry } from "../sites/tours/runtime/actions.js";
 import { AgentNetwork, validateNetwork } from "../sites/tours/runtime/kernel.js";
 import { buildToolTable, dispatchToolCall, runAgent } from "../sites/tours/runtime/runner.js";
@@ -569,7 +570,7 @@ test("footsteps board: guide → footsteps_board → trip_board → render_cruse
   ];
   const model = new ScriptedModel([
     { tool: "footsteps_board", arguments: { request: "Sat 12 Dec 08:00; The 36 Streets on Foot; Hanoi Footsteps; walk; 2 people\nSat 12 Dec afternoon; Temple of Literature; Hanoi Footsteps; history" } },
-    { tool: "website_trip_board", arguments: { rows } },
+    { tool: "website_trip_board", arguments: { rows: rows.map(asLine) } },
     { tool: "render_cruse", get arguments() { return { presentation: model.toolResults(2)[0].result }; } },
     { text: "The board is shown." },
     { text: "Your Saturday is on the board." },
@@ -586,10 +587,13 @@ test("footsteps board (stage 6 finish): four steps, one website tool, an example
   const spec = loaded.network.getAgentSpec("footsteps_board");
   assert.equal(spec.max_steps, 4);
   assert.deepEqual(spec.tools, ["website_trip_board"]);
-  assert.match(spec.instructions, /Example: the line ".+" is the row \{"day": .+\}\./);
+  assert.match(spec.instructions, /Example: the line ".+" is the row ".+ \| .+ \| .+ \| .+ \| .+ \| .* \|.*"/);
   assert.match(spec.instructions, /reply at once: one sentence .+ then that whole result, unchanged, in a ```cruse-ui code block\. Do not call render_cruse\./);
   assert.match(spec.instructions, /"The board is shown above\. Do not repeat it\."/);
   assert.match(spec.function.description, /It shows the board itself: after it, answer in one sentence and never repeat the board\./);
   // The split over two messages: a partner still to ask is asked now, the board comes next.
   assert.match(spec.function.description, /Only with answers already in this chat\. If a partner must still be asked, ask it now, answer, and tell the visitor to ask for the board in their next message\./);
 });
+
+/** A row as the line the model sends (lever F): "day | time | place | site | why | people | until". */
+function asLine(r) { return ROW_PARTS.map((k) => r[k] ?? "").join(" | "); }

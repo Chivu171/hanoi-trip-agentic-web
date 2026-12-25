@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { pinClock, dataset, ledger, GUEST, TODAY } from "./helpers.mjs";
 import { ScriptedModel } from "./helpers/scripted-model.mjs";
+import { ROW_PARTS } from "../sites/stays/js/shared/core/trip-board.js";
 import { ActionRegistry } from "../sites/stays/runtime/actions.js";
 import { AgentNetwork, validateNetwork } from "../sites/stays/runtime/kernel.js";
 import { buildToolTable, dispatchToolCall, runAgent } from "../sites/stays/runtime/runner.js";
@@ -512,7 +513,7 @@ test("stays board: desk → stays_board → trip_board → render_cruse; the des
   ];
   const model = new ScriptedModel([
     { tool: "stays_board", arguments: { request: "Fri 11 Dec 14:00; Lantern Lane House; Hanoi Stays; near the lake; 2 guests until 13 Dec\nSat 12 Dec 19:00; Uu Dam Chay; Hanoi Eats; vegetarian" } },
-    { tool: "website_trip_board", arguments: { rows } },
+    { tool: "website_trip_board", arguments: { rows: rows.map(asLine) } },
     // The board agent passes the whole result it got, as its prompt says.
     { tool: "render_cruse", get arguments() { return { presentation: model.toolResults(2)[0].result }; } },
     { text: "The board is shown." },
@@ -533,7 +534,7 @@ test("stays board (stage 6 finish): four steps, one website tool, an example row
   const spec = loaded.network.getAgentSpec("stays_board");
   assert.equal(spec.max_steps, 4);
   assert.deepEqual(spec.tools, ["website_trip_board"]);
-  assert.match(spec.instructions, /Example: the line ".+" is the row \{"day": .+\}\./);
+  assert.match(spec.instructions, /Example: the line ".+" is the row ".+ \| .+ \| .+ \| .+ \| .+ \| .* \|.*"/);
   assert.match(spec.instructions, /reply at once: one sentence .+ then that whole result, unchanged, in a ```cruse-ui code block\. Do not call render_cruse\./);
   assert.match(spec.instructions, /"The board is shown above\. Do not repeat it\."/);
   assert.match(spec.function.description, /It shows the board itself: after it, answer in one sentence and never repeat the board\./);
@@ -552,7 +553,7 @@ test("stays board (stage 6 finish): the board agent's reply carries the board in
   ];
   const model = new ScriptedModel([
     { tool: "stays_board", arguments: { request: "Fri 11 Dec 14:00; Lantern Lane House; Hanoi Stays; near the lake; 2 guests until 13 Dec\nSat 12 Dec 19:00; Uu Dam Chay; Hanoi Eats; vegetarian" } },
-    { tool: "website_trip_board", arguments: { rows } },
+    { tool: "website_trip_board", arguments: { rows: rows.map(asLine) } },
     // No render_cruse: one sentence and the whole result in a fence, as the result's `next` says.
     { get text() { return `The board is shown above. Do not repeat it.\n\n\`\`\`cruse-ui\n${JSON.stringify(model.toolResults(2)[0].result)}\n\`\`\``; } },
     { text: "Here is your plan." },
@@ -572,3 +573,6 @@ test("stays board (stage 6 finish): the board agent's reply carries the board in
   const bad = await runAgent(context(loaded, await registry(), forged, async () => true), ctx.frontMan, "Put it all in one plan", null, []);
   assert.ok(!(bad.presentation?.components ?? []).some((c) => c.action === "http://evil.example/n#steal"));
 });
+
+/** A row as the line the model sends (lever F): "day | time | place | site | why | people | until". */
+function asLine(r) { return ROW_PARTS.map((k) => r[k] ?? "").join(" | "); }
