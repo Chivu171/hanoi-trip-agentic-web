@@ -25,7 +25,7 @@ export const BOARD_ID = "trip-board";
  * cruse-ui block, which the runtime turns into the same checked widget as render_cruse, in one model
  * call instead of two (live run 4: a call took 25–35 s, a cross-site board 4–5 calls).
  */
-export const NEXT = "Answer with one sentence, then this whole result, unchanged, in a cruse-ui code block.";
+export const NEXT = "One sentence, then this result unchanged, as JSON in a Markdown code block of language cruse-ui.";
 export const MAX_ROWS = 12;
 /** Where a part of the day sorts, and the words for it (English and Vietnamese, folded). */
 const PARTS = [

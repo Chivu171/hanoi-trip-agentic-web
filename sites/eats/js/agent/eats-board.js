@@ -52,5 +52,6 @@ export function withFoodDayBoard(plan, board) {
   const rows = plan.meals.filter((m) => m.place?.id).map((m) => ({ day: plan.date, time: m.time, place: m.place.id, site: "Hanoi Eats", why: `${m.meal}: ${m.place.food}` }));
   const built = rows.length ? board.execute({ rows }) : null;
   if (!built?.ok) return plan;
-  return { next: "Answer with one sentence, then board, unchanged, in a cruse-ui code block. No table of your own.", ...plan, board: built.presentation };
+  // The board is its own key, so this line may show the fence: the model copies only `board` into it.
+  return { next: "Answer with one sentence, then a line ```cruse-ui, then board as JSON, unchanged, then a line ```. No HTML, no table of your own.", ...plan, board: built.presentation };
 }
