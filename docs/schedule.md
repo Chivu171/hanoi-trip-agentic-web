@@ -32,6 +32,8 @@ Chi tiết ở [cross-site.md mục 6](cross-site.md#6-chạy-thật). Mục ti�
 
 **Cập nhật Thứ Năm 24/12 (đêm 23–24/12):** brainstorm "làm gì để thắng" viết ở [ideas-to-win.md](ideas-to-win.md) (nhánh `sleepytoken/ideas-to-win`, chưa gộp): giám khảo thấy gì, 8 điểm yếu, 14 ý tưởng, shortlist 5 việc (bảo hiểm vòng 1 + model dự phòng, CRUSE, đo trên model deploy, biên nhận sau mỗi lần mượn, hub + không khí), lịch dùng 6 ngày trống 24–29/12, kịch bản video và bản nháp mô tả Devpost. Conformance ở máy (bản kịch bản): 3 site PASS, URL hub FAIL `site.url`. **Chỉ là đề xuất, chưa chốt** cho tới khi chủ repo duyệt.
 
+**Cập nhật Thứ Sáu 25/12:** giai đoạn 6 kéo lên sớm 24–25/12 (nhánh `sleepytoken/stage-6-finish`, từ `sleepytoken/stage-6`, chưa gộp). (1) Hub vẽ đủ 4 thành viên trong khung trình duyệt của khách, bỏ mảng tối (nền `fixed` bị cắt ở 900 px khi chụp cả trang); có test hình học. (2) CRUSE: bảng lịch trình ngắn hơn (−28 %/−24 %), agent con theo bước, mỗi dòng là một chuỗi, câu trả lời là một câu + khối `cruse-ui` (bớt một lần gọi model), tách "hỏi đối tác" và "xin bảng" thành hai tin nhắn; ngày ăn của Eats chỉ kèm bảng khi khách xin. 283 → 293 test. **Chạy thật không so được với 24/12:** model ở nhà chậm gấp ~3 lần (15–77 s mỗi lần gọi; có lẽ vì 26B cũng nạp trên GPU 6 GB), nên phần lớn câu bảng quá 90 s: lượt 4, 5, 7 được 0, 0, 2/10 bảng (lượt 1–3: 2, 1, 3). Ảnh bảng Eats có (máy tính và điện thoại) nhưng **thiếu nút Save**: model chỉ chép thành phần đầu của bảng. Stays không ra bảng trong 6 lần thử. Hồi quy so với bước 3: `uc-eats` 11/16 (13), `uc-stays` 30/40 (34/41), `uc-step1` 26/34 (28), `cases-new` 18/24 (21), 0 lỗi an toàn, 14/19 câu trượt mới là quá 90 s; một câu do giai đoạn 6 (EA8) đã sửa. Việc tiếp: gỡ 26B khỏi máy nhà rồi chạy lại `cases-cruse`; sửa nút bị mất. Chi tiết: [cruse-trip-board.md mục 11b](cruse-trip-board.md).
+
 **Cập nhật Thứ Bảy 19/12:** agent Eats xong trong 2 ngày 18–19/12 thay vì 1 ngày (19/12 sáng dành soát repo cuộc thi mới; phần khung chung làm kỹ hơn để Stays/Footsteps dùng lại: build, server dev đổi model, test). Stays dồn còn **20–21/12**, giai đoạn 4 giữ nguyên 22/12. Chi tiết: [eats-agent.md](eats-agent.md).
 
 Thứ tự đã chốt: **giao diện → brainstorm kiến trúc + dữ liệu → data pipeline → nối agent vào giao diện**.
@@ -44,7 +46,7 @@ Thứ tự đã chốt: **giao diện → brainstorm kiến trúc + dữ liệu 
 | 3 | T6 18/12 – T2 21/12 | **Gắn agent: Eats (dựng khung) rồi Stays** ✅ Eats xong 19/12, Stays xong 20/12 | **18–19/12 – Eats:** `eats_guide` (1 agent), 5 action bọc `EatsService`; dựng khung dùng chung (`.hocon` → `build_network.mjs`, `site-actions.js`, nối runtime vào khung "Where should I eat?"). **20–21/12 – Stays:** `.hocon` ≥ 2 agent (`stays_desk` + `stays_bookings`), `site-actions.js` bọc StayService, gắn vào ô "Ask us"; thử mượn chéo Stays → Eats | Chat ở Eats tìm quán thật và lưu vào lịch trình được (có xác nhận); chat ở homestay check phòng và đặt phòng được (có xác nhận) |
 | 4 | T3 22/12 – T6 25/12 | **Tours + mượn chéo** ✅ agent + mượn chéo xong 22/12 | **Pipeline 15 điểm tham quan** nếu 17/12 chưa xong (toạ độ, giờ mở cửa từ Wikidata/OSM; mô tả Wikipedia; giá vé nhập tay từ trang chính thức, ghi link + ngày xem; dùng lại code `scripts/data/`). Rồi network `hanoi_footsteps`; `links.json`; hỏi đồng ý → tải mạng tours từ origin khác → chạy local | Điểm tham quan có nguồn thật; câu demo chạy hết từ đầu đến cuối ở máy |
 | 5 | T7 26/12 – T3 29/12 | **Deploy + kiểm tra** ✅ deploy xong 23/12 (sớm 3 ngày), còn nạp tiền OpenRouter | Đưa lên 3 origin HTTPS + proxy LLM (Cloudflare Worker); site + proxy phải chạy và còn tiền **đến 19/01 08:00 giờ VN** (hết kỳ chấm); chạy `check_partner`; key không lộ (DevTools); sly_data không lọt; các ca lỗi | Đủ checklist mục 6 của spec |
-| 6 | T4 30/12 – T7 02/01 | **Chỉnh giao diện nhẹ + phần mở rộng** | **30/12: chỉnh giao diện nhẹ** (khung chat agent, sửa chỗ xấu: khoảng trống mục "Dishes to try", bản đồ), chỉ sửa phần nhìn, không đổi service. **31/12 – 02/01: CRUSE** (agent hiện form, bảng lịch trình trong chat) | Khung chat gọn trong video; CRUSE chạy ổn |
+| 6 | T4 24/12 – T6 25/12 (kéo lên sớm từ 30/12 – 02/01) | **Chỉnh giao diện nhẹ + phần mở rộng** 🟡 code xong 25/12, CRUSE chưa ổn với model 4B | **Chỉnh giao diện nhẹ** (khung chat gọn, bảng chat xếp dọc trên điện thoại, khoảng trống "Dishes to try", hub vẽ đủ 4 thành viên trong khung) ✅. **CRUSE:** form của Stays, **bảng lịch trình qua các site** (`trip_board`, agent con `stays_board`/`footsteps_board`, ngày ăn của Eats), nút mở hộp của chính trang; xem [cruse-trip-board.md](cruse-trip-board.md) | Khung chat gọn trong video ✅; CRUSE chạy ổn: chưa (đêm 25/12 bảng hiện 2/10 câu, ảnh bảng Eats có nhưng thiếu nút; máy nhà chậm gấp ~3 lần) |
 | 7 | CN 03/01 – T3 05/01 | **Nộp bài** | Mô tả, ảnh chụp, video < 2 phút tự nói (tiếng Anh, không có thương hiệu bên thứ ba), nộp Devpost; repo public có LICENSE; nếu dùng Otari thì ghi email + góp ý | **Đã nộp** |
 | — | T4 06/01 – T2 11/01 | Dự phòng | Dành cho NAACL; chỉ sửa lỗi nhỏ nếu cần | |
 
@@ -128,9 +130,10 @@ Thêm data pipeline làm các giai đoạn 3–7 mỗi giai đoạn ngắn đi k
 - ✅ (23/12) Tài liệu [deploy-architecture.md](deploy-architecture.md)
 - ⬜ Nạp tiền OpenRouter, đặt trần chi tiêu cho key (tài khoản đang ở gói free, ít lượt gọi mỗi ngày)
 
-**Giai đoạn 6–7** ⬜ (xem bảng trên)
-- ⬜ (30/12, giai đoạn 6) Chỉnh giao diện nhẹ: khung chat, chỗ xấu
-- ⬜ (31/12 – 02/01, giai đoạn 6) CRUSE
+**Giai đoạn 6–7** 🟡 (xem bảng trên)
+- ✅ (24/12, giai đoạn 6) Chỉnh giao diện nhẹ: khung chat, chỗ xấu; (25/12) hub vẽ đủ 4 thành viên trong khung, không còn mảng tối
+- 🟡 (24–25/12, giai đoạn 6) CRUSE: code và unit test xong (292 test), chạy thật chưa ổn (bảng 2/10 câu đêm 25/12); nhánh `sleepytoken/stage-6-finish`, chưa gộp
+- ⬜ (giai đoạn 6) Chạy lại `tests/live/cases-cruse.json` khi máy nhà chỉ nạp model 4B; sửa bảng Eats mất nút
 - ⬜ (giai đoạn 7, trước khi public repo) Xoá file cache wrangler (account ID, email) khỏi lịch sử git
 
 **Lưu ý máy:** gập nắp MacBook là máy ngủ, server dừng, `caffeinate` không chặn được. Muốn chạy khi gập: cắm sạc + màn hình ngoài.
