@@ -143,7 +143,7 @@ test("directory network: valid, closed, few steps, grounded, within the instruct
   assert.ok(size <= CALL_BUDGET, `${size} > ${CALL_BUDGET}`);
 });
 
-test("list_members: status up, down and slow or down, all checked at once, each with its page link", async () => {
+test("Check now: status up, down and slow or down, all checked at once; list_members contacts no member", async () => {
   const answers = { "http://localhost:8001": "up", "http://127.0.0.1:8002": "down", "http://[::1]:8003": "hang" };
   const fetch = (url, { signal }) => {
     const origin = new URL(url).origin;
@@ -159,12 +159,18 @@ test("list_members: status up, down and slow or down, all checked at once, each 
   assert.deepEqual(list.map((m) => m.status), ["up", "down", "slow or down"]);
   assert.deepEqual(list.map((m) => m.link), ["http://localhost:8001/", "http://127.0.0.1:8002/", "http://[::1]:8003/"]);
   assert.equal(await statusOf(FILE.members[0], { fetch: async () => ({ ok: false, status: 404 }) }), "down");
-  // The action wraps it, and says what a down member means.
-  const action = DirectoryActions.list(founding, { fetch, timeoutMs: 50, mode: "dev" });
-  const result = await action.execute({});
-  assert.equal(result.ok, true);
-  assert.equal(result.members[1].status, "down");
-  assert.match(result.note, /down cannot be asked now: give its link/);
+  // The agent's list_members contacts no member's site (spec 3.2: the card asks first), and has no status.
+  const contacted = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => { contacted.push(String(url)); return { ok: true }; };
+  try {
+    const result = await DirectoryActions.list(founding, { mode: "dev" }).execute({});
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.members.map((m) => m.link), ["http://localhost:8001/", "http://127.0.0.1:8002/", "http://[::1]:8003/"]);
+    assert.ok(result.members.every((m) => !("status" in m)));
+    assert.match(result.note, /does not answer: give its link/);
+    assert.deepEqual(contacted, [], "no member's site was contacted");
+  } finally { globalThis.fetch = realFetch; }
   assert.equal(modeFor("localhost"), "dev");
   assert.equal(modeFor("[::1]"), "dev");
   assert.equal(modeFor("100.64.1.2"), "dev");

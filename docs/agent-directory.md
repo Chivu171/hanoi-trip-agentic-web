@@ -40,9 +40,11 @@ flowchart LR
 
 - **Danh bạ** (`hanoi_directory`) có **một agent** `directory_desk` và hai action đọc, chia sẻ cho
   mọi site (`"*"`) qua bridge của hub:
-  - `list_members`: mỗi thành viên có tên, công cụ, nó trả lời gì, link trang và **trạng thái lúc
-    này** (`up`, `down`, `slow or down`). Trạng thái lấy bằng cách tải `agent-manifest.json` của
-    thành viên, chờ tối đa 3 giây, tất cả cùng lúc.
+  - `list_members`: mỗi thành viên có tên, công cụ, nó trả lời gì và link trang. **Không liên hệ
+    site thành viên nào** (từ 26/12: bản check của ban tổ chức báo WARN `P5 page.partner` trên hub
+    đã deploy, vì trang tải `agent-manifest.json` của 4 thành viên trước khi hỏi khách).
+  - Trạng thái lúc này (`up`, `down`, `slow or down`) chỉ có trên trang hub, khi khách bấm **Check
+    now**: tải `agent-manifest.json` của thành viên, chờ tối đa 3 giây, tất cả cùng lúc.
   - `find_member`: thành viên nào hợp một chủ đề (tiếng Anh hoặc tiếng Việt, có dấu hay không).
   - Mỗi thành viên là một công cụ đối tác, sinh từ file thành viên.
 - Một agent là đủ: danh bạ không có kiến thức riêng hay việc không đảo ngược được, và mỗi bước agent
@@ -182,9 +184,9 @@ Events và Footsteps. Chỉ quan trọng với khoá BYOK khi chạy dev; trên 
 
 - **Không nghe cổng** (`ONLY=hub,stays,tours,eats npm run serve`): runtime trả "Error from tool
   'hanoi_events': … Failed to fetch". `partner_rules` bảo danh bạ nói là thành viên không trả lời, và
-  đưa link từ `website_list_members` (trạng thái `down`). Thẻ thành viên trên trang hub cũng hiện `down`.
+  đưa link từ `website_list_members`. Bấm Check now trên trang hub thì thẻ thành viên hiện `down`.
 - **Treo** (nhận kết nối mà không bao giờ trả lời): chat chờ mãi. Runtime không có timeout, và không
-  được sửa `runtime/`. Đây là giới hạn đã biết. Chỉ phần kiểm trạng thái 3 giây của `list_members` là
+  được sửa `runtime/`. Đây là giới hạn đã biết. Chỉ phần kiểm trạng thái 3 giây (nút Check now) là
   làm được: trang hub hiện `slow or down`.
 
 ## 7. Vì sao mọi mạng đều `closed`

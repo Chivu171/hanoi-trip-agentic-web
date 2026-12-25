@@ -139,20 +139,28 @@ export async function statusOf(member, { fetch = globalThis.fetch, mode = "dev",
 }
 
 /**
- * Every member as the directory tells a visitor: name, what it offers, its page, its network
- * and whether it answers now. All status checks run at once, so the list takes at most the
- * timeout.
+ * Every member as the directory tells a visitor, without asking any member's site: name, what
+ * it offers, its page and its network. Status "not checked": the visitor checks on the hub page
+ * (Check now), because reading a member's file contacts that site (spec 3.2: ask first).
  */
-export async function listMembers(members, options = {}) {
-  const mode = options.mode ?? "dev";
-  const statuses = await Promise.all(members.map((m) => statusOf(m, { ...options, mode })));
-  return members.map((m, i) => ({
+export function entriesOf(members, mode = "dev") {
+  return members.map((m) => ({
     name: m.name,
     tool: m.network,
     offers: m.offers,
     link: `${originOf(m, mode)}/`,
-    status: statuses[i],
+    status: "not checked",
     founding: Boolean(m.founding),
     joined: m.joined,
   }));
+}
+
+/**
+ * Every member as entriesOf, with whether it answers now. All status checks run at once, so
+ * the list takes at most the timeout. Only the hub page's Check now button calls it.
+ */
+export async function listMembers(members, options = {}) {
+  const mode = options.mode ?? "dev";
+  const statuses = await Promise.all(members.map((m) => statusOf(m, { ...options, mode })));
+  return entriesOf(members, mode).map((entry, i) => ({ ...entry, status: statuses[i] }));
 }
