@@ -24,7 +24,7 @@
 //   own calls, the ledger / plan before and after, and the time. A case whose page could not
 //   reach the model at all runs once more after 30 s.
 // Usage: node tests/live/drive.mjs <cases.json> <out.json>
-// Env: ONLY_CASES=N1,N2 (label or its first word; "N15" picks N15a and N15b), REPO (default: this
+// Env: COMMIT (the commit a git archive copy in REPO came from), ONLY_CASES=N1,N2 (label or its first word; "N15" picks N15a and N15b), REPO (default: this
 // repo), SCRATCH (where the throwaway Edge profile goes; default the OS temp dir), EDGE, CDP.
 import { spawn, execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from "node:fs";
@@ -111,7 +111,7 @@ process.on("SIGINT", () => shutdown(130));
 process.on("SIGTERM", () => shutdown(143));
 
 const results = [];
-const meta = { commit: git("rev-parse", "--short", "HEAD"), started: new Date().toISOString(), casesFile };
+const meta = { commit: process.env.COMMIT ?? git("rev-parse", "--short", "HEAD"), started: new Date().toISOString(), casesFile };
 try {
   let targets;
   for (let i = 0; i < 40; i++) { try { targets = await (await fetch(`http://127.0.0.1:${CDP}/json`)).json(); break; } catch { await sleep(300); } }
