@@ -50,6 +50,12 @@ const BOARD = {
   stays: ["A room near Hoàn Kiếm Lake for 2, two nights from Friday", "What can we see on Saturday near it?", "Put it all in one plan"],
   tours: ["Plan my Saturday: the 36 Streets walk in the morning for 2 people, and a vegetarian dinner near the Old Quarter at 19:00. Show one trip board."],
 };
+// Shorter ways to the same board for tries 2 and 3, when the model is slow (live 25/12: the home model
+// was ~3× slower and every try of the messages above hit the 90 s limit). shots.json says which was used.
+const BOARD_ALT = {
+  eats: ["Lên lịch ăn cả ngày thứ 7 gần phố cổ: sáng, trưa và tối, cho vào một bảng."],
+  stays: ["A room near Hoàn Kiếm Lake for 2, two nights from Friday", "Put it all in one plan"],
+};
 // Deep links from a partner's trip board (docs/cruse-trip-board.md 4).
 const saturday = (() => { const d = new Date(`${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Ho_Chi_Minh" }).format(new Date())}T00:00:00Z`); d.setUTCDate(d.getUTCDate() + ((6 - d.getUTCDay() + 7) % 7 || 7)); return d.toISOString().slice(0, 10); })();
 const LINK = {
@@ -195,18 +201,19 @@ try {
       // messages, the last answer must hold a rendered trip-board; else a new chat, up to 3 tries.
       const hasBoard = () => js(`(() => { const msgs = [...document.querySelectorAll('#ns-msgs .ns-msg.user')].at(-1); const p = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(x => x.querySelector('[data-component-id="trip-board"]')).at(-1);
         return !!(p && msgs && (msgs.compareDocumentPosition(p) & Node.DOCUMENT_POSITION_FOLLOWING)); })()`);
-      let board = false, attempt = 0;
+      let board = false, attempt = 0, messages = BOARD[site.key];
       await viewport(VIEWPORTS[0]); await open(site.url);
       for (attempt = 1; attempt <= 3 && !board; attempt++) {
         if (attempt > 1) { console.log(`  no board: new chat, try ${attempt} of 3`); await js(`document.getElementById('ns-newchat')?.click()`); await sleep(60000); }
-        for (const text of BOARD[site.key]) await turn(text);
+        messages = attempt > 1 && BOARD_ALT[site.key] ? BOARD_ALT[site.key] : BOARD[site.key];
+        for (const text of messages) await turn(text);
         board = await hasBoard();
       }
       attempt--;
       if (!board) console.log(`  NO BOARD after 3 tries: ${site.key}-board-* not taken`);
       else {
         await js(`(() => { const p = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(x => x.querySelector('[data-component-id="trip-board"]')).at(-1); p?.scrollIntoView({ block: 'start' }); return 1; })()`);
-        for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await shoot(`${site.key}-board-${v.name}`, { clipSelector: "#assistant", extra: { board, attempt } }); }
+        for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await shoot(`${site.key}-board-${v.name}`, { clipSelector: "#assistant", extra: { board, attempt, messages } }); }
         // The first button under the board pressed: the page's own dialog, shot, then closed with "Don't".
         await viewport(VIEWPORTS[0]);
         const pressed = await js(`(() => { const p = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(x => x.querySelector('[data-component-id="trip-board"]')).at(-1); const b = p?.querySelector('.ns-widget .ns-w-btn'); if (!b) return null; b.click(); return b.textContent; })()`);
@@ -214,7 +221,7 @@ try {
         for (let i = 0; pressed && i < 15 && !dialog; i++) { await sleep(1000); dialog = await js(`!!document.querySelector('dialog.assistant-review[open]')`); }
         console.log(`  pressed ${pressed ?? "no button"} → ${dialog ? "dialog" : "no dialog"}`);
         if (dialog) {
-          for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await shoot(`${site.key}-board-dialog-${v.name}`, { extra: { board, attempt, dialog } }); }
+          for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await shoot(`${site.key}-board-dialog-${v.name}`, { extra: { board, attempt, messages, dialog } }); }
           await js(`document.querySelector('dialog.assistant-review[open] .assistant-decline')?.click()`);
         }
       }
