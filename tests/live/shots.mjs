@@ -212,8 +212,10 @@ try {
       attempt--;
       if (!board) console.log(`  NO BOARD after 3 tries: ${site.key}-board-* not taken`);
       else {
-        await js(`(() => { const p = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(x => x.querySelector('[data-component-id="trip-board"]')).at(-1); p?.scrollIntoView({ block: 'start' }); return 1; })()`);
-        for (const v of VIEWPORTS) { await viewport(v); await sleep(800); await shoot(`${site.key}-board-${v.name}`, { clipSelector: "#assistant", extra: { board, attempt, messages } }); }
+        // Scrolled after each resize: on the phone a scroll made at 1440 px left the board below the
+        // view (live 25/12). "buttons" says how many buttons came with the board.
+        const toBoard = `(() => { const p = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(x => x.querySelector('[data-component-id="trip-board"]')).at(-1); p?.scrollIntoView({ block: 'start' }); return p ? p.querySelectorAll('.ns-widget .ns-w-btn').length : 0; })()`;
+        for (const v of VIEWPORTS) { await viewport(v); await sleep(800); const buttons = await js(toBoard); await sleep(300); await shoot(`${site.key}-board-${v.name}`, { clipSelector: "#assistant", extra: { board, attempt, messages, buttons } }); }
         // The first button under the board pressed: the page's own dialog, shot, then closed with "Don't".
         await viewport(VIEWPORTS[0]);
         const pressed = await js(`(() => { const p = [...document.querySelectorAll('#ns-msgs .ns-presentation')].filter(x => x.querySelector('[data-component-id="trip-board"]')).at(-1); const b = p?.querySelector('.ns-widget .ns-w-btn'); if (!b) return null; b.click(); return b.textContent; })()`);
