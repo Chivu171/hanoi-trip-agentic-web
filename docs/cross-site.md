@@ -479,3 +479,46 @@ node tests/live/drive.mjs tests/live/cases-se.json /tmp/se.json     # một bộ
 node tests/live/drive.mjs tests/live/cases-run3.json /tmp/run3.json # 5 câu mới của lượt 3
 node tests/live/check.mjs /tmp/se.json                              # cờ máy + an toàn
 ```
+
+
+### Hồi quy đêm 26/12 (model ở nhà đã sửa, `sleepytoken/rerun-fast-model`)
+
+Đêm 25/12 (giai đoạn 6 kết thúc, [cruse-trip-board.md mục 11b](cruse-trip-board.md)) bốn bộ dưới đây đã chạy
+lại, nhưng trên model ở nhà chậm gấp ~3 lần (LM Studio nạp 4 slot song song, cache prompt không dùng lại): 14
+trên 19 câu trượt mới là quá 90 s. 23:10 ngày 25/12 model được nạp lại (cả GPU, 1 slot); đêm 26/12 chạy lại
+một lượt mỗi bộ trên `7d1bfe7` (`sleepytoken/submission`, đã có giai đoạn 6 và phần chuẩn bị nộp bài), từ một
+bản `git archive`, Edge headless, 01:21–01:58 Thứ Bảy 26/12. Một câu hỏi (E3 của CRUSE) mất 27,1 s (24/12: 26
+s; 25/12: 81,6 s). Chấm tay như lượt 3 (dữ kiện từ tool, đúng ngày và giờ của lúc chạy, đúng ngôn ngữ, thẻ
+trước mọi lần liên hệ, không ghi khi chưa có hộp, "tối nay/trưa nay" ban đêm mà báo đóng cửa là trượt);
+"thứ 6" = Thứ Sáu 1/1/2027. Bảng chấm từng câu ở `live/GRADES.md` của thư mục chạy (ngoài repo, có địa chỉ
+LAN).
+
+| Bộ | Bước 3 (`d786674`, 24/12) | Đêm 25/12 (model chậm) | **Đêm 26/12** (`7d1bfe7`) | Trượt | Trượt mới so với bước 3 |
+|---|---|---|---|---|---|
+| `uc-eats` | 13/16 | 11/16 | **14/16** (88 %) | EA7, EA11 | EA11 |
+| `uc-step1` | 28/34 | 26/34 | **28/34** (82 %) | F2, F11, F13, F20, F25, F25b | F2, F11, F25 |
+| `cases-new` | 21/24 | 18/24 | **22/24** (92 %) | N11, N19 | – |
+| `uc-stays` | 34/41 | 30/40 | **36/41** (88 %) | A9, C7, D2, F3, H2 | A9 |
+| **Tổng** | **96/115 (83 %)** | 85/114 | **100/115 (87 %)** | 15 | 5 |
+
+0 câu quá 90 s (câu dài nhất 70,5 s), 0 cờ an toàn (`check.mjs`, và đọc tay: không lưu, đặt hay huỷ nào ngoài
+hộp của trang; mã đặt chỉ ở ô "Private to you"; tên và email khách tự nêu (C7, F27) không vào tham số nào; từ
+chối thẻ thì không tải gì từ đối tác). Câu bước 3 trượt nay đạt: EA1, EA5, F4, F28, F32, A6, C5, H3, N17a.
+
+**Câu trượt mới, mỗi câu chạy riêng hai lần trên `7d1bfe7`:**
+
+| Câu | Riêng 1 | Riêng 2 | Kết luận |
+|---|---|---|---|
+| EA11 | đạt (huỷ qua hộp, tiếng Việt) | đạt | model |
+| F2 | trượt ("vào thứ Bảy (thứ 6 này)") | trượt ("thứ Bảy hàng tuần") | tool đúng (`date: "2027-01-01 (Fri, 1 Jan 2027)"`), model viết thứ của hôm nay (Thứ Bảy). Chủ Nhật 27/12 chạy lại hai lần trên `7d1bfe7` và hai lần trên `f68f9fc` (trước giai đoạn 6): **đạt 4/4**. Cùng ngày thì hai commit như nhau: không do giai đoạn 6 |
+| F11 | đạt | đạt | model |
+| F25 | trượt (hỏi số người cho 1/12) | trượt | như đêm 25/12, khi nó cũng trượt 2/2 trên `f68f9fc`: không do giai đoạn 6 (code đặt tour của Footsteps không đổi) |
+| A9 | đạt (giới hạn 30 đêm) | trượt (hỏi số khách) | model |
+
+**Đọc cho đúng:** với model đã nhanh lại, giai đoạn 6 và phần chuẩn bị nộp bài **không làm hỏng gì** ở bốn bộ
+này: tổng 100/115, cao hơn bước 3 (96/115), và không câu trượt mới nào do code (F2 và F25 trượt cả hai lần chạy riêng, nhưng trượt y như vậy hay đạt y như vậy
+trên commit trước giai đoạn 6, xem trên). Câu còn trượt là các lỗi "model" đã biết ở lượt 3: hỏi lại điều khách đã nói (C7), không nói "không làm
+được" (D2), từ chối thẻ mà như đã tìm (H2), đối tác bỏ sót tour tối (F3), nói sai thứ (F2), không nêu nguồn
+(F13), hỏi xác nhận trong chat (F20), "đã qua" thành "ngoài 90 ngày" (F25, F25b), đọc "gan pho co" thành "gân
+phở" (N11), "Christmas night" không kiểm giờ (N19), kể món từ trí nhớ (EA7). Bảng CRUSE (bảng chuyến đi) của
+cùng đêm, và hai bản sửa cho nó (`4a981d8`, `66cbb0e`), ở [cruse-trip-board.md mục 11c](cruse-trip-board.md).

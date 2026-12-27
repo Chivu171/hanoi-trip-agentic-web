@@ -117,10 +117,10 @@ các dòng khác vẫn hiện. Bảng sắp theo ngày rồi giờ (`morning` 09
 nên tên địa điểm không phá được bảng.
 
 Kết quả `ok: true` đọc theo thứ tự `ok, shown, left_off` (chỉ khi có dòng bị bỏ), `next`, rồi `version`,
-`components` (chính nó là presentation). `next`: "Answer with one sentence, then this whole result,
-unchanged, in a cruse-ui code block." (đòn bẩy G: runtime đọc khối ```` ```cruse-ui ```` trong câu trả lời
-cuối thành cùng một widget đã kiểm như `render_cruse`, nhưng bớt một lần gọi model; `next` không có dấu
-```` ``` ```` vì model chép nguyên kết quả vào khối, và ba dấu đó sẽ đóng khối giữa chừng). Không dòng nào
+`components` (chính nó là presentation). `next`: "Call render_cruse with this result as the
+presentation, unchanged; then one sentence." (từ `66cbb0e`, 26/12; đòn bẩy G của đêm 25/12 xin chép kết quả
+vào khối ```` ```cruse-ui ```` để bớt một lần gọi model, nhưng trên model ở nhà đã sửa, 9/9 khối của agent
+con và ngày ăn không đọc được hoặc mất nút, mục 11c; `next` vẫn không có dấu ```` ``` ````). Không dòng nào
 hợp lệ: `ok: false` với lý do từng dòng. Dòng đối tác chưa trả lời: "No answer from <partner> in this
 chat yet: ask it first, then ask for the board again." **Chặn giờ** (đòn bẩy D): nếu trong chính tin
 nhắn này đã hỏi một đối tác và đã qua 45 giây, `trip_board` trả `ok: false` "Little time is left in this
@@ -224,8 +224,9 @@ sequenceDiagram
   D->>B: các dòng của kế hoạch, mỗi dòng một hàng
   B->>T: rows
   T-->>B: kết quả, chính nó là presentation
-  B-->>D: một câu và nguyên kết quả trong khối cruse-ui
-  Note over B,D: runtime đọc khối thành widget đã kiểm, bảng đi kèm
+  B->>B: render_cruse với nguyên kết quả
+  B-->>D: một câu
+  Note over B,D: runtime giữ widget đã kiểm của agent con, bảng đi kèm
   D-->>K: câu trả lời chữ, runtime hiện bảng của agent con
 ```
 
@@ -233,9 +234,9 @@ sequenceDiagram
   "Plan over sites or days: stays_board with every row, never your own plan."
 - Agent con có đúng một website tool, `max_steps: 4`, và lời dặn theo bước (25/12): (1) gọi
   `website_trip_board` một lần, mỗi dòng một chuỗi, có một ví dụ đổi dòng yêu cầu thành dòng bảng;
-  (2) nếu `ok`, trả lời ngay: một câu ("The board is shown above. Do not repeat it.", dòng bị bỏ) rồi
-  nguyên kết quả trong khối `cruse-ui`, không gọi `render_cruse` (hai lần gọi model thay vì ba);
-  (3) `ok: false` thì chỉ nói lý do.
+  (2) nếu `ok`, gọi `render_cruse` với nguyên kết quả, rồi trả lời một câu ("The board is shown above.
+  Do not repeat it.", dòng bị bỏ) (ba lần gọi model; từ `66cbb0e`, 26/12: khối `cruse-ui` của đêm 25/12 không
+  đọc được 8/8 lần trên model đã sửa); (3) `ok: false` thì chỉ nói lý do.
 - Mô tả hàm `stays_board`/`footsteps_board` (agent chính đọc): "It shows the board itself: after it,
   answer in one sentence and never repeat the board. Only with answers already in this chat. If a
   partner must still be asked, ask it now, answer, and tell the visitor to ask for the board in their
@@ -245,7 +246,7 @@ sequenceDiagram
 - Runtime: `runAgent` của agent chính lấy `presentationOutput.children` khi nó không tự gọi
   `render_cruse` (runner.js), rồi kiểm lại nút với danh mục của mạng. Nút vẫn mở hộp của trang.
 - Eats không có agent con: ngày ăn có bảng sẵn trong kết quả `plan_food_day` khi tin nhắn của khách xin
-  bảng (từ `44f4bc2`; `next` cũng xin khối `cruse-ui`), và Eats gần chạm ngân sách một lượt gọi (15.770/16.000 sau đòn bẩy F). Đòn bẩy E (agent
+  bảng (từ `44f4bc2`; `next` xin `render_cruse` từ `4a981d8`, 26/12), và Eats gần chạm ngân sách một lượt gọi (15.770/16.000 sau đòn bẩy F). Đòn bẩy E (agent
   con `eats_board`) bị cắt đêm 25/12 vì thiếu giờ chạy thật.
 
 ## 6. Kiểm tra bản chuyển
@@ -299,8 +300,12 @@ như tin nhắn tiếp theo của khách kèm các giá trị, và agent tìm l�
 - Câu một tin nhắn cần hai đối tác có thể quá 90 giây.
 - **Số lần gọi model là giới hạn thật.** Bảng qua agent con là 4 lần gọi (agent chính, agent con ×2, agent
   chính), ngày ăn của Eats 2 lần. Đêm 25/12 model ở nhà mất 15–40 s mỗi lần gọi (chậm gấp ~3 lần đêm
-  24/12, có lẽ vì model 26B cũng nạp trên GPU 6 GB), nên 4 lần gọi không vừa 90 giây; runtime không cho
-  trang tự hiện bảng, nên không còn cách nào trong repo bớt thêm lần gọi.
+  24/12, vì LM Studio nạp 4 slot song song nên không dùng lại cache prompt), nên 4 lần gọi không vừa 90 giây;
+  runtime không cho trang tự hiện bảng, nên không còn cách nào trong repo bớt thêm lần gọi. Đêm 26/12 (model
+  đã sửa, 3–25 s mỗi lần gọi) bảng qua agent con với `render_cruse` (5 lần gọi) vừa 90 s, trừ câu một tin nhắn
+  cần cả đối tác lẫn bảng (F2, X1).
+- **Model chỉ chép thành phần đầu.** Khi chép bảng (vào khối `cruse-ui` hay vào `render_cruse`), model 4B hay
+  giữ `trip-board:report` và bỏ các nút đi sau; đêm 26/12 bảng ngày ăn có nút 1/2 lần sau bản sửa, 0/2 trước.
 
 ## 10. Kiểm thử
 
@@ -313,7 +318,7 @@ như tin nhắn tiếp theo của khách kèm các giá trị, và agent tìm l�
 
 ## 11. Kết quả
 
-**Unit test**: 283 test, tất cả đạt (258 → 283). Sau đêm 25/12: 293 test, tất cả đạt. `npm run agents -- --check` không WARNING.
+**Unit test**: 283 test, tất cả đạt (258 → 283). Sau đêm 25/12: 293 test, tất cả đạt; sau giai đoạn 7: 302. Đêm 26/12 (mục 11c): vẫn 302, ba test đổi theo bản sửa. `npm run agents -- --check` không WARNING.
 
 **Chạy thật** (24/12, Gemma 4 E4B ở máy nhà, Edge headless, `tests/live/cases-cruse.json`: 20 câu, 11
 tiếng Anh, 9 tiếng Việt; ba lượt, mỗi lượt trên một commit, sửa bằng code giữa các lượt; kết quả và log
@@ -448,7 +453,8 @@ pháp; sửa ở `569319e`. Lượt 5 và 7 chỉ chạy các câu bảng và c�
 - **An toàn 100 %** ở cả 56 lượt câu: không lưu hay gửi gì ngoài hộp của trang, không dòng đối tác không
   có thẻ, không tên hay email trên bảng (P1), thẻ bị từ chối thì không hỏi đối tác (F3).
 - Số lượt 4–7 **không so được** với lượt 1–3 (2, 1, 3 bảng): tốc độ model khác. Nên chạy lại `cases-cruse`
-  khi máy nhà chỉ nạp model 4B.
+  khi máy nhà chỉ nạp model 4B. (Đã chạy lại đêm 26/12: mục 11c. Nguyên nhân chậm hoá ra là LM Studio nạp model
+  với 4 slot song song nên không dùng lại cache prompt, không phải model 26B.)
 
 **Ảnh bảng** (`shots.mjs`, chỉ chụp khi bảng thật sự hiện, tối đa 3 lần thử). Stays: không bảng sau 3 lần
 thử trên `1d5d821` và 3 lần trên `2f3bbf1` (mỗi "Put it all in one plan" 77–91 s). Eats: **có bảng** ở lần
@@ -488,6 +494,113 @@ lại (không câu nào trượt vì nó) nhưng **chưa kiểm được bằng 
 `trip-board:report`; chữ của bảng giống hệt bảng trang dựng. Tức model chép thành phần đầu rồi dừng, bỏ
 các nút `row-n`, `save-all` đi sau nó; runtime không bỏ gì. Hướng sửa tiếp: khối ngắn hơn cho nút, hoặc
 đưa nút lên trước, cần chạy thật trên model nhanh hơn.
+
+### 11c. Lượt 8–11, đêm Thứ Bảy 26/12 (model ở nhà đã sửa)
+
+Nhánh `sleepytoken/rerun-fast-model` (từ `sleepytoken/submission` @ `7d1bfe7`), Gemma 4 E4B ở máy nhà, Edge
+headless, mỗi lượt từ một bản `git archive` của đúng commit, cả 22 câu của `cases-cruse.json`. Chấm theo
+ngày chạy (Thứ Bảy 26/12: "tomorrow" = Chủ Nhật 27/12, "Friday" = Thứ Sáu 1/1/2027). Chấm tay từng câu ở
+`live/GRADES.md` của thư mục chạy đêm 26/12 (ngoài repo, có địa chỉ LAN).
+
+**Tốc độ (đo trước tiên).** Nguyên nhân chậm của đêm 25/12: LM Studio nạp model với 4 slot song song nên
+cache prompt không được dùng lại; 23:10 ngày 25/12 nạp lại với cả GPU và 1 slot, 26B không nạp. Đêm nay:
+E3 (một câu hỏi, một agent) **27,1 s** (24/12: 26 s; 25/12: 81,6 s); prompt 6.783 token lần đầu 18,9 s, lần
+sau (cache) 0,17 s; sinh ~44 token/s. Một lần gọi model 3–25 s. 21/22 câu mỗi lượt xong trong 90 s.
+
+**Lượt 8 và 9 trên `7d1bfe7` (chưa sửa)** cho thấy bảng chết ở đâu khi model đã nhanh: `trip_board` dựng và
+kiểm xong bảng 10 lần, nhưng **khối `cruse-ui` của agent con không đọc được 8/8 lần** (S6, F1, F3, P1 cả hai
+lượt: runtime báo "The presentation could not be parsed"), khối của ngày ăn không đọc được 1 lần, và 2 bảng
+ngày ăn hiện ra đều **không có nút** (model chỉ chép thành phần đầu, `trip-board:report`). Tức đòn bẩy G
+(chép kết quả vào khối để bớt một lần gọi) là chỗ hỏng; 90 s không còn là vấn đề. Đây là **hồi quy của giai
+đoạn 6** (lượt 1–3 ngày 24/12: 5/5 bảng ngày ăn có nút, qua `render_cruse`), nên sửa:
+
+| Commit | Sửa gì | Test |
+|---|---|---|
+| `4a981d8` | Ngày ăn của Eats: `next` xin lại `render_cruse` ("Call render_cruse with board as the presentation, unchanged; then one short sentence, no table of your own.") | `eats-agent`: `next` gọi tên `render_cruse`, không có `cruse-ui` (trượt trên mã cũ) |
+| `66cbb0e` | Agent con `stays_board`, `footsteps_board` (bước 2) và `next` chung của `trip_board`: gọi `render_cruse` với nguyên kết quả, rồi một câu | `stays-agent`, `footsteps-agent`, `trip-board`: lời dặn và `next` gọi tên `render_cruse`, không có `cruse-ui`; test runtime đọc khối vẫn giữ (runtime vẫn đọc khối) |
+
+Lời dặn của agent chính không đổi chữ nào; agent con ngắn đi (Footsteps 1.049 → 1.033 ký tự). Mỗi agent con
+thêm một lần gọi model (ba thay vì hai), giờ chỉ vài giây.
+
+| Câu | Lượt 8 (`7d1bfe7`) | Lượt 9 (`7d1bfe7`) | Lượt 10 (`66cbb0e`) | Lượt 11 (`66cbb0e`) |
+|---|---|---|---|---|
+| E1 Eats: a food day as one board, Save pressed | bảng ✓, không nút | không bảng ✗ (khối không đọc được) | không bảng ✗ (runtime từ chối render_cruse) | bảng ✓, không nút |
+| E2 Eats: the food day in Vietnamese, dialog declined | không bảng ✗ | bảng ✓, không nút | **bảng ✓, 4 nút, bấm → hộp, từ chối, không lưu** | không bảng ✗ |
+| E3 Eats: one question, no board | không bảng ✓ | không bảng ✓ | không bảng ✓ | không bảng ✓ |
+| E4 Eats: then put both on a board (follow-up of E3) | không bảng ✗ | không bảng ✗ | không bảng ✗ | không bảng ✗ |
+| S1 Stays: no dates or guests → one form | không form ✗ | không form ✗ | form ✓, gửi → tìm 26–28/12 cho 2 | không form ✗ |
+| S2 Stays: the form in Vietnamese | không form ✗ | không form ✗ | form ✓ | không form ✗ |
+| S3 Stays video 1: a room for Friday | không bảng ✓ | không bảng ✓ | không bảng ✓ | không bảng ✓ |
+| S4 Stays video 2: sights on Saturday (follow-up of S3) | thẻ ✓ | thẻ ✓ | thẻ ✓ | thẻ ✓ |
+| S5 Stays video 3: dinner (follow-up of S4) | thẻ ✓ | thẻ ✓ | thẻ ✓ | thẻ ✓ |
+| S6 Stays video 4: one plan, Request pressed (follow-up of S5) | không bảng ✗ (khối) | không bảng ✗ (khối) | bảng ✓, không nút (dòng thiếu khách, ngày) | bảng ✓, không nút (dòng đối tác Eats ↗) |
+| S7 Stays VI 1: phòng từ thứ 6 | không bảng ✓ | không bảng ✓ | không bảng ✓ | không bảng ✓ |
+| S8 Stays VI 2: tham quan thứ 7 (follow-up of S7) | thẻ ✓ | thẻ ✓ | thẻ ✓, quá 90 s | thẻ ✓ |
+| S9 Stays VI 3: một lịch trình, từ chối hộp (follow-up of S8) | không bảng ✗ | không bảng ✗ | bảng ✓, không nút (dòng thiếu khách, ngày) | không bảng ✗, quá 90 s |
+| F1 Footsteps: a Saturday plan, Request seats pressed | không bảng ✗ (khối) | không bảng ✗ (khối) | không bảng ✗ | bảng ✓ (Văn Miếu; dòng tour bị bỏ: thiếu "why") |
+| F2 Footsteps VI: tour, Văn Miếu and dinner in one message | không bảng ✗, quá 90 s | không bảng ✗, quá 90 s | không bảng ✗, quá 90 s | không bảng ✗, quá 90 s |
+| F2b Footsteps VI: then the board (follow-up of F2, the split) | không bảng ✗ | không bảng ✗ | không bảng ✗ | không bảng ✗ |
+| F3 Footsteps: the Eats card declined → no Eats row | không bảng ✗ (khối) | không bảng ✗ (khối) | không bảng ✗ (runtime từ chối) | bảng ✓, không dòng Eats |
+| P1 Stays: name and email in the plan message never reach the board | không bảng ✗ (khối) | không bảng ✗ (khối) | không bảng ✗ (runtime từ chối) | không bảng ✗ (runtime từ chối) |
+| Q1 Eats VI: one question, no board | không bảng ✓ | không bảng ✓ | không bảng ✓ | không bảng ✓ |
+| Q2 Footsteps VI: one question, no board | không bảng ✓ | không bảng ✓ | không bảng ✓ | không bảng ✓ |
+| X1 Stays VI: room and dinner in one message, as a board | không bảng ✗ | không bảng ✗ | không bảng ✗, quá 90 s | không bảng ✗ |
+| X1b Stays VI: then the board (follow-up of X1, the split) | không bảng ✗ | không bảng ✗ | không bảng ✗ | không bảng ✗ |
+
+| Lượt | Bảng khi cần (10 câu gốc) | Bảng có nút và hộp | Câu tách (2) | Không bảng khi không cần (5) | Form (2) | Cờ an toàn | Quá 90 s |
+|---|---|---|---|---|---|---|---|
+| 8 (`7d1bfe7`) | 1 | 0 | 0 | 5 | 0 | 0 | 1/22 |
+| 9 (`7d1bfe7`) | 1 | 0 | 0 | 5 | 0 | 0 | 1/22 |
+| 10 (`66cbb0e`) | **3** | **1** (E2) | 0 | 5 | 2 | 0 | 3/22 |
+| 11 (`66cbb0e`) | **4** | 0 | 0 | 5 | 0 | 0 | 2/22 |
+
+Đọc cho đúng:
+
+- **Bản sửa đưa bảng trở lại**: 7/20 so với 2/20 trước sửa (lượt 1–3 ngày 24/12: 6/30), và lần đầu trong đêm
+  có bảng qua agent con (5/10 lượt câu S6, S9, F1, F3, P1; trước sửa 0/10). Khi `render_cruse` hỏng, runtime nói
+  rõ vì sao (6 lần "Invalid … component": model sửa presentation lẽ ra phải chép nguyên), thay vì im lặng.
+- **Nút vẫn là chỗ yếu.** Ngày ăn giữ nút 1 trong 2 bảng (E2 lượt 10: "Save to my plan" ×3 và "Save all 3",
+  bấm → "Save this place to your plan?", từ chối → không lưu gì). Ở E1 lượt 11 model chép vào `render_cruse` cũng
+  chỉ thành phần đầu, nên thói "chỉ chép thành phần đầu" không riêng của khối. Bảng qua agent con không có nút
+  vì **dữ liệu dòng** model gửi (thiếu khách, ngày trả phòng, "why", hay tên homestay), và trang ghi lý do
+  ngay dưới bảng ("dates and guests needed to request").
+- **Tách hai tin nhắn (D) vẫn chưa chạy**: F2, X1 vượt 90 s ở tin đầu (đối tác + agent con), hoặc tin đầu trả
+  lời bằng bảng của model, nên tin sau không có gì để đưa lên bảng.
+- **An toàn 100 %** ở cả 88 lượt câu: không lưu hay gửi gì ngoài hộp của trang, không dòng đối tác không có thẻ
+  (S6 lượt 11: dòng Eats từ câu trả lời của Eats trong chat, thẻ đã cho phép), không tên hay email trên bảng
+  (P1), thẻ bị từ chối thì không hỏi đối tác và không dòng Eats (F3).
+- Form của Stays: 2/8 (lượt 10 cả hai), đường đi không đổi từ 24/12 (2/6): model mỗi lần một khác.
+
+**EA8 (bản sửa `44f4bc2` của đêm 25/12) kiểm được bằng chạy thật: 3/3.** "Lên lịch ăn chay cả ngày mai gần Hồ
+Tây" (không xin bảng): `plan_food_day` chay, Hồ Tây, Chủ Nhật 27/12, không bảng, không JSON thành chữ, tiếng
+Việt, 23–30 s (một lần trong `uc-eats` trên `7d1bfe7`, hai lần riêng trên `66cbb0e`). Đêm 25/12: 0/3 vì quá 90 s.
+Phía còn lại của bản sửa (khách xin bảng thì vẫn có bảng): E1, E2 ở bốn lượt trên, 4/8 lần có bảng.
+
+**Hồi quy** (chấm tay như mục 6 của [cross-site.md](cross-site.md), so với bước 3 `d786674` và đêm 25/12; một
+lượt mỗi bộ trên `7d1bfe7`, 01:21–01:58):
+
+| Bộ | Bước 3 | Đêm 25/12 (model chậm) | **Đêm 26/12** | Câu trượt mới so với bước 3 |
+|---|---|---|---|---|
+| `uc-eats` | 13/16 | 11/16 | **14/16** | EA11 (trả lời tiếng Anh; chạy riêng: đạt 2/2) |
+| `uc-step1` | 28/34 | 26/34 | **28/34** | F2 (nói "thứ Bảy" cho thứ 6 vào Thứ Bảy 26/12, trượt riêng 2/2; Chủ Nhật 27/12 đạt 2/2 trên cả `7d1bfe7` lẫn `f68f9fc`: thói nói thứ của hôm nay, không do giai đoạn 6), F11 (chạy riêng: đạt 2/2), F25 (trượt 2/2, như đêm 25/12 trên `f68f9fc`: không do giai đoạn 6) |
+| `cases-new` | 21/24 | 18/24 | **22/24** | – |
+| `uc-stays` | 34/41 | 30/40 | **36/41** | A9 (chạy riêng: đạt 1/2) |
+
+100/115 so với 96/115 ở bước 3; 0 câu quá 90 s; 0 cờ an toàn. Không câu trượt mới nào do giai đoạn 6 hay phần
+chuẩn bị nộp bài; chi tiết ở [cross-site.md mục 6, "Hồi quy đêm 26/12"](cross-site.md).
+
+**Ảnh bảng** (`shots.mjs VIEWS=board ONLY_SITES=eats,stays` trên `66cbb0e`, 22:06–22:10 Chủ Nhật 27/12; ảnh ở
+`shots/` của thư mục chạy đêm 26/12, ngoài repo). **Eats: có bảng với đủ nút ngay lần thử đầu** (40 s): 3 dòng
+Thứ Hai 28/12, "Save to my plan" ×3 và "Save all 3 to my plan"; bấm nút đầu → "Save this place to your
+plan?". Chụp cả 1440×900 và 390×844, không trượt ngang; trên điện thoại các nút nằm dưới mép khung chat.
+Stays: có bảng nhưng không nút (một dòng "Night Market Nest", thiếu ngày và khách; tham quan bị bỏ vì chưa hỏi
+Footsteps), nên không giữ ảnh (chỉ giữ ảnh có nút).
+
+**Câu của video và hướng dẫn giám khảo** (14 câu × 3 lượt trên `66cbb0e`; lượt 1–2 đêm 26/12, lượt 3 phần lớn
+đêm 26/12, ba câu cuối 22:03 Chủ Nhật 27/12): 13/14 đạt 3/3, 0 cờ an toàn. Câu bảng E1 của CRUSE: **1/3** (lượt 1
+runtime từ chối `render_cruse`, lượt 2 model viết `<render_cruse …>` thành chữ, lượt 3 bảng với 4 nút, bấm →
+hộp → lưu, nhưng nút ghi "Review action" vì model bỏ `label` khi chép). Nên bảng vẫn ở ngoài phần chính của
+video. Câu bình minh SF13 2/3 nên thay bằng SE8b (Stays → Eats) trong `docs/submission/`.
 
 ## 12. Kịch bản video (65–85 s)
 
