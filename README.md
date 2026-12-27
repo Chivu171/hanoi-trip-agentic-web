@@ -27,9 +27,9 @@ your own OpenRouter key in the chat's ⚙ settings.
 
 Open Hanoi Stays and type, one message at a time:
 
-1. *"Sunrise tomorrow and the dawn walk near Bamboo Shutters Stay?"* A card asks whether Stays may
-   contact Hanoi Footsteps. Press **Allow**. The Footsteps agent runs in your browser and answers
-   with tomorrow's sunrise (live, from Open-Meteo) and the dawn walk near that homestay.
+1. *"Dinner near Lakeview Tube House tonight?"* A card asks whether Stays may contact Hanoi Eats.
+   Press **Allow**. The Eats agent runs in your browser and answers with places to eat next to that
+   homestay, by Hoàn Kiếm Lake, from Eats' data.
 2. *"Book the Fig Tree Room at Old Well Courtyard for 2 people, check-in tomorrow, 2 nights"*. The
    page's own dialog opens. Type a made-up name and email there (never in the chat) and send. The
    request starts as *pending*, and a simulated host confirms it a few seconds later.
@@ -87,7 +87,8 @@ Details: [docs/living-itinerary.md](docs/living-itinerary.md).
 The agents can answer with a trip board: one table across the sites, with buttons that open the
 page's own dialog (for example "Save to my plan" on Eats). It is built on the runtime's CRUSE
 support. With the small model we test on, it is not reliable yet: on 25/12/2026 the board showed in
-2 of 10 tries, and the Stays booking form in 2 of 6. So it is not in the sample questions above.
+2 of 10 tries, and the Stays booking form in 2 of 6; on 26/12, on a faster home model and after a
+fix, in 7 of 20 (with its Save buttons in 1) and 2 of 8. So it is not in the sample questions above.
 Details: [docs/cruse-trip-board.md](docs/cruse-trip-board.md).
 
 ## Privacy and consent

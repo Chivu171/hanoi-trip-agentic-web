@@ -22,8 +22,9 @@ before the tour starts" (Footsteps), "Where should I eat?" (Eats), "What's on wh
 (Events), "Not sure which site to ask?" (hub). The status line says "Assistant connected to this
 page." when it is ready.
 
-Every message below passed 3 of 3 graded tries on 25/12/2026 on the home model. It has not yet been
-measured on the deployed model.
+Every message below passed 3 of 3 graded tries on 25/12/2026 on the home model, and again on
+26–27/12/2026 after the home model was fixed (about 3× faster). It has not yet been measured on the
+deployed model.
 
 ## 1. A site's own agent (Hanoi Footsteps)
 
@@ -35,16 +36,16 @@ Open Hanoi Footsteps and ask:
 for 2 and the seats left, and the tours that don't run that day. No card: Footsteps answers from its
 own data. (Up to ~1 minute.)
 
-## 2. Borrowing another site's agent, after asking (Stays → Footsteps)
+## 2. Borrowing another site's agent, after asking (Stays → Eats)
 
 Open Hanoi Stays and ask:
 
-> Sunrise tomorrow and the dawn walk near Bamboo Shutters Stay?
+> Dinner near Lakeview Tube House tonight?
 
 **Expect a consent card** before anything is sent:
 
-> 🔗 Contact Hanoi Footsteps on your behalf? *hanoi-footsteps…workers.dev* · est. ~180 tokens
-> "Sunrise tomorrow and dawn walk near Bamboo Shutters Stay"  
+> 🔗 Contact Hanoi Eats on your behalf? *hanoi-eats…workers.dev* · est. ~170 tokens
+> "Dinner near Lakeview Tube House tonight"  
 > **Allow** · **Always allow** · **Decline**
 
 - The card names the other site and its address, and shows the exact request text that will be
@@ -52,10 +53,10 @@ Open Hanoi Stays and ask:
 - **Allow** runs it this once. **Always allow** remembers this site in this browser. **Decline**
   sends nothing: the other site is not contacted at all, and the agent says it could not ask.
 
-Press **Allow**. Stays downloads Footsteps' public network and runs Footsteps' agent **here, in your
-browser**, with Stays' model. **Expect** tomorrow's sunrise time in Hà Nội (live, from Open-Meteo)
-and the "Hoàn Kiếm at Dawn" walk, with its start time and price from Footsteps' data. The "Agents
-working for you" panel next to the chat shows which site's agents ran. (Up to ~1.5 minutes.)
+Press **Allow**. Stays downloads Eats' public network and runs Eats' agent **here, in your
+browser**, with Stays' model. **Expect** places to eat on the streets next to Lakeview Tube House (by
+Hoàn Kiếm Lake), with the walk in minutes and their hours where Eats knows them, all from Eats' data.
+The "Agents working for you" panel next to the chat shows which site's agents ran. (Up to ~1 minute.)
 
 ## 3. A booking goes through the page, not the model (Stays)
 
@@ -98,8 +99,8 @@ On Hanoi Eats:
 
 > Is the Temple of Literature open on Friday?
 
-**Expect** a card for Hanoi Footsteps, then Friday's hours (08:00–17:00) and the ticket prices from
-Footsteps' data. On Hanoi Footsteps, "Lunch near the Temple of Literature on Friday?" asks Eats the
+**Expect** a card for Hanoi Footsteps, then Friday's hours (08:00–17:00) from Footsteps' data,
+sometimes with the ticket prices. On Hanoi Footsteps, "Lunch near the Temple of Literature on Friday?" asks Eats the
 same way and lists places to eat on the streets next to it, from Eats' 2,321 places, saying when
 their hours are not known. Saving a place on Eats opens "Save this place to your plan?".
 
@@ -148,9 +149,13 @@ Open the developer tools' Network panel before step 2, then press Allow:
   shows a model error, you can bring your own OpenRouter key in the chat's ⚙ settings; it goes only
   to the model router, never to another site.
 - **A partner site that does not answer** is reported with its link.
+- **Sunrise and the dawn walk** (Stays → Footsteps, *"Sunrise tomorrow and the dawn walk near Bamboo
+  Shutters Stay?"*) is not a step: on 26/12 one of three answers gave the sunrise but listed sights
+  instead of the "Hoàn Kiếm at Dawn" walk. If you ask it, expect the sunrise time, and ask again for the
+  walk if it is missing.
 - **Answers vary.** On 233 test questions (English and Vietnamese, all six directions, a small model
   at home) the agents answered well in about 4 of 5. Known weak spots: weekday arithmetic, an
   answer in Vietnamese when the partner answered in Vietnamese, and long questions that need two
   partners at once.
-- **The trip board** (a table across the sites, the CRUSE extension) shows in some answers only, so
-  it is not part of this guide.
+- **The trip board** (a table across the sites, the CRUSE extension) shows in some answers only (7 of
+  20 board questions on 26/12, with its Save buttons in 1 of those), so it is not part of this guide.

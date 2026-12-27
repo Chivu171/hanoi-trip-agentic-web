@@ -24,7 +24,7 @@ shots have no address bar. Answers are written by the model, so a retake shows o
 All nine were taken on 25/12/2026 from the branch (`shots/shots.json` names the commit of each),
 checked by the script, and looked at one by one. Shot 07 uses the real forecast; shot 08 uses the
 made-up one (`LIVING_FORECAST=evening-rain`) and says so in its caption. Each message in shots 3–7
-passed 3 of 3 graded tries in the final live check.
+passed 3 of 3 graded tries in the final live check, and again in the rerun of 26–27/12/2026.
 
 | # | File | Caption |
 |---|---|---|
