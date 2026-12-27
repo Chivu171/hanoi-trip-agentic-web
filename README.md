@@ -10,6 +10,10 @@ other site's agent and runs it locally, with its own model. The places to eat, t
 events, the weather and the air quality are real Hà Nội data with their sources. The homestays and
 tours are sample businesses, so they can be "booked" safely: nothing is paid or sent to anyone.
 
+**How it all works, end to end:** [docs/architecture-en.md](docs/architecture-en.md), one document in
+English with diagrams: the sites and their agents, one message, cross-site consent, privacy, the model
+proxy, data, hosting and testing.
+
 ## The five sites
 
 | Site | URL | What it has |
@@ -57,7 +61,8 @@ network as resolved JSON (`<name>.network.json`, built from a `.hocon` source wi
 Stays, Footsteps and Eats form a full mesh: each can ask the other two (six directions). Each
 borrow happens only after the visitor agrees on a card. The borrowed agent runs **in the visitor's
 browser**, with the host site's model, so the partner site never sees the key and can't change the
-model. Partners only share read actions.
+model. Partners only share read actions. How a borrow runs, step by step:
+[architecture §5](docs/architecture-en.md#5-cross-site-borrowing) (detail, in Vietnamese: [docs/cross-site.md](docs/cross-site.md)).
 
 ## The directory, and how a new site joins
 
@@ -70,7 +75,8 @@ with two cards, one for the directory and one for Events ("· via Hanoi Trip Dir
 two-hop route worked in some tries only on 25/12 (see Limits), so it is not in the sample
 questions. The hub
 page contacts no member before the visitor asks; its **Check now** button checks which member
-sites answer. Details: [docs/agent-directory.md](docs/agent-directory.md).
+sites answer. Details: [architecture §6](docs/architecture-en.md#6-the-hanoi-trip-directory-and-how-a-site-joins)
+(detail, in Vietnamese: [docs/agent-directory.md](docs/agent-directory.md)).
 
 ## The living itinerary
 
@@ -80,7 +86,8 @@ a check-in) and compare it with a fresh forecast: rain (a chance of at least 60 
 the place's own hours, and public holidays from Hanoi Events. When something is at risk the page
 shows a calm banner with the numbers and their source, and an **Ask for options** button that puts
 a question in the chat. It never changes the plan by itself. This runs in the page, with no model.
-Details: [docs/living-itinerary.md](docs/living-itinerary.md).
+Details: [architecture §8](docs/architecture-en.md#8-the-living-itinerary) (detail, in Vietnamese:
+[docs/living-itinerary.md](docs/living-itinerary.md)).
 
 ## The trip board (CRUSE extension)
 
@@ -89,7 +96,8 @@ page's own dialog (for example "Save to my plan" on Eats). It is built on the ru
 support. With the small model we test on, it is not reliable yet: on 25/12/2026 the board showed in
 2 of 10 tries, and the Stays booking form in 2 of 6; on 26/12, on a faster home model and after a
 fix, in 7 of 20 (with its Save buttons in 1) and 2 of 8. So it is not in the sample questions above.
-Details: [docs/cruse-trip-board.md](docs/cruse-trip-board.md).
+Details: [architecture §9](docs/architecture-en.md#9-the-cruse-trip-board-and-the-stays-form) (detail, in Vietnamese:
+[docs/cruse-trip-board.md](docs/cruse-trip-board.md)).
 
 ## Privacy and consent
 
@@ -150,7 +158,7 @@ each page credits what it shows. Full list: [NOTICE.md](NOTICE.md).
 - **Answers vary.** We measured 233 visitor questions in English and Vietnamese, across all six
   directions, on a small model at home (Gemma 4 E4B, 24/12/2026): 175/233 (75.1 %) in a first full
   run, 186/233 (79.8 %) in a second, and 185/233 (79.4 %) after the fixes of that night. Every
-  failure and its cause is listed in [docs/cross-site.md](docs/cross-site.md) §6. The deployed
+  failure and its cause is listed in [docs/cross-site.md](docs/cross-site.md) §6 (in Vietnamese). The deployed
   sites use a different, larger free model (NVIDIA Nemotron 3 Ultra through OpenRouter, with two
   fallbacks), which we have not measured on those questions.
 - **The free model can be busy or limited.** The proxy allows 20 model calls a minute per visitor
@@ -179,7 +187,8 @@ shared/            code shared by the sites (calendar, weather, map, request led
 scripts/           dev server, data pipelines, agent build, deploy
 llm-proxy/         the Cloudflare Worker that holds the default model's key
 tests/             node:test; tests/live/ has the live visitor runs
-docs/              design notes (mostly in Vietnamese), the schedule and the submission material
+docs/              architecture-en.md (start here), design notes (mostly in Vietnamese), the
+                   schedule and the submission material
 ```
 
 Challenge repository: <https://github.com/cognizant-ai-labs/agentic-web>
