@@ -23,7 +23,7 @@ Ba site gọi nhau: [cross-site.md](cross-site.md).
 
 ## 1. Tóm tắt
 
-- **Tất cả chạy trên Cloudflare**, gói miễn phí: 4 trang (hub, Stays, Footsteps, Eats) và 1 proxy
+- **Tất cả chạy trên Cloudflare**, gói miễn phí: 5 trang (hub, Stays, Footsteps, Eats, Events; Events từ 24/12) và 1 proxy
   LLM. Mỗi trang là một Worker chỉ phục vụ file tĩnh của nó, nên mỗi trang có **một origin riêng**.
 - **Không có server ứng dụng, không có database.** Agent chạy trong trình duyệt của khách. Dữ liệu
   quán ăn, điểm tham quan, homestay là file JSON đi kèm trang. Đặt phòng, đặt tour, lịch trình lưu
@@ -41,6 +41,7 @@ Ba site gọi nhau: [cross-site.md](cross-site.md).
 | Hanoi Stays | https://hanoi-stays.hanoi-trip-agentic-web.workers.dev |
 | Hanoi Footsteps | https://hanoi-footsteps.hanoi-trip-agentic-web.workers.dev |
 | Hanoi Eats | https://hanoi-eats.hanoi-trip-agentic-web.workers.dev |
+| Hanoi Events | https://hanoi-events.hanoi-trip-agentic-web.workers.dev |
 | Proxy LLM | https://hanoi-trip-llm-proxy.hanoi-trip-agentic-web.workers.dev |
 
 ## 2. Sơ đồ deploy
@@ -59,6 +60,7 @@ flowchart TB
     Stays["hanoi-stays"]
     Foot["hanoi-footsteps"]
     Eats["hanoi-eats"]
+    Events["hanoi-events"]
     Proxy["hanoi-trip-llm-proxy<br/>secret PROVIDER_KEY"]
   end
 
@@ -71,7 +73,7 @@ flowchart TB
   OM["Open-Meteo<br/>thời tiết, không khí"]
 
   Repo -- "git push" --> Origin
-  Deploy -- "wrangler deploy<br/>5 Worker" --> CF
+  Deploy -- "wrangler deploy<br/>6 Worker" --> CF
   Page -- "1 tải trang và data JSON" --> Stays
   Page -- "2 câu hỏi, không kèm key" --> Proxy
   Proxy -- "gắn key" --> OR
