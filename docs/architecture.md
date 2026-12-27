@@ -1,4 +1,11 @@
-# Kiến trúc: mạng agent cho 3 site Hà Nội
+# Kiến trúc: mạng agent cho 5 site Hà Nội
+
+**Bản tiếng Anh, đầy đủ và mới nhất (cho giám khảo và người mới):**
+[architecture-en.md](architecture-en.md). Tài liệu này là bản thiết kế gốc, giữ làm chi tiết.
+
+**Soát lại 28/12/2026 với code ở `ed6e044`** (nhánh `sleepytoken/rerun-fast-model`): mục 2, 3, 4, 5,
+6, 7, 8, 9, 10, 11, 12 và 13 sửa cho khớp code; bỏ những gì code không làm (Otari, qwen, Cloudflare
+Pages, phần mở rộng `tour_code`, kịch bản demo cũ).
 
 Chốt ngày 15/12/2026 (giai đoạn 1). Dựa trên MVP Profile 0.3
 (`docs/worldwide_agentic_web_mvp_spec.md` trong repo cuộc thi) và
@@ -35,6 +42,11 @@ xem [mục 7.1](#71-phiên-bản-skill-và-runtime).
 | Hanoi Footsteps | `hanoi_footsteps` | `footsteps_guide`: điểm tham quan, tour, thời tiết | `footsteps_bookings`: đặt tour, huỷ | Như trên |
 | Hanoi Eats | `hanoi_eats` | `eats_guide`: tìm quán, giờ mở cửa, lịch trình ăn uống | (không có) | Không còn đặt bàn; một agent là đủ và rẻ hơn |
 
+Stays và Footsteps còn một agent con làm bảng chuyến đi: `stays_board`, `footsteps_board` (một tool
+`website_trip_board`, `max_steps` 4; mục 13). Hai site sau này: Hanoi Events (`hanoi_events`, một agent
+`events_guide`) và danh bạ trên hub (`hanoi_directory`, một agent `directory_desk`), xem mục 11.
+`max_steps`: Stays, Footsteps, Eats 8; Events 6; hub 4.
+
 Checklist chấm cần một mạng ≥ 2 agent: Stays và Footsteps đều đạt.
 
 Lý do tách theo `network_design.md`: chỉ agent chuyên trách mới đặt hoặc huỷ được, nên agent
@@ -65,6 +77,7 @@ Làm 20/12, chi tiết ở [stays-agent.md](stays-agent.md).
 | `get_my_requests` | read | `ledger.all()` (không mã, không tên) | desk | ❌ của riêng khách |
 | `request_booking` | irreversible | `request(stay, contact)`; tên, email khách gõ trong hộp xác nhận | bookings | ❌ |
 | `cancel_booking` | irreversible | `cancel(code, lastName)`, tìm đơn theo tên homestay | bookings | ❌ |
+| `trip_board` | read | `staysBoard` (`js/agent/stays-board.js`): kiểm các dòng, trả bảng (mục 13) | board | ❌ chỉ ở trang |
 
 Đổi so với bản đầu: `look_up_booking (code, lastName)` thay bằng `get_my_requests`, vì đơn nằm
 trong trình duyệt của khách, không cần bắt khách nhớ mã. `get_listing` đổi tên thành `get_homestay`.
@@ -79,8 +92,9 @@ trong trình duyệt của khách, không cần bắt khách nhớ mã. `get_lis
 | `get_tour` (gộp `quote_tour`) | read | `TourService.quote` | guide | ✅ `"*"` |
 | `get_weather` | read | Open-Meteo: thời tiết + mặt trời mọc/lặn + chất lượng không khí (CAMS) | guide | ✅ `"*"` |
 | `get_my_tour_requests` | read | sổ yêu cầu trong trình duyệt | guide | ❌ |
-| `request_tour_booking` | irreversible | `request(request, contact)` | bookings | ❌ (mở rộng: cửa sổ ghi cho Stays) |
+| `request_tour_booking` | irreversible | `request(request, contact)` | bookings | ❌ |
 | `cancel_tour_booking` | irreversible | `cancel` (theo tên tour + ngày) | bookings | ❌ |
+| `trip_board` | read | `footstepsBoard` (`js/agent/footsteps-board.js`), mục 13 | board | ❌ chỉ ở trang |
 
 Đổi so với bản đầu (22/12, xem [footsteps-agent.md](footsteps-agent.md)): `quote_tour` gộp vào
 `get_tour`, `look_up_tour_booking (code, lastName)` thay bằng `get_my_tour_requests` như Stays,
@@ -102,6 +116,10 @@ lấy trực tiếp lúc khách hỏi.
 | `plan_food_day` | read | `FoodDay.plan`: lịch ăn cả ngày, mỗi bữa một quán mở đúng giờ, gần quán trước | ✅ `"*"` |
 | `save_day_to_plan` | irreversible | lưu nhiều quán một ngày, một hộp xác nhận | ❌ |
 | `export_plan` | read | tải lịch trình dạng `.ics` | ❌ |
+| `trip_board` | read | `eatsBoard` (`js/agent/eats-board.js`), mục 13 | ❌ chỉ ở trang |
+
+Thêm từ 24/12 (mục 12): `search_eateries` có `noOutdoor`, `search_places` có `indoorOnly`, `save_to_plan`
+có `replaces`.
 
 Lưu/xoá để `irreversible` chứ không phải `write` (chốt 18/12): runtime chỉ hỏi xác nhận với
 `irreversible`, mà mình muốn khách thấy hộp xác nhận trước khi lịch trình đổi. Chi tiết:
@@ -153,28 +171,35 @@ Dữ liệu quán là dữ liệu thật, nên tool đọc của Eats cũng đ�
 | Trường | Đi đâu | Lý do |
 |---|---|---|
 | `stay_code` | Chỉ trong mạng `hanoi_stays`: `request_booking` ghi, `allow.to_upstream` hiện cho khách ở ô "Private to you", không có `to_downstream` | Mã đặt phòng của khách. Model không đọc được (đã làm 20/12) |
-| `tour_code` | Stays ↔ Footsteps, chỉ khi dùng phần mở rộng đặt tour từ Stays | Để huỷ tour từ chat Stays |
+| `tour_code` | Chỉ trong mạng `hanoi_footsteps`: `request_tour_booking` ghi, `allow.to_upstream` của `footsteps_guide`, không có `to_downstream` | Mã đặt tour của khách. (Phần mở rộng đặt tour từ chat Stays chưa làm, nên `tour_code` không sang Stays) |
 | (mọi trường khác) | Không đi đâu | Mặc định là chặn |
 
-Lúc quay demo: mở DevTools cho thấy đối tác không nhận `stay_code`.
+Không `.hocon` nào có `to_downstream` hay `from_downstream` (soát 28/12). Video không mở DevTools
+([kịch bản](submission/video-script.md), "Not in the main cut"); giám khảo tự kiểm theo bước 7 của
+[hướng dẫn giám khảo](submission/judges-guide.md).
 
 ## 5. LLM
 
+Viết lại 28/12 theo `llm-proxy/wrangler.jsonc` và `llm-proxy/worker.js`.
+
 | | Cách làm |
 |---|---|
-| **Model mặc định** (site trả tiền) | Một Cloudflare Worker làm proxy, giữ key của nhà cung cấp trong secret. Manifest: `llm_router.base_url` = URL Worker, `publisher_funded: true` |
-| Model | Model nhỏ, rẻ, gọi tool tốt; mặc định như example: `alibaba/qwen3.8-flash` qua Otari hoặc OpenRouter. Đo lại ở giai đoạn 3 |
-| Giới hạn của proxy | Trần chi tiêu đặt ngay trên key; giới hạn lượt theo IP; chỉ nhận `Origin` của 3 site; chỉ cho phép đúng model đã chọn |
-| **BYOK** (khách tự nhập key) | `llm_router.byok_router` = `https://api.otari.ai/api/v1` (hoặc OpenRouter), **khác** URL proxy. Key của khách chỉ đi tới router này |
+| **Model mặc định** (site trả tiền) | Cloudflare Worker `hanoi-trip-llm-proxy` làm proxy, giữ key trong secret `PROVIDER_KEY`. Manifest của cả 5 site: `llm_router.base_url` = `https://hanoi-trip-llm-proxy.hanoi-trip-agentic-web.workers.dev/v1`, `publisher_funded: true` |
+| Model | Proxy ép `MODEL` = `nvidia/nemotron-3-ultra-550b-a55b:free` (OpenRouter, miễn phí); mọi `.hocon` ghi cùng `model_name`. Khi nhà cung cấp trả 404, 408, 429 hay 5xx thì thử lần lượt `FALLBACK_MODELS`: `nvidia/nemotron-3.5-super-vl:free`, rồi `nvidia/nemotron-3.5-lightning:free` |
+| Proxy sửa yêu cầu | `shape()`: đặt model, bỏ `models`, `route`, `provider`, `reasoning` của bên gọi, đặt `reasoning_effort` = `none`, trần `max_tokens` 1024 |
+| Giới hạn của proxy | 20 lần gọi mỗi 60 giây cho mỗi IP (`ratelimits`); chỉ nhận `Origin` của 5 site (`ALLOWED_ORIGINS`, do `scripts/directory.mjs` ghi); body tối đa 256 KB; chỉ POST tới `/v1/chat/completions` |
+| **BYOK** (khách tự nhập key ở ⚙) | `llm_router.byok_router` = `https://openrouter.ai/api/v1`, **khác** URL proxy. Key của khách chỉ đi tới router này. Bảng ⚙ là của runtime (copy nguyên) và có nút "Connect with Otari"; cấu hình của mình không dùng Otari |
 | Site đối tác | Dùng LLM của site đang mở; không bao giờ nhận key |
 
 Key **không bao giờ** nằm trong repo. Worker đọc key từ Cloudflare secret.
 
-**Lúc dev (từ 19/12):** `config.local.json` (gitignore) chỉ `npm run serve` sang LM Studio ở nhà
-(Gemma 4 E4B qua Tailscale, `publisher_funded: true`); BYOK là OpenRouter. File trên ổ đĩa vẫn
-ghi OpenRouter, không chứa địa chỉ máy nhà. Xem [eats-agent.md mục 5](eats-agent.md#5-model-dev-và-khi-deploy).
+**Lúc dev (từ 19/12):** `config.local.json` (gitignore) chỉ `npm run serve` sang model ở máy nhà
+(Gemma 4 E4B qua LM Studio, `publisher_funded: true`); `LOCAL_LLM=off` thì chạy như bản deploy. File
+trên ổ đĩa vẫn ghi proxy, không chứa địa chỉ máy nhà. Mọi số đo chạy thật là trên Gemma 4 E4B; model
+của bản deploy chưa đo trên bộ 233 câu. Xem [eats-agent.md mục 5](eats-agent.md#5-model-dev-và-khi-deploy)
+và cách chọn model ở [deploy.md](deploy.md) mục 2b.
 
-Theo luật Devpost: giám khảo phải dùng được site **miễn phí, không cần key** đến hết kỳ chấm **19/01/2027 08:00 giờ VN**, nên trần chi tiêu của proxy phải đủ cho cả kỳ chấm. Ưu tiên Mozilla Otari (nhà tài trợ, giám khảo Mozilla.ai; nếu dùng thì nộp kèm email Otari + góp ý).
+Theo luật Devpost: giám khảo phải dùng được site **miễn phí, không cần key** đến hết kỳ chấm **19/01/2027 08:00 giờ VN**, nên proxy và các model free phải chạy đến hết kỳ chấm.
 
 ## 6. Hosting
 
@@ -186,15 +211,22 @@ Sơ đồ deploy, lý do chọn Cloudflare thay vì GitHub Pages, Vercel, Fly.io
 
 | Phần | Địa chỉ | Cấu hình |
 |---|---|---|
-| Hub | https://hanoi-trip.hanoi-trip-agentic-web.workers.dev | `deploy/hub.jsonc` (phục vụ `dist/hub`) |
+| Hub (danh bạ) | https://hanoi-trip.hanoi-trip-agentic-web.workers.dev | `deploy/hub.jsonc` (phục vụ `sites/hub`) + `sites/hub/_headers` |
 | Hanoi Stays | https://hanoi-stays.hanoi-trip-agentic-web.workers.dev | `deploy/stays.jsonc` + `sites/stays/_headers` |
 | Hanoi Footsteps | https://hanoi-footsteps.hanoi-trip-agentic-web.workers.dev | `deploy/tours.jsonc` + `sites/tours/_headers` |
 | Hanoi Eats | https://hanoi-eats.hanoi-trip-agentic-web.workers.dev | `deploy/eats.jsonc` + `sites/eats/_headers` |
-| Proxy LLM | Cloudflare Worker (`llm-proxy/`) | chưa deploy, chờ key OpenRouter mới |
+| Hanoi Events | https://hanoi-events.hanoi-trip-agentic-web.workers.dev | `deploy/events.jsonc` + `sites/events/_headers` |
+| Proxy LLM | https://hanoi-trip-llm-proxy.hanoi-trip-agentic-web.workers.dev (Worker `hanoi-trip-llm-proxy`) | `llm-proxy/wrangler.jsonc`, deploy 23/12 |
+
+**Đang chạy gì (soát 28/12/2026, so file đang phục vụ với commit):** cả 5 site và proxy đều chạy; proxy
+nhận đúng 5 origin. Code đang phục vụ là nhánh `UI-dev` (`f68f9fc`): dải báo của lịch trình biết lo đã
+lên, còn bảng chuyến đi, form Stays và bản sửa Check now của hub (giai đoạn 6–7) **chưa deploy**. Việc
+deploy của chủ repo: [submission.md](submission.md).
 
 Deploy: `./scripts/deploy.sh` (hoặc `./scripts/deploy.sh stays eats`). Repo luôn ở chế độ dev
 (đối tác ở máy này); script đổi sang URL https trong `shared/js/core/sites.js`, build lại, deploy,
-rồi đổi về.
+rồi đổi về. `./scripts/deploy.sh proxy` deploy proxy; `--dry-run` chỉ liệt kê. Script từ chối
+đẩy file git bỏ qua (như `config.local.json`).
 
 Lý do:
 
@@ -202,10 +234,10 @@ Lý do:
   khác đọc file mạng, nên site nào cũng cần cùng một bộ header. GitHub Pages không đặt được header
   riêng.
 - **Mỗi site một origin riêng** (host name riêng), là thứ runtime dùng để nhận ra site và hỏi đồng
-  ý trước khi gọi. Cả 4 chung đuôi `hanoi-trip-agentic-web.workers.dev`; muốn domain hoàn toàn khác
+  ý trước khi gọi. Cả 5 site và proxy chung đuôi `hanoi-trip-agentic-web.workers.dev`; muốn domain hoàn toàn khác
   nhau thì gắn domain riêng sau. Ba site trên GitHub Pages của cùng một tài khoản thì chung origin
   `<user>.github.io`, không đạt.
-- **Một tài khoản, một công cụ** (`wrangler`) cho cả 4 trang và Worker. Miễn phí, không tự ngủ,
+- **Một tài khoản, một công cụ** (`wrangler`) cho cả 5 trang và Worker proxy. Miễn phí, không tự ngủ,
   chạy được tới hết kỳ chấm 19/01/2027. Chỉ tốn tiền gọi model qua proxy.
 - **Backend chỉ có proxy LLM.** Trang là file tĩnh, agent chạy trong trình duyệt khách, đặt phòng,
   đặt tour và lịch trình lưu trong trình duyệt khách, thời tiết gọi thẳng Open-Meteo. Proxy giữ key
@@ -232,7 +264,7 @@ sites/<site>/
   bridge/action-bridge.html    ← build sinh, không sửa
   bridge/agent-manifest.json   ← build sinh
   runtime/                     ← copy từ skill (`npm run runtime`), không sửa
-  _headers                     ← (Cloudflare Pages)
+  _headers                     ← mình viết (Workers static assets: CORS, CSP)
 ```
 
 Build: `npm run agents` (gọi `<skill>/scripts/build_network.mjs` cho mọi `sites/*/agents/*.hocon`;
@@ -273,30 +305,50 @@ thêm `-- --check` để chỉ kiểm tra). Kiểm tra đối tác:
 | Domain bị chặn | Link tới domain không có trong `allowed_peers` | Từ chối, báo rõ domain |
 | Khách từ chối | Bấm "Không" trên thẻ hỏi | Agent nói không liên hệ được và trả lời phần còn lại |
 
-Các mạng hỏng dùng để demo nằm riêng trong `tests/` hoặc một thư mục demo, không nằm trong
-mạng thật.
+Soát 28/12: repo **không** có mạng hỏng riêng để demo. Các ca này do runtime báo (chữ báo lỗi ở
+`runtime/runner.js` và `runtime/remote.js` của mỗi site); phía mình, unit test giữ đúng cấu hình
+(`tests/cross-site.test.mjs`, `tests/partners.test.mjs`, `tests/directory.test.mjs`), và ngày 23/12 đã thử
+bằng tay mạng sai tên và đối tác tắt ([schedule.md](schedule.md)). Video không có các ca lỗi.
 
 ## 9. Kịch bản demo
 
-> "I need a room near the Old Quarter for two nights from Friday. Is there a food tour on
-> Saturday evening, and will it rain? Book the room."
+Viết lại 28/12 theo [kịch bản video](submission/video-script.md) và
+[hướng dẫn giám khảo](submission/judges-guide.md). Mỗi câu dưới đây đạt 3/3 lần chấm tay ngày 25/12 và
+lại trong lượt chạy lại 26–27/12 (Gemma 4 E4B ở máy nhà).
 
-1. `stays_desk` → `search_stays`, `quote_stay` → gợi ý phòng có giá.
-2. Thẻ hỏi: liên hệ Hanoi Footsteps? → đồng ý → `hanoi_footsteps` chạy local → `search_tours`
-   (food tour tối thứ 7) + `get_weather`.
-3. `stays_bookings` → `request_booking` → runtime hiện xác nhận → khách điền tên trên form → mã
-   đặt phòng, trạng thái "chờ xác nhận".
-4. (Mở rộng) Đặt tour từ chat Stays qua cửa sổ của Footsteps.
-5. DevTools: request tới Footsteps không có key, không có `stay_code`.
-6. Các ca lỗi ở mục 8.
+1. **Hub:** bấm **Check now**: trang hub kiểm thành viên nào đang chạy (trước đó không liên hệ site nào).
+2. **Hanoi Footsteps:** *Which tours have seats on Saturday for 2 people?* → `search_tours` trên tour
+   của chính site.
+3. **Hanoi Stays:** *Dinner near Lakeview Tube House tonight?* → thẻ hỏi cho Hanoi Eats → **Allow** →
+   `eats_guide` chạy trong trình duyệt khách, trả quán gần homestay; panel "Agents working for you".
+4. **Hanoi Eats:** *Is the Temple of Literature open on Friday?* → thẻ cho Hanoi Footsteps → giờ mở cửa
+   thứ Sáu.
+5. **Hanoi Stays:** *Book the Fig Tree Room at Old Well Courtyard for 2 people, check-in tomorrow, 2
+   nights* → `stays_bookings` → `request_booking` → hộp của trang, khách gõ tên và email ở đó → "My
+   requests" hiện pending rồi confirmed; mã đặt chỉ ở "Private to you".
+6. **Hanoi Eats:** dải báo của lịch trình biết lo (mưa, có số và nguồn), dừng ở nút **Ask for options**
+   (câu trả lời của agent sau đó chỉ đạt 1/3 ngày 25/12).
+
+Không có trong bản chính: bảng chuyến đi CRUSE (mục 13, chưa ổn định), DevTools, chuỗi hai bước qua
+danh bạ (chỉ đạt vài lần ngày 25/12).
 
 ## 10. Còn để ngỏ
 
-- [ ] Phần mở rộng: CRUSE (form/bảng trong chat) hay đặt tour xuyên site qua `bridge/`. Quyết
-  ở giai đoạn 4.
+Cập nhật 28/12/2026.
+
+- [x] Phần mở rộng: chọn CRUSE (bảng chuyến đi, form Stays; giai đoạn 6, mục 13). Chạy thật 26/12 trên
+  Gemma 4 E4B: bảng 7/20, có nút 1/20; form Stays 2/8. Chi tiết: [cruse-trip-board.md](cruse-trip-board.md).
+- [ ] Đặt tour xuyên site (từ chat Stays qua `bridge/` của Footsteps): chưa làm, để sau 11/01.
 - [x] Đọc trang luật trên Devpost (16/12, tóm tắt ở [challenge-overview.md](challenge-overview.md)).
 - [x] Chạy example `guesthouse_agentified` (15/12, Gemma 4 E4B qua LM Studio): chạy được cả site action lẫn mượn agent đối tác. Model nhỏ tính sai ngày tương đối, nên action đọc của mình phải trả kèm ngày hôm nay và nhận ngày dạng `YYYY-MM-DD`, không để model tự cộng ngày.
-- [ ] Chọn model cuối cùng sau khi đo (giai đoạn 3).
+- [x] Chọn model: bản deploy dùng `nvidia/nemotron-3-ultra-550b-a55b:free` và hai model dự phòng (mục 5);
+  chạy thật đo trên Gemma 4 E4B ở máy nhà.
+- [ ] Gộp các nhánh `sleepytoken/stage-6`, `stage-6-finish`, `submission`, `rerun-fast-model` (chưa gộp
+  vào `UI-dev`) rồi deploy ([submission.md](submission.md)).
+- [ ] Viết lại lịch sử git (cache wrangler cũ có thông tin tài khoản): lệnh đã viết sẵn ở
+  [submission.md](submission.md), chưa chạy.
+- [ ] Nạp tiền OpenRouter và đặt trần chi tiêu (tài liệu vẫn ghi là còn mở, [schedule.md](schedule.md)).
+- [ ] Thử các câu mẫu trên model của bản deploy.
 
 ## 11. Danh bạ agent trên hub (24/12)
 
@@ -304,7 +356,9 @@ Chi tiết, sơ đồ và các bước quay video: [agent-directory.md](agent-di
 
 - **Hub là một site** (`sites/hub/`, cùng layout với các site khác; `:8000` không còn phục vụ gốc
   repo). Nó có mạng `hanoi_directory`, một agent `directory_desk`, hai action đọc chia sẻ `"*"`:
-  `list_members` (trạng thái sống, chờ 3 giây) và `find_member`.
+  `list_members` và `find_member`. Cả hai chỉ đọc `members.json`, không liên hệ site thành viên nào
+  (sửa 28/12: bản 24/12 ghi `list_members` kiểm trạng thái sống, chờ 3 giây; từ `6af6543` chỉ nút
+  **Check now** của trang hub mới kiểm, `STATUS_TIMEOUT_MS` 3 giây).
 - **Một file thành viên** `sites/hub/members.json`. `npm run agents` chạy `scripts/directory.mjs`
   trước: nó sinh công cụ đối tác, nhãn thẻ ("<name> · via Hanoi Trip Directory") và dòng lời dặn
   cho mỗi thành viên, `allowed_peers` của hub và `ALLOWED_ORIGINS` của proxy. `scripts/partners.mjs`
@@ -321,9 +375,11 @@ Chi tiết, sơ đồ và các bước quay video: [agent-directory.md](agent-di
 | Site | Mạng | Dev | Deploy |
 |---|---|---|---|
 | Hub (danh bạ) | `hanoi_directory` | `http://localhost:8000` | `https://hanoi-trip.hanoi-trip-agentic-web.workers.dev` |
-| Hanoi Events | `hanoi_events` | `http://127.0.0.1:8004` | `https://hanoi-events.hanoi-trip-agentic-web.workers.dev` (chưa deploy) |
+| Hanoi Events | `hanoi_events` | `http://127.0.0.1:8004` | `https://hanoi-events.hanoi-trip-agentic-web.workers.dev` (đã deploy; chạy trên bản deploy khi chạy conformance đêm 25–26/12) |
 
 ## 12. Lịch trình biết lo (24/12)
+
+Trên `UI-dev`, đã deploy.
 
 Chi tiết, ngưỡng, sơ đồ và các bước quay video: [living-itinerary.md](living-itinerary.md).
 
@@ -347,6 +403,10 @@ Chi tiết, ngưỡng, sơ đồ và các bước quay video: [living-itinerary.
   `scripts/dev/forecast-stub.js` (ngoài `sites/`, không deploy).
 
 ## 13. Bảng chuyến đi CRUSE và khung chat gọn (giai đoạn 6, 24/12)
+
+Nhánh `sleepytoken/stage-6` → `sleepytoken/stage-6-finish` → `sleepytoken/rerun-fast-model`, **chưa gộp, chưa
+deploy**. Đêm 26/12 hai bản sửa (`4a981d8`, `66cbb0e`) cho agent gọi lại `render_cruse` thay vì khối
+`cruse-ui`: bảng 7/20, có nút 1/20 (Gemma 4 E4B, [cruse-trip-board.md mục 11c](cruse-trip-board.md)).
 
 Chi tiết, schema, sơ đồ và các bước quay video: [cruse-trip-board.md](cruse-trip-board.md).
 
