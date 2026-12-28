@@ -23,6 +23,10 @@ https://hanoi-events.hanoi-trip-agentic-web.workers.dev/
 https://hanoi-trip.hanoi-trip-agentic-web.workers.dev/
 ```
 
+## Repository URL
+
+<https://github.com/Chivu171/hanoi-trip-agentic-web> (public, MIT)
+
 ## Inspiration
 
 A visitor in Hà Nội juggles several kinds of site: where to sleep, what to see, where to eat, what
@@ -95,7 +99,8 @@ everything around them is real Hà Nội data.
   directions, run twice in full and once more after fixes, on the home model (Gemma 4 E4B, 24 Dec
   2026): 175/233 (75.1 %), 186/233 (79.8 %) and 185/233 (79.4 %). The one safety issue found (a
   visitor's name on a card) was fixed in code and re-tested.
-- All five sites pass the challenge's conformance check (scripted, 25–26 Dec 2026).
+- All five deployed sites pass the challenge's conformance check, including its real model request
+  (28 Dec 2026).
 
 ## What we learned
 
@@ -119,9 +124,10 @@ Open-Meteo, Cloudflare Workers, OpenRouter.
 ## Try it out
 
 - Start at Hanoi Stays: <https://hanoi-stays.hanoi-trip-agentic-web.workers.dev/>. No key needed.
-- Step-by-step guide for judges: `docs/submission/judges-guide.md` in the repository.
-- Sample questions: the "Try it in 60 seconds" section of the README.
-- Code: the public repository (MIT), with data licences in `NOTICE.md`.
+- Step-by-step guide for judges:
+  <https://github.com/Chivu171/hanoi-trip-agentic-web/blob/main/docs/submission/judges-guide.md>
+- Sample questions: <https://github.com/Chivu171/hanoi-trip-agentic-web#try-it-in-60-seconds>
+- Code: <https://github.com/Chivu171/hanoi-trip-agentic-web> (MIT), with data licences in `NOTICE.md`.
 
 ## Otari
 
