@@ -243,7 +243,7 @@ test("stays agent: rooms and homestays by name; several free rooms come back as 
   const quote = page.quoteStay({ ...STAY, homestay: "lantern lane", room: "attic" });
   assert.equal(quote.room, "Family Attic");
   assert.deepEqual(plain(quote.lines), ["Sun–Thu nights: 1 × 950.000 ₫", "Fri–Sat nights: 2 × 1.100.000 ₫"]);
-  assert.equal(quote.freeCancelUntil, "Tue, 22 Dec 2026");
+  assert.equal(quote.freeCancellation, "until Tue, 22 Dec 2026");
   const lake = page.homestay({ homestay: "lake" });
   assert.deepEqual(lake.choices.map((c) => c.name), ["Lakeview Tube House", "Trúc Bạch Lakeside Rooms"]);
   assert.match(page.homestay({ homestay: "Hilton" }).reason, /no homestay called "Hilton"/);
@@ -256,6 +256,23 @@ test("stays agent: rooms and homestays by name; several free rooms come back as 
   assert.deepEqual([same.ok, same.street, same.rooms[0].free], [true, "Hàng Gai", undefined]);
   assert.match(same.datesNotUsed, /Check-out must be after check-in/);
   assert.match(page.quoteStay({ ...STAY, room: "penthouse" }).reason, /no room called "penthouse"/);
+});
+
+test("stays agent: a free-cancellation deadline that has passed is never shown as still open", () => {
+  const page = freshPage(); // today is Thu, 10 Dec; Lantern Lane House: free up to 2 days before check-in
+  const dialog = (checkIn) => AssistantMount.dialogContent({ action: "request_booking", origin: BASE, effect: "irreversible", arguments: { ...STAY, checkIn, nights: 1, room: "courtyard" } }).details["Free cancellation"];
+  const cases = [
+    ["2026-12-13", "until Fri, 11 Dec 2026"],
+    ["2026-12-12", "until Thu, 10 Dec 2026"], // the last day still counts
+    ["2026-12-11", "none: the deadline, Wed, 9 Dec 2026, has passed"],
+  ];
+  for (const [checkIn, said] of cases) {
+    assert.equal(dialog(checkIn), said, `dialog, check-in ${checkIn}`);
+    assert.equal(page.quoteStay({ ...STAY, checkIn, nights: 1, room: "courtyard" }).freeCancellation, said, `quote, check-in ${checkIn}`);
+  }
+  page.rememberContact(GUEST);
+  page.requestBooking({ ...STAY, checkIn: "2026-12-11", nights: 1, room: "courtyard" });
+  assert.equal(page.myRequests().requests[0].freeCancellation, cases[2][1]);
 });
 
 test("stays agent: dates as visitors say them; a past day is refused with today's date", () => {
