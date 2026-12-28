@@ -339,8 +339,7 @@ by adding one entry there; the three founding sites never change.
   message's 4 partner calls. The second card says "· via Hanoi Trip Directory", because a card never
   says on its own that a partner is asking.
 - **The hub page contacts no member before the visitor asks.** Its **Check now** button checks which
-  member sites answer (commit `f9d20cd`, on branch `sleepytoken/submission`, not merged yet, not
-  deployed; §13).
+  member sites answer (commit `f9d20cd`, deployed 28/12/2026; §13).
 - **How reliable:** README states the two-hop route "worked in some tries only on 25/12", so it is
   not in the sample questions.
 
@@ -491,9 +490,8 @@ only passes it on**, because a small model that writes tables and buttons itself
   - the model often copies only the first component (the table, not the buttons) or drops the
     button labels; splitting the plan and the board into two messages never worked (0 of 8); one
     message that needs both a partner and a board can pass 90 s.
-  So the board is not in the sample questions or the main video cut. All of stage 6 is on branches
-  `sleepytoken/stage-6`, `sleepytoken/stage-6-finish` and `sleepytoken/rerun-fast-model`, not merged
-  yet, not deployed.
+  So the board is not in the sample questions or the main video cut. All of stage 6 was
+  deployed on 28/12/2026.
 
 <!-- diagram: 06-trip-board -->
 ```mermaid
@@ -545,9 +543,8 @@ Detail, in Vietnamese: [cruse-trip-board.md](cruse-trip-board.md).
   - `scripts/deploy.sh` refuses to upload any file git ignores (such as `config.local.json`);
   - `tests/privacy.test.mjs` keeps LAN and tailnet addresses, user paths, account ids and keys out
     of every tracked file.
-- **Open item:** an old wrangler cache with account details is in the git history from before
-  publication. The command to rewrite the history is written in [submission.md](submission.md) and has
-  not been run (§16).
+- **History:** an old wrangler cache with account details and a home address were removed from the git
+  history on 28/12/2026, before publication.
 
 ## 11. The LLM path
 
@@ -648,8 +645,8 @@ The proxy is a sixth Worker. Nothing else runs on a server.
   ([deploy.md](deploy.md)).
 - **What is deployed today** (checked 28/12/2026 by comparing served files with the commits): all five
   sites and the proxy answer, and the proxy accepts exactly the five site origins. The served code is
-  the `UI-dev` branch at `6164a1a`: the living-itinerary banner is live, but the trip board, the Stays
-  form and the hub's "Check now only" fix (stage 6 and 7, §6, §9) are **not deployed yet**. The first
+  `main` at `7dedbe3`, which includes the trip board, the Stays form and the hub's "Check now only"
+  fix (stage 6 and 7, §6, §9). The first
   deploy was on 23/12/2026; Events was live by the conformance run on the deployed sites on the night
   of 25–26/12. The owner's deploy steps are in [submission.md](submission.md).
 
@@ -774,18 +771,12 @@ Limits, stated plainly:
   better.
 - **A partner that hangs is not timed out** by the runtime, so the chat waits.
 - **The trip board and the two-hop route work only sometimes** (§6, §9).
-- **Not merged, not deployed:** stage 6 and 7 (the trip board, the Stays form, the hub's Check-now
-  fix, the submission material) are on the branches `sleepytoken/stage-6`,
-  `sleepytoken/stage-6-finish`, `sleepytoken/submission` and `sleepytoken/rerun-fast-model`, not
-  merged into `UI-dev` yet.
-- **The git history** still holds the old wrangler cache; the rewrite is written, not run (§10).
 
 What is next, from [submission.md](submission.md) and [schedule.md](schedule.md):
 
-1. merge the branches and deploy;
-2. run conformance again on the deployed sites;
-3. try the sample questions on the deployed model;
-4. after 11/01/2027: a weekly data refresh, and booking a tour from Stays through Footsteps' bridge.
+1. fund the OpenRouter account and set a spending cap;
+2. record the video and submit;
+3. after 11/01/2027: a weekly data refresh, and booking a tour from Stays through Footsteps' bridge.
 
 ## 17. Where the detail is
 
@@ -802,4 +793,4 @@ What is next, from [submission.md](submission.md) and [schedule.md](schedule.md)
 | Hosting and deploy | [deploy-architecture.md](deploy-architecture.md), [deploy.md](deploy.md) |
 | Plan, status, ideas | [schedule.md](schedule.md), [ideas-to-win.md](ideas-to-win.md) |
 | Submission material (English) | [submission/judges-guide.md](submission/judges-guide.md), [submission/video-script.md](submission/video-script.md), [submission/devpost.md](submission/devpost.md) |
-| The owner's remaining steps: merge, deploy, history rewrite, submit (Vietnamese) | [submission.md](submission.md) |
+| The owner's checklist, with what is done and what is left (Vietnamese) | [submission.md](submission.md) |

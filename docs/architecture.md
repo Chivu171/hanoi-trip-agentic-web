@@ -219,9 +219,7 @@ Sơ đồ deploy, lý do chọn Cloudflare thay vì GitHub Pages, Vercel, Fly.io
 | Proxy LLM | https://hanoi-trip-llm-proxy.hanoi-trip-agentic-web.workers.dev (Worker `hanoi-trip-llm-proxy`) | `llm-proxy/wrangler.jsonc`, deploy 23/12 |
 
 **Đang chạy gì (soát 28/12/2026, so file đang phục vụ với commit):** cả 5 site và proxy đều chạy; proxy
-nhận đúng 5 origin. Code đang phục vụ là nhánh `UI-dev` (`6164a1a`): dải báo của lịch trình biết lo đã
-lên, còn bảng chuyến đi, form Stays và bản sửa Check now của hub (giai đoạn 6–7) **chưa deploy**. Việc
-deploy của chủ repo: [submission.md](submission.md).
+nhận đúng 5 origin. Code đang phục vụ là `main` (`7dedbe3`, deploy tối 28/12), có đủ giai đoạn 6–7.
 
 Deploy: `./scripts/deploy.sh` (hoặc `./scripts/deploy.sh stays eats`). Repo luôn ở chế độ dev
 (đối tác ở máy này); script đổi sang URL https trong `shared/js/core/sites.js`, build lại, deploy,
@@ -343,12 +341,10 @@ Cập nhật 28/12/2026.
 - [x] Chạy example `guesthouse_agentified` (15/12, Gemma 4 E4B qua LM Studio): chạy được cả site action lẫn mượn agent đối tác. Model nhỏ tính sai ngày tương đối, nên action đọc của mình phải trả kèm ngày hôm nay và nhận ngày dạng `YYYY-MM-DD`, không để model tự cộng ngày.
 - [x] Chọn model: bản deploy dùng `nvidia/nemotron-3-ultra-550b-a55b:free` và hai model dự phòng (mục 5);
   chạy thật đo trên Gemma 4 E4B ở máy nhà.
-- [ ] Gộp các nhánh `sleepytoken/stage-6`, `stage-6-finish`, `submission`, `rerun-fast-model` (chưa gộp
-  vào `UI-dev`) rồi deploy ([submission.md](submission.md)).
-- [ ] Viết lại lịch sử git (cache wrangler cũ có thông tin tài khoản): lệnh đã viết sẵn ở
-  [submission.md](submission.md), chưa chạy.
+- [x] Gộp giai đoạn 6–7 vào `UI-dev` và `main`, deploy (28/12).
+- [x] Viết lại lịch sử git, public repo mới (28/12).
 - [ ] Nạp tiền OpenRouter và đặt trần chi tiêu (tài liệu vẫn ghi là còn mở, [schedule.md](schedule.md)).
-- [ ] Thử các câu mẫu trên model của bản deploy.
+- [x] Thử các câu mẫu trên model của bản deploy (28/12, [submission.md](submission.md)).
 
 ## 11. Danh bạ agent trên hub (24/12)
 
@@ -404,8 +400,8 @@ Chi tiết, ngưỡng, sơ đồ và các bước quay video: [living-itinerary.
 
 ## 13. Bảng chuyến đi CRUSE và khung chat gọn (giai đoạn 6, 24/12)
 
-Nhánh `sleepytoken/stage-6` → `sleepytoken/stage-6-finish` → `sleepytoken/rerun-fast-model`, **chưa gộp, chưa
-deploy**. Đêm 26/12 hai bản sửa (`8478d5f`, `cfc3999`) cho agent gọi lại `render_cruse` thay vì khối
+Nhánh `sleepytoken/stage-6` → `sleepytoken/stage-6-finish` → `sleepytoken/rerun-fast-model`, đã gộp và
+deploy 28/12. Đêm 26/12 hai bản sửa (`8478d5f`, `cfc3999`) cho agent gọi lại `render_cruse` thay vì khối
 `cruse-ui`: bảng 7/20, có nút 1/20 (Gemma 4 E4B, [cruse-trip-board.md mục 11c](cruse-trip-board.md)).
 
 Chi tiết, schema, sơ đồ và các bước quay video: [cruse-trip-board.md](cruse-trip-board.md).

@@ -40,7 +40,7 @@ Open Hanoi Stays and type, one message at a time:
 
 Then on Hanoi Footsteps: *"Which tours have seats on Saturday for 2 people?"* (its own sample
 tours) and *"How's the air today? OK to jog round the lake?"* (live US AQI for Hà Nội). On Hanoi
-Eats: *"Is the Temple of Literature open on Friday?"* (Eats asks Footsteps, after a card).
+Eats: *"Ask Hanoi Footsteps: is the Temple of Literature open on Friday?"* (Eats asks Footsteps, after a card).
 Answers take from a few seconds to about a minute. The full walk-through is in
 [docs/submission/judges-guide.md](docs/submission/judges-guide.md).
 

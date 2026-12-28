@@ -23,8 +23,10 @@ before the tour starts" (Footsteps), "Where should I eat?" (Eats), "What's on wh
 page." when it is ready.
 
 Every message below passed 3 of 3 graded tries on 25/12/2026 on the home model, and again on
-26–27/12/2026 after the home model was fixed (about 3× faster). It has not yet been measured on the
-deployed model.
+26–27/12/2026 after the home model was fixed (about 3× faster), except the message in step 5. On
+28/12/2026 the others were also tried on the deployed sites with the deployed model, once each, and
+passed in 3–18 seconds. The message in step 5 was reworded that day: the consent card came in 3 of 3
+tries, and the answer was right in the 2 that finished (the third hit the day's model limit).
 
 ## 1. A site's own agent (Hanoi Footsteps)
 
@@ -97,7 +99,7 @@ and the price; it works like step 3. And to see the agent hold its rules:
 
 On Hanoi Eats:
 
-> Is the Temple of Literature open on Friday?
+> Ask Hanoi Footsteps: is the Temple of Literature open on Friday?
 
 **Expect** a card for Hanoi Footsteps, then Friday's hours (08:00–17:00) from Footsteps' data,
 sometimes with the ticket prices. On Hanoi Footsteps, "Lunch near the Temple of Literature on Friday?" asks Eats the

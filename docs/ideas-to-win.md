@@ -7,7 +7,7 @@ agent danh bạ và Hanoi Events, [agent-directory.md](agent-directory.md); đã
 **ý tưởng 4** (N, gợi ý theo chất lượng không khí, và một phần G, "tối nay ở Hà Nội": lịch trình biết lo,
 [living-itinerary.md](living-itinerary.md); đã gộp, đã deploy) và **C** (bảng chuyến đi CRUSE,
 [cruse-trip-board.md](cruse-trip-board.md); nhánh `sleepytoken/stage-6`, `stage-6-finish`,
-`rerun-fast-model`, chưa gộp, chưa deploy). Cũng đã làm: A (chạy conformance, 25–26/12, nhánh
+`rerun-fast-model`, đã gộp, đã deploy 28/12). Cũng đã làm: A (chạy conformance, 25–26/12, nhánh
 `sleepytoken/submission`) và F (model dự phòng ở proxy, `6164a1a`, trong `UI-dev`, đã deploy). "Ý tưởng 2"
 và "4" là số trong tên thư mục việc của chủ repo. Các ý còn lại vẫn là đề xuất. Bản đầu (23–24/12):
 "đề xuất, chưa chốt"; không có dòng code nào đổi trong đêm viết.

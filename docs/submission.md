@@ -8,6 +8,18 @@ nằm trong danh sách dưới đây, theo thứ tự nên làm.
 Mốc: mục tiêu nộp **05/01/2027**, hạn **11/01/2027 23:00 giờ VN**; site và proxy phải sống, miễn phí,
 không giới hạn cho giám khảo tới **19/01/2027 08:00 giờ VN**.
 
+## Trạng thái (28/12/2026, tối)
+
+| Bước | Trạng thái |
+|---|---|
+| 1. Nạp tiền OpenRouter, đặt trần | ⬜ **Gấp nhất.** Đợt thử tối 28/12 đã chạm giới hạn `free-models-per-day` (HTTP 429); khi hết lượt, chat trên cả 5 site báo lỗi cho tới khi giới hạn được đặt lại |
+| 2–4. Gộp nhánh, xoá dữ liệu riêng, public repo | ✅ Repo public mới (cách A), email tác giả đổi sang noreply; repo cũ là `hanoi-trip-agentic-web-private`. **Không push từ bản cũ ở máy sang repo public** |
+| 5. Deploy | ✅ 5 site, từ `7dedbe3`; proxy không cần deploy lại (preflight 204 cả 5 origin) |
+| 6. Conformance trên bản deploy | ✅ 5/5 PASS, mỗi site 27 PASS / 0 FAIL / 0 WARN, `P2 page.model` PASS; `check_partner` 19/19 |
+| 7. Câu mẫu trên model deploy | ✅ 9/10 đạt (một lượt mỗi câu), 0 cờ an toàn. EF8b chỉ mở thẻ 1/4 lần nên viết lại: "Ask Hanoi Footsteps: is the Temple of Literature open on Friday?" (mở thẻ 3/3, trả lời đúng 2/2 lượt không bị 429) |
+| 8–9. Video, Devpost | ⬜ |
+| 11. Kiểm tra hằng ngày | ⬜ Từ khi nộp tới 19/01/2027 08:00 |
+
 ## 0. Nhánh này đã làm gì, và đồ nằm ở đâu
 
 | Việc | Ở đâu |

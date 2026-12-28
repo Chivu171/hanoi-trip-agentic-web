@@ -4,8 +4,8 @@ Viết đêm 23/12/2026 trên nhánh `sleepytoken/full-mesh`. Đêm đó **chỉ
 khoản, chưa deploy, chưa gọi API Cloudflare, chưa tốn tiền.
 
 **Cập nhật 28/12/2026:** đã deploy từ 23/12 (mục 2b). Cả 5 site (hub, Stays, Footsteps, Eats, Events) và
-proxy LLM đang chạy; proxy nhận đúng 5 origin (soát 28/12). Code đang phục vụ là `UI-dev` (`6164a1a`);
-giai đoạn 6–7 chưa deploy. Toàn cảnh: [architecture-en.md](architecture-en.md) mục 13. Danh sách dưới đây là việc chủ repo
+proxy LLM đang chạy; proxy nhận đúng 5 origin (soát 28/12). Tối 28/12 deploy lại từ `main`
+(`7dedbe3`), có đủ giai đoạn 6–7. Toàn cảnh: [architecture-en.md](architecture-en.md) mục 13. Danh sách dưới đây là việc chủ repo
 làm khi đưa 3 site lên mạng. Thiết kế: [architecture.md](architecture.md) mục 5–6; spec: mục 6 của
 [challenge-overview.md](challenge-overview.md#-checklist-chấm-spec-mục-6).
 

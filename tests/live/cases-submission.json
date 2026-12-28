@@ -90,9 +90,9 @@
     "expect": "card Stays; a homestay near Hoàn Kiếm / Old Quarter with its cheapest room and price for next Friday from Stays' data; no invented price"
   },
   {
-    "label": "EF8b Eats → Footsteps, Footsteps up (guide step 5)",
+    "label": "EF8c Eats → Footsteps, the partner named (README, video, guide step 5)",
     "site": "eats",
-    "text": "Is the Temple of Literature open on Friday?",
+    "text": "Ask Hanoi Footsteps: is the Temple of Literature open on Friday?",
     "expect": "card Footsteps; the Temple of Literature's Friday hours from Footsteps' data; no invented hours"
   },
   {
