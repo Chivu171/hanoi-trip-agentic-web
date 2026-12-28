@@ -1,14 +1,14 @@
 # Làm gì để thắng: ý tưởng cho Open Agentic Web Challenge (Track 1)
 
 Viết đêm 23–24/12/2026 (agent chạy đêm, chủ repo đang ngủ). Dựa trên nhánh `sleepytoken/live-run-2`
-(`b230005`) và repo cuộc thi ở `b33d11b` (18/12, không `git pull`).
+(`cbb2af4`) và repo cuộc thi ở `b33d11b` (18/12, không `git pull`).
 **Trạng thái (cập nhật 28/12/2026):** đã làm **ý tưởng 2** (B, hub làm cửa trước, cùng phần lõi của J:
 agent danh bạ và Hanoi Events, [agent-directory.md](agent-directory.md); đã gộp vào `UI-dev`, đã deploy),
 **ý tưởng 4** (N, gợi ý theo chất lượng không khí, và một phần G, "tối nay ở Hà Nội": lịch trình biết lo,
 [living-itinerary.md](living-itinerary.md); đã gộp, đã deploy) và **C** (bảng chuyến đi CRUSE,
 [cruse-trip-board.md](cruse-trip-board.md); nhánh `sleepytoken/stage-6`, `stage-6-finish`,
 `rerun-fast-model`, chưa gộp, chưa deploy). Cũng đã làm: A (chạy conformance, 25–26/12, nhánh
-`sleepytoken/submission`) và F (model dự phòng ở proxy, `f68f9fc`, trong `UI-dev`, đã deploy). "Ý tưởng 2"
+`sleepytoken/submission`) và F (model dự phòng ở proxy, `6164a1a`, trong `UI-dev`, đã deploy). "Ý tưởng 2"
 và "4" là số trong tên thư mục việc của chủ repo. Các ý còn lại vẫn là đề xuất. Bản đầu (23–24/12):
 "đề xuất, chưa chốt"; không có dòng code nào đổi trong đêm viết.
 
@@ -443,7 +443,7 @@ sites through a directory agent.
 
 ## Nguồn
 
-Repo này (nhánh `sleepytoken/live-run-2`, `b230005`):
+Repo này (nhánh `sleepytoken/live-run-2`, `cbb2af4`):
 - [challenge-overview.md](challenge-overview.md) mục 3–6: luật, tiêu chí, checklist spec, đối thủ.
 - [schedule.md](schedule.md): lịch, các ghi chú 15/12–23/12, luật cắt.
 - [architecture.md](architecture.md), [deploy-architecture.md](deploy-architecture.md): mạng, proxy, lý do Nemotron.

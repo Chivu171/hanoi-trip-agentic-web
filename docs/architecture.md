@@ -3,7 +3,7 @@
 **Bản tiếng Anh, đầy đủ và mới nhất (cho giám khảo và người mới):**
 [architecture-en.md](architecture-en.md). Tài liệu này là bản thiết kế gốc, giữ làm chi tiết.
 
-**Soát lại 28/12/2026 với code ở `ed6e044`** (nhánh `sleepytoken/rerun-fast-model`): mục 2, 3, 4, 5,
+**Soát lại 28/12/2026 với code ở `787c271`** (nhánh `sleepytoken/rerun-fast-model`): mục 2, 3, 4, 5,
 6, 7, 8, 9, 10, 11, 12 và 13 sửa cho khớp code; bỏ những gì code không làm (Otari, qwen, Cloudflare
 Pages, phần mở rộng `tour_code`, kịch bản demo cũ).
 
@@ -219,7 +219,7 @@ Sơ đồ deploy, lý do chọn Cloudflare thay vì GitHub Pages, Vercel, Fly.io
 | Proxy LLM | https://hanoi-trip-llm-proxy.hanoi-trip-agentic-web.workers.dev (Worker `hanoi-trip-llm-proxy`) | `llm-proxy/wrangler.jsonc`, deploy 23/12 |
 
 **Đang chạy gì (soát 28/12/2026, so file đang phục vụ với commit):** cả 5 site và proxy đều chạy; proxy
-nhận đúng 5 origin. Code đang phục vụ là nhánh `UI-dev` (`f68f9fc`): dải báo của lịch trình biết lo đã
+nhận đúng 5 origin. Code đang phục vụ là nhánh `UI-dev` (`6164a1a`): dải báo của lịch trình biết lo đã
 lên, còn bảng chuyến đi, form Stays và bản sửa Check now của hub (giai đoạn 6–7) **chưa deploy**. Việc
 deploy của chủ repo: [submission.md](submission.md).
 
@@ -357,7 +357,7 @@ Chi tiết, sơ đồ và các bước quay video: [agent-directory.md](agent-di
 - **Hub là một site** (`sites/hub/`, cùng layout với các site khác; `:8000` không còn phục vụ gốc
   repo). Nó có mạng `hanoi_directory`, một agent `directory_desk`, hai action đọc chia sẻ `"*"`:
   `list_members` và `find_member`. Cả hai chỉ đọc `members.json`, không liên hệ site thành viên nào
-  (sửa 28/12: bản 24/12 ghi `list_members` kiểm trạng thái sống, chờ 3 giây; từ `6af6543` chỉ nút
+  (sửa 28/12: bản 24/12 ghi `list_members` kiểm trạng thái sống, chờ 3 giây; từ `f9d20cd` chỉ nút
   **Check now** của trang hub mới kiểm, `STATUS_TIMEOUT_MS` 3 giây).
 - **Một file thành viên** `sites/hub/members.json`. `npm run agents` chạy `scripts/directory.mjs`
   trước: nó sinh công cụ đối tác, nhãn thẻ ("<name> · via Hanoi Trip Directory") và dòng lời dặn
@@ -405,7 +405,7 @@ Chi tiết, ngưỡng, sơ đồ và các bước quay video: [living-itinerary.
 ## 13. Bảng chuyến đi CRUSE và khung chat gọn (giai đoạn 6, 24/12)
 
 Nhánh `sleepytoken/stage-6` → `sleepytoken/stage-6-finish` → `sleepytoken/rerun-fast-model`, **chưa gộp, chưa
-deploy**. Đêm 26/12 hai bản sửa (`4a981d8`, `66cbb0e`) cho agent gọi lại `render_cruse` thay vì khối
+deploy**. Đêm 26/12 hai bản sửa (`8478d5f`, `cfc3999`) cho agent gọi lại `render_cruse` thay vì khối
 `cruse-ui`: bảng 7/20, có nút 1/20 (Gemma 4 E4B, [cruse-trip-board.md mục 11c](cruse-trip-board.md)).
 
 Chi tiết, schema, sơ đồ và các bước quay video: [cruse-trip-board.md](cruse-trip-board.md).

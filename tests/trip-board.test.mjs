@@ -203,7 +203,7 @@ const ownThree = (r, date) => {
 const SIGHTS = { ...FOOTSTEPS, text: "Open on Fri 11 Dec: **Hỏa Lò Prison** (1 Hỏa Lò, 08:00–17:00) and the **Temple of Literature**." };
 const FOOD_DAY = [row({ time: "08:00", place: "pho", why: "breakfast: phở" }), row({ time: "12:00", place: "bun cha", why: "lunch: bún chả" }), row({ place: "cha ca", why: "dinner: chả cá" })];
 const MIXED = [row({ time: "09:00", place: "Hoa Lo Prison", site: "Hanoi Footsteps", why: "history" }), row({ time: "14:00", place: "Temple of Literature", site: "Hanoi Footsteps", why: "old university" }), row({ place: "cha ca", why: "dinner near the lake" })];
-/** The same two boards' JSON at b33bb60 (before stage 6 finish), measured with this file's fixtures. */
+/** The same two boards' JSON at 9b593b5 (before stage 6 finish), measured with this file's fixtures. */
 const BEFORE = { foodDay: 1607, mixed: 1333 };
 
 test("trip board: the result reads ok, shown, left_off, next first, and is much shorter than before", () => {

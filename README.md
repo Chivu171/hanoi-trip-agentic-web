@@ -171,8 +171,7 @@ each page credits what it shows. Full list: [NOTICE.md](NOTICE.md).
 - **The trip board** works only sometimes (see above). So does the two-hop route through the
   directory: on 25/12, both two-card questions we ran failed at least once (the small
   model sent the question to another member, or answered with links instead of asking).
-- Commit hashes cited in `docs/` before 26/12/2026 refer to the history before publication and may
-  not exist in this repository.
+- Commit hashes cited in `docs/` were updated when the history was cleaned before publication (28/12/2026).
 
 ## Repository layout
 

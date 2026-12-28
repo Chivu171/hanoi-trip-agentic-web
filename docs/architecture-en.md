@@ -5,7 +5,7 @@ judges and for a new engineer. Every name in `code font` exists in the repositor
 has its date and the note it comes from. The detail of each part is in design notes written while it
 was built, mostly in Vietnamese; each section links them as "detail, in Vietnamese".
 
-Facts checked against the code at `ed6e044` (branch `sleepytoken/rerun-fast-model`) on 28/12/2026.
+Facts checked against the code at `787c271` (branch `sleepytoken/rerun-fast-model`) on 28/12/2026.
 
 **Contents.** [0 Summary](#0-summary) · [1 The idea](#1-the-idea) ·
 [2 System overview](#2-system-overview) · [3 The five sites](#3-the-five-sites) ·
@@ -331,15 +331,15 @@ by adding one entry there; the three founding sites never change.
     line per member;
   - the hub's `allowed_peers` in `sites/hub/agent-manifest.json`;
   - the proxy's `ALLOWED_ORIGINS` in `llm-proxy/wrangler.jsonc`.
-- **The three sites took the directory as a partner once** (commit `da4323d`): its network URL, card
+- **The three sites took the directory as a partner once** (commit `64e3bdf`): its network URL, card
   label, peer, and the rule "Anything else in Hà Nội (events, holidays, other businesses):
-  hanoi_directory." Events joined in commit `8415f9a`, which touched only `sites/hub/*` and
+  hanoi_directory." Events joined in commit `5143a21`, which touched only `sites/hub/*` and
   `llm-proxy/wrangler.jsonc`.
 - **A two-hop chain** (Stays → directory → Events) needs two cards, one per site, and uses 2 of the
   message's 4 partner calls. The second card says "· via Hanoi Trip Directory", because a card never
   says on its own that a partner is asking.
 - **The hub page contacts no member before the visitor asks.** Its **Check now** button checks which
-  member sites answer (commit `6af6543`, on branch `sleepytoken/submission`, not merged yet, not
+  member sites answer (commit `f9d20cd`, on branch `sleepytoken/submission`, not merged yet, not
   deployed; §13).
 - **How reliable:** README states the two-hop route "worked in some tries only on 25/12", so it is
   not in the sample questions.
@@ -486,7 +486,7 @@ only passes it on**, because a small model that writes tables and buttons itself
 - **What works and what does not with the small model** (Gemma 4 E4B at home, graded by hand):
   - 25/12/2026: the board showed in 2 of 10 tries, the Stays form in 2 of 6 (README, a slow model
     that night, [cruse-trip-board.md](cruse-trip-board.md) §11b);
-  - 26/12/2026, after the fixes `4a981d8` and `66cbb0e`: the board in 7 of 20, with its buttons in
+  - 26/12/2026, after the fixes `8478d5f` and `cfc3999`: the board in 7 of 20, with its buttons in
     1 of 20; the Stays form in 2 of 8 (README, §11c);
   - the model often copies only the first component (the table, not the buttons) or drops the
     button labels; splitting the plan and the board into two messages never worked (0 of 8); one
@@ -529,8 +529,8 @@ Detail, in Vietnamese: [cruse-trip-board.md](cruse-trip-board.md).
 - **What a partner receives:** only the request text the card shows. Never the chat history, never
   `sly_data`, never the key. Because the partner's network runs in the visitor's tab, the partner's
   server sees only its public files being fetched.
-- **The card privacy check:** `shared/js/core/card-privacy.js` (`CardPrivacy`, commits `0344d49` and
-  `e84c43c`) declines a card whose request holds the visitor's own name, email or phone number,
+- **The card privacy check:** `shared/js/core/card-privacy.js` (`CardPrivacy`, commits `f59cddd` and
+  `f7583d2`) declines a card whose request holds the visitor's own name, email or phone number,
   including a name taken from one of their bookings, and the page says why. It was added after a
   safety failure in live run 3 on 24/12 (case FS15 in [schedule.md](schedule.md)).
 - **Every write goes through the page's own dialog**, and the model cannot confirm it. Name and email
@@ -648,7 +648,7 @@ The proxy is a sixth Worker. Nothing else runs on a server.
   ([deploy.md](deploy.md)).
 - **What is deployed today** (checked 28/12/2026 by comparing served files with the commits): all five
   sites and the proxy answer, and the proxy accepts exactly the five site origins. The served code is
-  the `UI-dev` branch at `f68f9fc`: the living-itinerary banner is live, but the trip board, the Stays
+  the `UI-dev` branch at `6164a1a`: the living-itinerary banner is live, but the trip board, the Stays
   form and the hub's "Check now only" fix (stage 6 and 7, §6, §9) are **not deployed yet**. The first
   deploy was on 23/12/2026; Events was live by the conformance run on the deployed sites on the night
   of 25–26/12. The owner's deploy steps are in [submission.md](submission.md).
@@ -750,13 +750,13 @@ The latest numbers, each with its date and source (nothing new was measured for 
 
 | What | Result | Date, model | Source |
 |---|---|---|---|
-| `npm test` | 302 pass, 0 fail | 28/12/2026, at `ed6e044` | run for this document |
+| `npm test` | 302 pass, 0 fail | 28/12/2026, at `787c271` | run for this document |
 | 233 visitor questions, all six directions | 175/233 (75.1 %) first run, 186/233 (79.8 %) second, 185/233 (79.4 %) after that night's fixes | 24/12/2026, Gemma 4 E4B at home | README, [cross-site.md](cross-site.md) §6 |
 | Regression, four suites | 100/115, against 96/115 at step 3 on 24/12; 0 safety flags, 0 over 90 s | 26/12/2026, Gemma 4 E4B | [cross-site.md](cross-site.md) §6 |
 | Trip board | 2/10 (25/12, slow model); 7/20, with buttons 1/20 (26/12, after the fix) | Gemma 4 E4B | [cruse-trip-board.md](cruse-trip-board.md) §11b–§11c |
 | Stays form | 2/6 (25/12); 2/8 (26/12) | Gemma 4 E4B | README |
 | Submission flows (video and judges' guide), 3 passes each | 13 of 14 passed 3 of 3; the one at 2 of 3 was replaced | 26–27/12/2026, Gemma 4 E4B | [schedule.md](schedule.md), note of 26–27/12 |
-| Conformance | 5/5 sites PASS locally and on the deployed sites (one WARN on the hub, since fixed in `6af6543`) | 25–26/12/2026 | [schedule.md](schedule.md) |
+| Conformance | 5/5 sites PASS locally and on the deployed sites (one WARN on the hub, since fixed in `f9d20cd`) | 25–26/12/2026 | [schedule.md](schedule.md) |
 | `check_partner` | 19/19 | 25–26/12/2026 | [schedule.md](schedule.md) |
 | One agent call | 27.1 s | 26/12/2026, Gemma 4 E4B | [cross-site.md](cross-site.md) §6 |
 

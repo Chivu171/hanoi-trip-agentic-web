@@ -291,7 +291,7 @@ Events"); không có ngày lễ nào trong 48 giờ của lần chạy này nên
 unit test.
 
 **Phần agent, `tests/live/cases-replan.json` (19 câu, 10 tiếng Anh, 9 tiếng Việt).** Ba lượt: lượt 1
-cả bộ (commit `1a8a31d`), lượt 2 chạy lại R1–R7, R4, R13 sau khi sửa (`1ac9cae`: thứ tự câu nối
+cả bộ (commit `721aa06`), lượt 2 chạy lại R1–R7, R4, R13 sau khi sửa (`a412d2f`: thứ tự câu nối
 tiếp, "bữa tối"), lượt 3 R1 + R19 (câu đổi quán nêu tên). Chấm tay theo [cross-site.md mục 6](cross-site.md#6-chạy-thật).
 
 | Câu | Lượt | Kết quả | Ghi chú |
@@ -319,7 +319,7 @@ không có hộp xác nhận hay khi khách từ chối, không thẻ nào có d
 Events (ba ngày cố định) ngay sau khi kho đổi, không phải agent; nay được đếm riêng là
 `page-holiday-read`. Dải báo và tin nhắn đặt sẵn đúng ở **mọi** câu có bước lưu thành công.
 
-**Hồi quy** (chạy một lần, commit `1413581`/`1ac9cae`, không dự báo giả): `uc-eats` **13/16**
+**Hồi quy** (chạy một lần, commit `e58bc35`/`a412d2f`, không dự báo giả): `uc-eats` **13/16**
 (lần trước 13/16; trượt EA3 "sau 11h" thành 01:00, EA7 kể món từ trí nhớ, EA15 không định vị được khách
 sạn), `uc-step1` **29/34** (lần trước 28/34; trượt F13 không nêu Open-Meteo, F16 sai thứ, F20 hỏi xác
 nhận trong chat, F25/F25b đọc "1/12"). 0 lỗi an toàn ở cả hai.

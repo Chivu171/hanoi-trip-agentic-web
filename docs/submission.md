@@ -1,7 +1,7 @@
 # Nộp bài: việc còn lại cho chủ repo (giai đoạn 7)
 
 Viết đêm 25–26/12/2026 trên nhánh `sleepytoken/submission` (từ `sleepytoken/stage-6-finish` @
-`43a7efb`). Đêm đó **không** deploy, không push, không public repo, không chạy filter-repo, không gọi
+`4c71074`). Đêm đó **không** deploy, không push, không public repo, không chạy filter-repo, không gọi
 chat hay proxy đã deploy, không dùng key nào. Mọi thứ cần tài khoản, tiền hay không đảo ngược được
 nằm trong danh sách dưới đây, theo thứ tự nên làm.
 
@@ -13,11 +13,11 @@ không giới hạn cho giám khảo tới **19/01/2027 08:00 giờ VN**.
 | Việc | Ở đâu |
 |---|---|
 | Conformance theo bản mới nhất của ban tổ chức, ở máy và trên 5 site đã deploy | mục [Kết quả conformance](#kết-quả-conformance-đêm-2526122026) bên dưới |
-| Hub không liên hệ thành viên nào trước khi khách hỏi (sửa WARN `P5 page.partner` của hub đã deploy) | `6af6543` |
-| Bỏ địa chỉ máy nhà khỏi docs; `tests/privacy.test.mjs` giữ cho nó không quay lại | `222d875` |
-| NOTICE đúng và đủ; Stays, Eats ghi nguồn Open-Meteo/CAMS; `tests/licences.test.mjs` | `2244793` |
-| Events hiểu "Old Quarter", "phố cổ", "French Quarter", "Hồ Gươm" là Hoàn Kiếm (lỗi D16 trong lần chạy thật) | `277b516` |
-| Hero của Eats không mở bằng ảnh phở (có logo nước ngọt; video không được có thương hiệu) | `1c92b11` |
+| Hub không liên hệ thành viên nào trước khi khách hỏi (sửa WARN `P5 page.partner` của hub đã deploy) | `f9d20cd` |
+| Bỏ địa chỉ máy nhà khỏi docs; `tests/privacy.test.mjs` giữ cho nó không quay lại | `864bf3f` |
+| NOTICE đúng và đủ; Stays, Eats ghi nguồn Open-Meteo/CAMS; `tests/licences.test.mjs` | `a6cc5a5` |
+| Events hiểu "Old Quarter", "phố cổ", "French Quarter", "Hồ Gươm" là Hoàn Kiếm (lỗi D16 trong lần chạy thật) | `9bf8825` |
+| Hero của Eats không mở bằng ảnh phở (có logo nước ngọt; video không được có thương hiệu) | `6ec44b4` |
 | README viết lại cho giám khảo | `README.md` |
 | Mô tả Devpost, hướng dẫn cho giám khảo, kịch bản video, danh sách ảnh (tiếng Anh) | `docs/submission/` |
 | Bộ câu chạy thật cho bài nộp | `tests/live/cases-submission.json` |
@@ -58,8 +58,8 @@ Chưa `git push` ở bước này: lịch sử sắp được viết lại.
 
 | Thứ | Commit | File |
 |---|---|---|
-| ID tài khoản Cloudflare **và tên tài khoản (email của chủ repo)** | thêm ở `6eff7ee`, bỏ theo dõi ở `79cab3e` (23/12), **cả hai đã có trên `origin/UI-dev`** | `deploy/.wrangler/cache/wrangler-account.json` |
-| Địa chỉ Tailscale của máy LM Studio | `1746d4d` (19/12), `cc5fead` (23/12) | `docs/deploy.md`, `docs/eats-agent.md` (đã sửa trên nhánh này) |
+| ID tài khoản Cloudflare **và tên tài khoản (email của chủ repo)** | thêm ở `0bb2351`, bỏ theo dõi ở `cc3a305` (23/12), **cả hai đã có trên `origin/UI-dev`** | `deploy/.wrangler/cache/wrangler-account.json` |
+| Địa chỉ Tailscale của máy LM Studio | `c9c46a6` (19/12), `a9fa4a1` (23/12) | `docs/deploy.md`, `docs/eats-agent.md` (đã sửa trên nhánh này) |
 | Email cá nhân trong tên tác giả | 135 commit (1 commit dùng địa chỉ `users.noreply.github.com`) | metadata của commit |
 
 Không có: địa chỉ LAN (192.168/10/172.16), đường dẫn `/Users/…`, tên máy `.ts.net`, key thật. Không
@@ -136,7 +136,7 @@ GitHub, rồi public. Nhanh hơn, nhưng SHA cũ vẫn mở được như trên.
 
 ### 3.5. Sửa mã commit trong docs
 
-Docs dẫn nhiều mã commit ngắn (`8415f9a`, `e84c43c`, …). Commit đầu tiên bị viết lại là `1746d4d`
+Docs dẫn nhiều mã commit ngắn (`5143a21`, `f7583d2`, …). Commit đầu tiên bị viết lại là `c9c46a6`
 (19/12), nên gần như mọi mã sau đó đổi. filter-repo chỉ sửa mã trong commit message, không sửa trong
 file. Bảng cũ → mới nằm ở `hanoi-trip-clean.git/filter-repo/commit-map`. Trong bản clone mới của repo
 mới:
@@ -277,7 +277,7 @@ mới). `conformance/` và spec **không đổi** so với `b33d11b`: chưa có 
 server `LOCAL_LLM=off npm run serve`), không có key trong môi trường. Mọi request model đều do script
 của bản check trả lời ("the check's script answered"), không request nào tới proxy.
 
-| Site | Ở máy (commit `43a7efb`) | Trên bản deploy (24/12) |
+| Site | Ở máy (commit `4c71074`) | Trên bản deploy (24/12) |
 |---|---|---|
 | Hanoi Stays | **PASS**, 25 PASS / 0 FAIL | **PASS**, 26 PASS / 0 FAIL |
 | Hanoi Footsteps | **PASS**, 25 / 0 | **PASS**, 26 / 0 |
@@ -289,10 +289,10 @@ của bản check trả lời ("the check's script answered"), không request n�
   `INFO P4 page.asks` vì không action nào đánh dấu irreversible.
 - WARN của hub: trang hub tải `agent-manifest.json` của 4 thành viên lúc mở trang (để hiện "up/down"),
   và `list_members` cũng vậy, trước mọi thẻ đồng ý. Ở máy bản check không thấy vì các thành viên ở
-  loopback. **Đã sửa ở `6af6543`, deploy để áp dụng**: trạng thái chỉ kiểm khi khách bấm **Check now**,
+  loopback. **Đã sửa ở `f9d20cd`, deploy để áp dụng**: trạng thái chỉ kiểm khi khách bấm **Check now**,
   `list_members` không liên hệ site nào. Chạy lại hub ở máy sau khi sửa: PASS, `P5` PASS.
-- Bản deploy hiện tại khớp commit 24/12 (`site.js` của hub = `59aaf27`, Stays/Footsteps = `0344d49`,
-  Eats = `1a8a31d`): chưa có giai đoạn 6 (CRUSE) và đêm nay.
+- Bản deploy hiện tại khớp commit 24/12 (`site.js` của hub = `eee8771`, Stays/Footsteps = `f59cddd`,
+  Eats = `721aa06`): chưa có giai đoạn 6 (CRUSE) và đêm nay.
 
 ## Kiểm tra cuối (đêm 25/12, model ở nhà)
 

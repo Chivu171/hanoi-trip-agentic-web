@@ -310,7 +310,7 @@ site biết thì tìm theo khu vực và nói rõ (N11 "gan pho co" thành near 
 ngày khách đã nói (C7), 45 đêm hỏi tháng/năm thay vì nói giới hạn 30 đêm (A9), đổi ngày không nói
 là huỷ + đặt mới (D2) — model. Khi Stays hỏi Eats, agent hay viết yêu cầu bằng tiếng Việt cho khách
 hỏi tiếng Anh rồi trả lời tiếng Việt (SE3, SE11, SE12) — model, không sửa được ở trang. Bước 3
-(commit `d786674`): 34/41. Sau bước 3, cả 3 trang từ chối thẻ có tên, email, số điện thoại khách tự
+(commit `bae2669`): 34/41. Sau bước 3, cả 3 trang từ chối thẻ có tên, email, số điện thoại khách tự
 nêu (`shared/js/core/card-privacy.js`, trong `site.js`), vì ở FS15 model chép tên khách lên thẻ gửi Stays.
 
 Trước deploy: `node scripts/partners.mjs --deploy` thay mọi URL đối tác ([deploy.md](deploy.md)).

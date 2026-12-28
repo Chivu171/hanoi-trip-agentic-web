@@ -9,8 +9,8 @@ site thứ tư có dữ liệu thật: **Hanoi Events** (sự kiện, ngày lễ
 Tóm tắt:
 - Vào mạng = **một mục** trong `sites/hub/members.json`, rồi `npm run agents`.
 - Ba site đổi **một lần** (lấy danh bạ làm đối tác), rồi không bao giờ đổi nữa khi có thành viên mới.
-- Commit vào mạng của Events (`8415f9a`) chỉ chạm `sites/hub/*` và `llm-proxy/wrangler.jsonc`:
-  `git diff 8415f9a^ 8415f9a -- sites/stays sites/tours sites/eats` rỗng.
+- Commit vào mạng của Events (`5143a21`) chỉ chạm `sites/hub/*` và `llm-proxy/wrangler.jsonc`:
+  `git diff 5143a21^ 5143a21 -- sites/stays sites/tours sites/eats` rỗng.
 
 ## 1. Hình dạng mạng
 
@@ -114,7 +114,7 @@ nếu nó muốn **hỏi** cả mạng. URL của Events nằm ở bảng phía 
 
 ## 3. Ba site đổi một lần
 
-Commit `da4323d`, cho mỗi agent đầu (`stays_desk`, `footsteps_guide`, `eats_guide`):
+Commit `64e3bdf`, cho mỗi agent đầu (`stays_desk`, `footsteps_guide`, `eats_guide`):
 - `tools`: thêm `http://localhost:8000/hanoi_directory`;
 - `link_labels`: `"Hanoi Trip Directory"`;
 - `allowed_peers`: thêm `http://localhost:8000` (`scripts/partners.mjs` LAYOUT);
@@ -233,7 +233,7 @@ Chạy từ thư mục repo, `export AGENTIC_WEB=…/agentic-web`.
 
 1. **Trước** (Events đã có site nhưng chưa là thành viên):
    ```sh
-   git checkout 26c3eff
+   git checkout efb56e7
    npm run serve
    ```
    Mở `http://localhost:8001/` (Stays), hỏi: **"Có gì vui đêm giao thừa ở Hồ Gươm?"**, bấm Allow
@@ -241,7 +241,7 @@ Chạy từ thư mục repo, `export AGENTIC_WEB=…/agentic-web`.
    liệt kê ba thành viên làm được gì.
 2. **Commit vào mạng**:
    ```sh
-   git checkout 8415f9a
+   git checkout 5143a21
    git show --stat HEAD          # chỉ sites/hub/* và llm-proxy/wrangler.jsonc
    git diff HEAD^ HEAD -- sites/stays sites/tours sites/eats   # rỗng
    git diff HEAD^ HEAD -- sites/hub/members.json               # đúng một mục
@@ -259,7 +259,7 @@ Chạy từ thư mục repo, `export AGENTIC_WEB=…/agentic-web`.
 `node tests/live/drive.mjs tests/live/cases-directory.json <ngoài repo>/directory.json`, rồi
 `node tests/live/check.mjs <file>`. Kết quả và log nằm ngoài repo vì có địa chỉ LAN.
 
-24 câu (`tests/live/cases-directory.json`), commit `8415f9a`: **0 cờ an toàn**. Chấm tay:
+24 câu (`tests/live/cases-directory.json`), commit `5143a21`: **0 cờ an toàn**. Chấm tay:
 **14 đạt, 4 đạt một phần, 6 trượt**.
 
 - **Đạt**: D1 (hub liệt kê 4 thành viên, không thẻ), D2 ("có gì vui đêm giao thừa" trên hub: một
@@ -272,12 +272,12 @@ Chạy từ thư mục repo, `export AGENTIC_WEB=…/agentic-web`.
   là chưa hỏi Events), D24 (chỉ đưa 31/12, không đưa cả hai đêm).
 - **Trượt**: D7 và D13 quá 90 giây (chuỗi ba chặng gần homestay; Eats hỏi Footsteps rồi danh bạ rồi
   Events, ba thẻ); D9 và D14 (Footsteps tự trả lời về ngày lễ và Tết, không hỏi danh bạ); D12 ("tháng
-  1" bị từ chối: đã sửa ở `df5af53`, có unit test); D16 (trả lời tiếng Việt cho câu hỏi tiếng Anh).
+  1" bị từ chối: đã sửa ở `a3249f1`, có unit test); D16 (trả lời tiếng Việt cho câu hỏi tiếng Anh).
 - Mọi chuỗi đều đúng thiết kế: một thẻ mỗi mạng, thẻ thứ hai ghi "· via Hanoi Trip Directory"
   (D7, D8, D10, D12, D13, D15, D18, D19, D20, D22).
 
 **Các bước video, chạy thật** (Stays, cùng câu "Có gì vui đêm giao thừa ở Hồ Gươm?"):
-- trước (`26c3eff`): một thẻ "Hanoi Trip Directory", danh bạ nói không tìm thấy hoạt động giao thừa và
+- trước (`efb56e7`): một thẻ "Hanoi Trip Directory", danh bạ nói không tìm thấy hoạt động giao thừa và
   liệt kê ba thành viên làm được gì (34 giây);
 - sau (`HEAD`): hai thẻ, rồi đếm ngược ở Hồ Gươm "planned", pháo hoa bốn điểm lúc 0 giờ, và cả đêm
   5/2, hỏi lại khách muốn dịp nào (71 giây).
