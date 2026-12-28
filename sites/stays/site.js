@@ -272,7 +272,7 @@ export class AssistantMount {
         "Check-out": `${inWords(v.checkOut)}, by ${v.checkOutBy}`,
         "Guests": String(v.guests),
         "Price": `${v.lines.join("; ")}. Total ${v.total} (${v.totalUsd}), paid at the homestay`,
-        "Free cancellation": `until ${v.freeCancelUntil}`,
+        "Free cancellation": v.freeCancellation,
       };
     }
     if (action === "cancel_booking") {

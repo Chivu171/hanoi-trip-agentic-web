@@ -325,6 +325,6 @@ Xem `DONE.md` của thư mục chạy đêm. Tóm tắt: các bước 1–11 ở
 - Câu hỏi Stays tìm phòng với ngày tương đối ("next weekend", "from Saturday") chưa ổn (S1 2/3, S1b
   2/3: model có lúc bỏ ngày nhận phòng hoặc hỏi lại ngày). Đường hai bước qua danh bạ (thẻ Directory
   rồi thẻ Events) cũng chưa ổn (D8, D16). Cả hai không nằm trong tài liệu nộp.
-- Hộp đặt phòng ghi "Free cancellation until Thu, 24 Dec 2026" cho ngày nhận phòng 26/12: hạn đã qua
-  mà vẫn ghi như còn. Nên ghi "no free cancellation now" khi hạn đã qua (chưa sửa đêm nay).
+- Hộp đặt phòng từng ghi hạn huỷ miễn phí đã qua như còn hiệu lực: đã sửa 28/12, giờ ghi
+  "none: the deadline, …, has passed".
 - Bảng chuyến đi CRUSE vẫn chưa ổn với model 4B (2/10 lượt hôm 25/12), nút Save của bảng Eats còn thiếu.

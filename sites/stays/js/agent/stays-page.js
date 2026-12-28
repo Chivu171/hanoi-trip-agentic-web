@@ -202,7 +202,7 @@ export class StaysPage {
       view: {
         homestay: listing.name, room: chosen.room.name, beds: chosen.room.beds, ...stayView(stay.stay), ...stay.assumed,
         lines: quote.lines.map((l) => `${l.label}: ${l.detail}`), total: Money.vnd(quote.total), totalUsd: Money.usd(quote.total),
-        freeCancelUntil: Calendar.format(freeCancelUntil(listing, stay.stay.checkIn)),
+        freeCancellation: freeCancellation(listing, stay.stay.checkIn),
         paying: "Nothing to pay now: the guest pays at the homestay. The host confirms each request.",
         checkInFrom: listing.checkInFrom, checkOutBy: listing.checkOutBy,
       },
@@ -411,7 +411,7 @@ function requestView(record, listing) {
     homestay: item.listingName, room: item.roomName,
     checkIn: `${item.checkIn} (${Calendar.format(item.checkIn)})`, checkOut: `${item.checkOut} (${Calendar.format(item.checkOut)})`,
     nights: item.nights, guests: item.guests, total: Money.vnd(item.total), status: record.status,
-    ...(listing && HOLDING.includes(record.status) ? { freeCancelUntil: Calendar.format(freeCancelUntil(listing, item.checkIn)) } : {}),
+    ...(listing && HOLDING.includes(record.status) ? { freeCancellation: freeCancellation(listing, item.checkIn) } : {}),
   };
 }
 
@@ -425,8 +425,10 @@ function partnerLinks() {
   return { "Hanoi Eats": siteUrl("eats"), "Hanoi Footsteps": siteUrl("tours") };
 }
 
-function freeCancelUntil(listing, checkIn) {
-  return Calendar.addDays(checkIn, -listing.freeCancelDays);
+/** "until Tue, 22 Dec 2026", or that the deadline has passed: a stay soon enough never had one. */
+function freeCancellation(listing, checkIn) {
+  const deadline = Calendar.addDays(checkIn, -listing.freeCancelDays);
+  return deadline < Calendar.today() ? `none: the deadline, ${Calendar.format(deadline)}, has passed` : `until ${Calendar.format(deadline)}`;
 }
 
 function plural(n, word) {
