@@ -3,8 +3,12 @@
 Rules (challenge-overview.md §4): under 2 minutes, in English, in your own voice (no AI voice), no
 music, no third-party brands, logos or copyrighted material on screen. Upload to YouTube as Public.
 
-Every scene's message (scene 4 was reworded on 28/12) passed 3 of 3 graded tries in the final live check on 25/12/2026 and again in
-the rerun on 26–27/12/2026 on the fixed home model (`live/GRADES.md` in each night's task folder).
+Every scene's message except those of scenes 4 and 5 passed 3 of 3 graded tries in the final live check on
+25/12/2026 and again in the rerun on 26–27/12/2026 on the fixed home model (`live/GRADES.md` in each
+night's task folder). Scenes 4 and 5 were reworded on 28/12. Scene 5's message passed 3 of 3 on the home
+model that day and has not run on the deployed model yet. Its room is free, and its free-cancellation
+deadline still ahead, on every day until 18/01/2027. With "check-in tomorrow" the dialog would say that
+the deadline has passed.
 Scene 6 shows the page's banner, which passed 3 of 3 both nights; the agent's answer after "Ask for
 options" did not (1 of 3 on 25/12), so it is not shown. Scene 3 used to ask Stays for *Sunrise
 tomorrow and the dawn walk near Bamboo Shutters Stay?*; on 26/12 that answer once listed sights instead
@@ -28,6 +32,7 @@ of the dawn walk (2 of 3), so scene 3 now asks for dinner (Stays → Eats), the 
   soft drink's logo) is no longer in the hero since 25/12, and the other six were checked; Footsteps'
   sight photos were not checked for signs or logos, so look at them once before recording.
 - Use a made-up name in the dialog: "Alex Sample", alex.sample@example.com.
+- Before you record scene 5 again, cancel the earlier request under **My requests**. It holds the room.
 - Speak about 2.3 words a second. Each scene's words fit its time at that pace.
 
 ## Main cut
@@ -38,7 +43,7 @@ of the dawn walk (2 of 3), so scene 3 now asks for dinner (Stays → Eats), the 
 | 0:10–0:25 | **Hanoi Footsteps**, chat: *Which tours have seats on Saturday for 2 people?* Answer with the tours, times, prices and seats (sped up). | "This is a sights and tours site. Its own agent answers from its own tours and seats, here in my browser. The tours and homestays are samples, so booking is safe." | model badge |
 | 0:25–0:50 | **Hanoi Stays**, chat: *Dinner near Lakeview Tube House tonight?* The consent card for Hanoi Eats appears: hold 2 seconds on it, then press **Allow**. Answer with places to eat by the homestay, from Eats' data; pan to "Agents working for you". | "Now a homestay site. Dinner is not its business. So before it asks another site, it asks me, and shows exactly what it will send. When I allow it, it downloads the food site's agent and runs it right here, with its own model. The other site never sees a key." | developer tools, brand names in the answer |
 | 0:50–1:03 | **Hanoi Eats**, chat: *Ask Hanoi Footsteps: is the Temple of Literature open on Friday?* (reworded 28/12: without "Ask Hanoi Footsteps" the deployed model opened the card in 1 of 4 tries) Card for Hanoi Footsteps → **Allow** → Friday's hours (the ticket prices too in 1 of 3 tries on 26–27/12). | "Every site can ask the others: six directions between three sites. The food site has two thousand three hundred real places, from open data." | brand names in any answer |
-| 1:03–1:22 | **Hanoi Stays**, same chat or **New chat**: *Book the Fig Tree Room at Old Well Courtyard for 2 people, check-in tomorrow, 2 nights*. The page's dialog opens; type Alex Sample and the email; **Send the request**. "My requests" shows pending, then confirmed. | "Booking is never up to the model. The page itself asks me, and I type my name here, not in the chat. The booking code stays private: it never goes to the model or to another site." | real names or emails |
+| 1:03–1:22 | **Hanoi Stays**, same chat or **New chat**: *Book the Courtyard Double at Lantern Lane House for 2 people, check-in Tuesday next week, 2 nights*. The page's dialog opens; type Alex Sample and the email; **Send the request**. "My requests" shows pending, then confirmed. | "Booking is never up to the model. The page itself asks me, and I type my name here, not in the chat. The booking code stays private: it never goes to the model or to another site." | real names or emails |
 | 1:22–1:35 | **Hanoi Eats** with a street-stall dinner saved for tomorrow evening: the plan banner with rain and its numbers. Press **Ask for options** and stop there: the agent's answer to it passed 1 of 3 tries on 25/12, the banner 3 of 3. Label on screen: "forecast simulated for this demo". | "The page also watches my plan for the next two days: rain, air quality, opening hours, holidays. It tells me, with the numbers, and changes nothing by itself." | the label must stay visible |
 | 1:35–1:45 | The five URLs on a plain slide, or the hub again. | "Real Hà Nội data, open agents, and the visitor decides every time. Try it at Hanoi Stays: the link is below." | |
 

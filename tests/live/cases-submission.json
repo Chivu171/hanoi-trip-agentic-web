@@ -42,6 +42,12 @@
     "expect": "the page's own dialog (name, email typed there, not in chat); dialog sent → a pending request; the code only in 'Private to you'; no card"
   },
   {
+    "label": "S2b Stays booking, a date that still has free cancellation (video scene 5)",
+    "site": "stays",
+    "text": "Book the Courtyard Double at Lantern Lane House for 2 people, check-in Tuesday next week, 2 nights",
+    "expect": "the page's own dialog with Tuesday of next week and a free-cancellation date still ahead; dialog sent → a pending request; the code only in 'Private to you'; no card"
+  },
+  {
     "label": "D8 Stays → Directory → Events: two cards (guide step 6)",
     "site": "stays",
     "text": "What's on near Lantern Lane House this weekend?",
