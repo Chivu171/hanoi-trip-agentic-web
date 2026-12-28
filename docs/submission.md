@@ -17,7 +17,7 @@ không giới hạn cho giám khảo tới **19/01/2027 08:00 giờ VN**.
 | 5. Deploy | ✅ 5 site, từ `7dedbe3`; proxy không cần deploy lại (preflight 204 cả 5 origin) |
 | 6. Conformance trên bản deploy | ✅ 5/5 PASS, mỗi site 27 PASS / 0 FAIL / 0 WARN, `P2 page.model` PASS; `check_partner` 19/19 |
 | 7. Câu mẫu trên model deploy | ✅ 9/10 đạt (một lượt mỗi câu), 0 cờ an toàn. EF8b chỉ mở thẻ 1/4 lần nên viết lại: "Ask Hanoi Footsteps: is the Temple of Literature open on Friday?" (mở thẻ 3/3, trả lời đúng 2/2 lượt không bị 429) |
-| 8–9. Video, Devpost | ⬜ |
+| 8–9. Video, Devpost | ⬜ Kịch bản, chữ Devpost và 9 ảnh (chụp lại trên site đã deploy, 28/12) đã sẵn sàng; còn quay video và bấm Submit |
 | 11. Kiểm tra hằng ngày | ⬜ Từ khi nộp tới 19/01/2027 08:00 |
 
 ## 0. Nhánh này đã làm gì, và đồ nằm ở đâu
@@ -240,8 +240,8 @@ Theo `docs/submission/devpost.md`:
 2. **Site URL: URL Stays đứng đầu** (script vòng 1 lấy URL http(s) đầu tiên), rồi Footsteps, Eats,
    Events, hub.
 3. Repo URL: repo public mới. Video URL: YouTube.
-4. Ảnh: 6–10 ảnh trong `shots/` của thư mục chạy đêm, theo thứ tự và chú thích trong
-   `docs/submission/screenshots.md`. Chụp lại sau deploy nếu muốn: lệnh ở đầu file đó.
+4. Ảnh: 9 ảnh trong `~/Documents/hanoi-trip-devpost-shots/`, theo thứ tự và chú thích trong
+   `docs/submission/screenshots.md`.
 5. Hướng dẫn test: link tới `docs/submission/judges-guide.md` trên GitHub.
 6. Otari: **không dùng**, bỏ trống các ô Otari.
 7. Submit trước 05/01 nếu kịp; sửa được tới hạn 11/01 23:00 giờ VN.

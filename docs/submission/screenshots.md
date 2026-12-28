@@ -1,30 +1,25 @@
 # Screenshots for Devpost
 
-Taken at 1440×900 from the local dev sites with the home model, by `tests/live/devpost-shots.mjs`.
-The PNGs are not in the repository. They are in the night's task folder, `shots/` (see
-docs/submission.md §0). Upload them to Devpost in this order, with these captions.
+Taken at 1440×900 on the deployed sites on 28/12/2026, by `tests/live/devpost-shots.mjs`. The home model
+answered the chats in place of the deployed one, so the run spent none of the provider's daily calls.
+The PNGs are not in the repository. They are in `~/Documents/hanoi-trip-devpost-shots/` on the owner's
+machine. Upload them to Devpost in this order, with these captions.
 
-To retake them, for example after the deploy (ports 8000–8004 free, `config.local.json` present):
+To retake them (`config.local.json` present, the home model running):
 
 ```sh
-node tests/live/devpost-shots.mjs ../shots          # all nine
-ONLY_SHOTS=03,05 node tests/live/devpost-shots.mjs ../shots
+node tests/live/devpost-shots.mjs ~/Documents/hanoi-trip-devpost-shots          # all nine
+ONLY_SHOTS=03,05 node tests/live/devpost-shots.mjs ~/Documents/hanoi-trip-devpost-shots
 ```
 
-Before a picture is kept, the script checks the text visible in it: no address, no `localhost` or
-`127.0.0.1` name, no brand (model makers, the browser, chains), and the Developer view closed. A
-picture that fails goes to `shots/rejected/` with the reason in `shots/shots.json`. The chat
-header's model badge is hidden while shooting, because it names the model and its maker. Two
-runtime lines are left out of the check because they show a partner site's own address, which on
-the dev sites is a local name: the host line on a consent card and the network line under each
-partner in "Agents working for you". On the deployed sites both show the `…workers.dev` names; retake
-shots 3–7 after the deploy if you want those instead. Headless
-shots have no address bar. Answers are written by the model, so a retake shows other words.
+Before the script keeps a picture, it checks the text visible in it: no address, no `localhost` or
+`127.0.0.1` name, no brand (model makers, the browser, chains), the Developer view closed, and the words
+the picture is about. A picture that fails goes to `rejected/`, with the reason in `shots.json`, and the
+run ends with exit code 1. The script hides the chat header's model badge, because the badge names the
+model and its maker. The model writes the answers, so a retake shows other words. Look at each picture
+before you upload it.
 
-All nine were taken on 25/12/2026 from the branch (`shots/shots.json` names the commit of each),
-checked by the script, and looked at one by one. Shot 07 uses the real forecast; shot 08 uses the
-made-up one (`LIVING_FORECAST=evening-rain`) and says so in its caption. Each message in shots 3–7
-passed 3 of 3 graded tries in the final live check, and again in the rerun of 26–27/12/2026.
+Shot 07 uses the real forecast. Shot 08 uses a made-up one, and its caption says so.
 
 | # | File | Caption |
 |---|---|---|

@@ -16,3 +16,9 @@ test("devpost shots: the sites' own words pass", () => {
   const page = "Hanoi Stays · Lakeview Tube House, Hoàn Kiếm Lake, 4 min walk, 900.000 ₫. Weather data by Open-Meteo.com (CC BY 4.0). Map © OpenStreetMap contributors. 🔗 Contact Hanoi Footsteps on your behalf? hanoi-footsteps.hanoi-trip-agentic-web.workers.dev";
   assert.deepEqual(refusals(page), []);
 });
+
+test("devpost shots: a picture without what it is about is kept out, even when its words are clean", () => {
+  assert.match(refusals("What date is this coming Saturday? I can check the available tours for you.", "03-footsteps-tours")[0], /lacks what it is about/);
+  assert.deepEqual(refusals("The 36 Streets on Foot 09:00 780.000 ₫ 3 seats", "03-footsteps-tours"), []);
+  assert.match(refusals("Free cancellation none: the deadline, Sun, 27 Dec 2026, has passed", "06-booking-dialog")[0], /lacks what it is about/);
+});
