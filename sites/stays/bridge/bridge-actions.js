@@ -3,13 +3,15 @@
 // on this site's origin. There is no page there, so it builds its own StaysPage on the same
 // homestays with an empty request list: a partner sees which rooms are free and what they
 // cost, never a visitor's requests here, and can send none.
+
+// The actions come first: some directories of agent sites read only a module's first few imports.
+import { StaysActions } from "../js/agent/stays-actions.js";
 import { Repository } from "../js/shared/core/repository.js";
 import { MemoryStorage } from "../js/shared/core/storage.js";
 import { RequestLedger } from "../js/shared/core/request-ledger.js";
 import { RoomAvailability } from "../js/domain/room-availability.js";
 import { StayService } from "../js/services/stay-service.js";
 import { StaysPage } from "../js/agent/stays-page.js";
-import { StaysActions } from "../js/agent/stays-actions.js";
 import { siteUrl } from "../js/shared/core/sites.js";
 
 /**

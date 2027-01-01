@@ -3,6 +3,9 @@
 // frame on this site's origin. There is no page there, so it builds its own FootstepsPage on
 // the same sights and tours with an empty request list: a partner sees hours, tickets, free
 // seats and the forecast, never a visitor's requests here, and can send none.
+
+// The actions come first: some directories of agent sites read only a module's first few imports.
+import { FootstepsActions } from "../js/agent/footsteps-actions.js";
 import { Repository } from "../js/shared/core/repository.js";
 import { MemoryStorage } from "../js/shared/core/storage.js";
 import { RequestLedger } from "../js/shared/core/request-ledger.js";
@@ -10,7 +13,6 @@ import { SeatInventory } from "../js/domain/seat-inventory.js";
 import { PlaceService } from "../js/services/place-service.js";
 import { TourService } from "../js/services/tour-service.js";
 import { FootstepsPage } from "../js/agent/footsteps-page.js";
-import { FootstepsActions } from "../js/agent/footsteps-actions.js";
 import { siteUrl } from "../js/shared/core/sites.js";
 
 /**
